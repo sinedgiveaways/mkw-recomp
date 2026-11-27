@@ -52,12 +52,28 @@ uint32_t plat_process_id(void) { return GetCurrentProcessId(); }
 // console program it starts (python.exe for update.py, lastrun.py, finddumps.py at start) gets a window of its own:
 // three black windows flashed up at every start (27/11/2026, a player's video). SDL_CreateProcess passes no
 // CREATE_NO_WINDOW (only for its background processes, whose exit code it then reports as 0: the setup's result would
-// be lost). So: a cmd.exe started with CREATE_NO_WINDOW owns a console without a window; we attach to it and end cmd;
-// every program started after that inherits this console and opens no window, and so do the tools they start.
-void plat_quiet_children(void) {
-    // already in a console (started from one, or by the setup: this console, whose GetConsoleWindow is NULL): keep it
-    DWORD pids[1];
-    if (GetConsoleProcessList(pids, 1)) return;
+// be lost). So this program gets a console without a window, which every program it starts afterwards inherits (and
+// the tools those start): no window opens. Measured on GitHub's Windows Server 2022 and 2025 runners (27/11/2026, a
+// GUI test program starting python.exe through SDL_CreateProcess, 6 runs each): without this every child had a visible
+// console window; with it none had one.
+// - AllocConsoleWithOptions(ALLOC_CONSOLE_MODE_NO_WINDOW), Windows 11 24H2 and later (present on Server 2025).
+// - Before that: a cmd.exe started with CREATE_NO_WINDOW owns a console without a window; we attach to it and end cmd.
+//   cmd needs a valid output (NUL): with none it exited at once and the attach failed in most runs.
+static int alloc_console_no_window(void) {
+    typedef HRESULT(WINAPI * AllocWithOptions)(void *options, DWORD *result);
+    HMODULE k32 = GetModuleHandleW(L"kernel32.dll");
+    AllocWithOptions fn = k32 ? (AllocWithOptions)(void *)GetProcAddress(k32, "AllocConsoleWithOptions") : NULL;
+    if (!fn) return 0;
+    struct {   // ALLOC_CONSOLE_OPTIONS
+        DWORD mode;   // ALLOC_CONSOLE_MODE_NO_WINDOW = 2
+        BOOL use_show_window;
+        WORD show_window;
+    } opt = {2, FALSE, 0};
+    DWORD result = 0;
+    return SUCCEEDED(fn(&opt, &result));
+}
+
+static void attach_hidden_cmd_console(void) {
     wchar_t sys[MAX_PATH], cmd[MAX_PATH + 32];
     UINT n = GetSystemDirectoryW(sys, MAX_PATH);
     if (!n || n >= MAX_PATH) return;
@@ -67,13 +83,15 @@ void plat_quiet_children(void) {
     HANDLE rd, wr;   // cmd /k waits on its input: a pipe we never write to, so it lives until we end it
     if (!CreatePipe(&rd, &wr, &sa, 0)) return;
     SetHandleInformation(wr, HANDLE_FLAG_INHERIT, 0);
+    HANDLE nul = CreateFileW(L"NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, NULL);
     STARTUPINFOW si = {.cb = sizeof si, .dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW, .wShowWindow = SW_HIDE,
-                       .hStdInput = rd, .hStdOutput = INVALID_HANDLE_VALUE, .hStdError = INVALID_HANDLE_VALUE};
+                       .hStdInput = rd, .hStdOutput = nul, .hStdError = nul};
     PROCESS_INFORMATION pi;
     BOOL ok = CreateProcessW(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, sys, &si, &pi);
     CloseHandle(rd);
+    if (nul != INVALID_HANDLE_VALUE) CloseHandle(nul);
     if (ok) {
-        // its console exists once cmd has started: tried for up to 2 s
+        // its console exists once cmd has started (the runners: the first or second try, 10 ms apart); up to 2 s
         for (int i = 0; i < 200 && !AttachConsole(pi.dwProcessId); i++) {
             if (GetLastError() == ERROR_ACCESS_DENIED) break;   // we have a console after all
             if (WaitForSingleObject(pi.hProcess, 10) == WAIT_OBJECT_0) break;
@@ -83,6 +101,13 @@ void plat_quiet_children(void) {
         CloseHandle(pi.hProcess);
     }
     CloseHandle(wr);
+}
+
+void plat_quiet_children(void) {
+    // already in a console (started from one, or by the setup: this console, whose GetConsoleWindow is NULL): keep it
+    DWORD pids[1];
+    if (GetConsoleProcessList(pids, 1)) return;
+    if (!alloc_console_no_window()) attach_hidden_cmd_console();
 }
 
 int plat_process_alive(uint32_t pid) {
