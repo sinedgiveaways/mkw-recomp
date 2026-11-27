@@ -48,6 +48,43 @@ int plat_setenv(const char *name, const char *value) { return _putenv_s(name, va
 
 uint32_t plat_process_id(void) { return GetCurrentProcessId(); }
 
+// MKW Together: started from Explorer, a shortcut or Steam, mkw-together.exe (a GUI program) has no console, so each
+// console program it starts (python.exe for update.py, lastrun.py, finddumps.py at start) gets a window of its own:
+// three black windows flashed up at every start (27/11/2026, a player's video). SDL_CreateProcess passes no
+// CREATE_NO_WINDOW (only for its background processes, whose exit code it then reports as 0: the setup's result would
+// be lost). So: a cmd.exe started with CREATE_NO_WINDOW owns a console without a window; we attach to it and end cmd;
+// every program started after that inherits this console and opens no window, and so do the tools they start.
+void plat_quiet_children(void) {
+    // already in a console (started from one, or by the setup: this console, whose GetConsoleWindow is NULL): keep it
+    DWORD pids[1];
+    if (GetConsoleProcessList(pids, 1)) return;
+    wchar_t sys[MAX_PATH], cmd[MAX_PATH + 32];
+    UINT n = GetSystemDirectoryW(sys, MAX_PATH);
+    if (!n || n >= MAX_PATH) return;
+    _snwprintf(cmd, sizeof cmd / sizeof *cmd, L"\"%ls\\cmd.exe\" /d /q /k", sys);
+    cmd[sizeof cmd / sizeof *cmd - 1] = 0;
+    SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
+    HANDLE rd, wr;   // cmd /k waits on its input: a pipe we never write to, so it lives until we end it
+    if (!CreatePipe(&rd, &wr, &sa, 0)) return;
+    SetHandleInformation(wr, HANDLE_FLAG_INHERIT, 0);
+    STARTUPINFOW si = {.cb = sizeof si, .dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW, .wShowWindow = SW_HIDE,
+                       .hStdInput = rd, .hStdOutput = INVALID_HANDLE_VALUE, .hStdError = INVALID_HANDLE_VALUE};
+    PROCESS_INFORMATION pi;
+    BOOL ok = CreateProcessW(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, sys, &si, &pi);
+    CloseHandle(rd);
+    if (ok) {
+        // its console exists once cmd has started: tried for up to 2 s
+        for (int i = 0; i < 200 && !AttachConsole(pi.dwProcessId); i++) {
+            if (GetLastError() == ERROR_ACCESS_DENIED) break;   // we have a console after all
+            if (WaitForSingleObject(pi.hProcess, 10) == WAIT_OBJECT_0) break;
+        }
+        TerminateProcess(pi.hProcess, 0);   // the console stays: we are attached to it
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
+    CloseHandle(wr);
+}
+
 int plat_process_alive(uint32_t pid) {
     HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
     if (!h) return GetLastError() == ERROR_ACCESS_DENIED;

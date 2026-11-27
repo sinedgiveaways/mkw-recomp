@@ -368,6 +368,11 @@ long plat_tz_west(void);                  // the local zone's standard offset, s
 // at most timeout_ms (0: no limit) and kills it after that. Returns the exit code, -1 when it could not start.
 int plat_run_self(const char *env_name, const char *env_value, char *out, size_t cap, uint32_t timeout_ms);
 
+// Windows: gives this GUI program a console without a window, so the programs it starts (the start screen's Python
+// scripts, and theirs: clang, zig...) share it instead of each opening a black console window. Nothing when it already
+// has a console or elsewhere. Call it before starting any program.
+void plat_quiet_children(void);
+
 // ---- local IPC: a byte stream to another program on this machine (Discord's Rich Presence). Windows: the named pipe
 // \\.\pipe\<name>; elsewhere the Unix socket <name> in $XDG_RUNTIME_DIR, $TMPDIR or /tmp, or in the app/
 // com.discordapp.Discord/ (Flatpak) or snap.discord/ (Snap) folder under them. One thread uses a connection at a time.
