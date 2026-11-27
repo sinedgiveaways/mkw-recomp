@@ -189,5 +189,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: mkw-windows-runtime
-          path: build/dist/windows/mkw.exe
+          path: build/dist/windows/mkw-together.exe
           retention-days: 7

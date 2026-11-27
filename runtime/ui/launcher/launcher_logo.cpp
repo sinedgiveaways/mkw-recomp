@@ -1,11 +1,41 @@
-// The start screen's logo and motion (launcher_logo.h), split from launcher.cpp, which keeps the pages.
+// The start screen's logo and motion (launcher_logo.h), split from launcher.cpp, which keeps the pages. MKW Together:
+// the logo is ui/branding/logo.jpg.
 #include <math.h>
 
+#include <SDL3/SDL.h>
+#include <stdint.h>
+
+#include "ui/launcher/launcher_backdrop.h"
 #include "ui/launcher/launcher_logo.h"
 
-// The same shapes as the .svg: a chequered flag on a pole, on a blue rounded square; each check a quad strip whose edges
-// follow the wave.
-void launcher_logo(ImDrawList *dl, ImVec2 p, float size) {
+// MKW Together's logo (ui/branding/logo.jpg, built into the program) in place of the port's chequered flag: the emblem cut out
+// of the picture's dark border, with the corners rounded as the flag's square had them. Halved copies (512 to 64 px)
+// so a small logo is not a linear filter's sampling of 1024 px. #embed is relative to this file (menu_look.cpp).
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wc23-extensions"   // #embed in C++
+static const unsigned char logo_jpg[] = {
+#embed "../branding/logo.jpg"
+};
+#pragma clang diagnostic pop
+static_assert(sizeof logo_jpg > 10000, "ui/branding/logo.jpg not embedded");
+
+static const int kLogoSizes = 5;   // 1024 / 2^(k+1): 512, 256, 128, 64, 32
+static SDL_Texture *g_logo[kLogoSizes];
+static int g_logo_px[kLogoSizes];
+
+void launcher_logo_load(SDL_Renderer *ren) {
+    for (int k = 0; k < kLogoSizes; k++) g_logo[k] = launcher_jpeg_texture(ren, logo_jpg, sizeof logo_jpg, k + 1, &g_logo_px[k], nullptr);
+}
+
+void launcher_logo_free(void) {
+    for (int k = 0; k < kLogoSizes; k++) {
+        if (g_logo[k]) SDL_DestroyTexture(g_logo[k]);
+        g_logo[k] = nullptr;
+    }
+}
+
+// The port's chequered flag, drawn as before: only when the logo could not be decoded.
+static void flag_logo(ImDrawList *dl, ImVec2 p, float size) {
     auto at = [&](float x, float y) { return ImVec2(p.x + x * size, p.y + y * size); };
     auto wave = [](float x) { return 0.045f * sinf(x * 2 * 3.14159265f * 1.1f); };
     ImU32 top = IM_COL32(36, 84, 196, 255), bottom = IM_COL32(18, 38, 110, 255);
@@ -27,6 +57,19 @@ void launcher_logo(ImDrawList *dl, ImVec2 p, float size) {
                                   at(x0, y1 + wave(x0)), c);
             }
         }
+}
+
+
+void launcher_logo(ImDrawList *dl, ImVec2 p, float size) {
+    int k = kLogoSizes - 1;   // the smallest copy at least as large as drawn (2 px of the file per px on screen at most)
+    while (k > 0 && (!g_logo[k] || g_logo_px[k] < size)) k--;
+    if (!g_logo[k]) {
+        flag_logo(dl, p, size);
+        return;
+    }
+    const float cut = 80.0f / 1024;   // the emblem's frame in the picture: the same crop as ui/branding/icon-*.png
+    dl->AddImageRounded((ImTextureID)(intptr_t)g_logo[k], p, ImVec2(p.x + size, p.y + size), ImVec2(cut, cut),
+                        ImVec2(1 - cut, 1 - cut), IM_COL32_WHITE, 0.18f * size);
 }
 
 float launcher_ease_out(float p) {

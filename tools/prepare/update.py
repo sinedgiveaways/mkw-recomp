@@ -17,7 +17,7 @@ Exit codes: 0 done, 1 failed.
 Usage: python -I update.py check --version VER [--os linux|windows]
        python -I update.py fetch --tag TAG --dest DIR [--os linux|windows]
        python -I update.py clean --game DIR [--previous VERSION]
-MKW_UPDATE_REPO=owner/name (default adriadam10/mkw-recomp) and MKW_UPDATE_AS=<version> (compare as that version: a
+MKW_UPDATE_REPO=owner/name (default sinedgiveaways/mkw-remote-together, MKW Together's releases) and MKW_UPDATE_AS=<version> (compare as that version: a
 test) change what is asked; MKW_UPDATE_API=<url> asks <url>/releases/latest instead of GitHub's (a test: a local
 server offering a package not released).
 """
@@ -38,7 +38,7 @@ import zipfile
 from contextlib import suppress
 from pathlib import Path
 
-REPO = os.environ.get("MKW_UPDATE_REPO") or "adriadam10/mkw-recomp"
+REPO = os.environ.get("MKW_UPDATE_REPO") or "sinedgiveaways/mkw-remote-together"
 CHECK_TIMEOUT = 5  # s: the start screen waits for nothing, but a hung request should not linger
 FETCH_TIMEOUT = 30
 ASSET_SUFFIX = {  # tools/build/release.py's names
@@ -89,9 +89,10 @@ def get(url: str, timeout: int) -> urllib.request.addinfourl:
 
 
 def version_key(v: str) -> tuple[int, int, int] | None:
-    """(major, minor, patch) of a tag or of rt_port_version ("0.1.2-12-g1c15097" counts as 0.1.2); None for "dev"."""
-    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)", v)
-    return (int(m[1]), int(m[2]), int(m[3])) if m else None
+    """(major, minor, patch) of a tag or of rt_port_version ("0.1.2-12-g1c15097" counts as 0.1.2); None for "dev".
+    MKW Together's tags have two numbers (v0.7, v0.8): the patch is then 0."""
+    m = re.match(r"v?(\d+)\.(\d+)(?:\.(\d+))?", v)
+    return (int(m[1]), int(m[2]), int(m[3] or 0)) if m else None
 
 
 def latest_asset(os_name: str) -> tuple[str, dict]:
@@ -160,8 +161,8 @@ def fetch(args: argparse.Namespace) -> None:
         z.extractall(new)
     part.unlink()
     tops = [p for p in new.iterdir() if p.is_dir()]
-    if len(tops) != 1 or not (tops[0] / "mkw.exe").is_file():
-        raise ValueError(f"{asset['name']} is not a package of the port (no mkw-recomp/mkw.exe)")
+    if len(tops) != 1 or not (tops[0] / "mkw-together.exe").is_file():
+        raise ValueError(f"{asset['name']} is not a package of MKW Together (no mkw-together/mkw-together.exe)")
     emit("ready", tops[0])
 
 

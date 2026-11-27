@@ -10,3 +10,4 @@ by name.
 | [launcher/](launcher/README.md) | Start screen and setup of the game files |
 | [glyphs/](glyphs/README.md) | Button icons matching the controller, in the game and in the menu |
 | `fonts/` | Roboto (Apache-2.0, license next to it) |
+| [branding/](branding/README.md) | MKW Together's pictures: the start screen's background, the logo and the icons |

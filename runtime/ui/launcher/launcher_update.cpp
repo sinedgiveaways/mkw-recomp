@@ -2,7 +2,7 @@
 // (urllib and OpenSSL; the runtime has no HTTP), run in a child process whose event lines a thread of ours reads, as
 // launcher_setup.cpp does for prepare.py. The swap is done here, once that Python has exited, because Windows cannot
 // rename a folder whose program is still running:
-//   Windows  each top entry of the new package (mkw.exe, its DLLs, setup/, licenses/) replaces the one next to the
+//   Windows  each top entry of the new package (mkw-together.exe, its DLLs, setup/, licenses/) replaces the one next to the
 //            program, which is renamed to <name>.old first (a running exe and its loaded DLLs can be renamed, not
 //            removed); a failed rename puts back the ones already done.
 //   Linux    the new AppImage replaces $APPIMAGE (a rename in the same folder: the running one keeps its inode), and
@@ -440,7 +440,7 @@ int update_revert(const char *exe_dir, char *why, unsigned cap) {
 void update_relaunch(const char *exe_dir) {
 #ifdef _WIN32
     char exe[1200];
-    snprintf(exe, sizeof exe, "%s/mkw.exe", exe_dir);
+    snprintf(exe, sizeof exe, "%s/mkw-together.exe", exe_dir);   // MKW Together's name (tools/build/release.py)
     const char *args[] = {exe, nullptr};
     SDL_Process *p = SDL_CreateProcess(args, false);
     if (!p) rt_log("update: cannot start %s: %s", exe, SDL_GetError());

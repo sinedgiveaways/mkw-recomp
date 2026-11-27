@@ -166,13 +166,13 @@ def _glibc_versions(text: str) -> list[str]:
 
 
 def windows(dist: Path, version: str) -> Path:
-    out = OUT / f"mkw-recomp-{version}-windows-x64.zip"
-    files = [dist / "mkw.exe", *(dist / d for d in WIN_DLLS), *sorted((dist / "setup").rglob("*"))]
+    out = OUT / f"mkw-together-v{version}-windows-x64.zip"   # MKW Together's name (tools/prepare/update.py takes the suffix)
+    files = [dist / "mkw-together.exe", *(dist / d for d in WIN_DLLS), *sorted((dist / "setup").rglob("*"))]
     # Remote Play Together: Steam's steam_api64.dll goes in only when tools/build/steamlib.py put it beside mkw.exe
     # (the release workflow does; a local build without it packs the same zip as before)
     files.append(dist / "steam_api64.dll")
     check_no_game(dist / "setup")
-    top = Path("mkw-recomp")
+    top = Path("mkw-together")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for p in files:
             if p.is_file():
