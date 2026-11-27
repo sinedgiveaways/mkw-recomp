@@ -627,6 +627,7 @@ static int run_launcher(int argc, char **argv) {
 }
 
 int main(int argc, char **argv) {
+    plat_quiet_children();   // Windows: no console window for each program the start screen and the setup start
     // --unpack PACKAGE DEST [PREFIX...]: a packed dump's files written out (sdk/fs/pack_unpack.c), for the setup; first,
     // as the setup runs it before the game code exists (no address space, launcher or log file needed)
     if (argc >= 2 && !strcmp(argv[1], "--unpack")) return pack_unpack_main(argc - 2, argv + 2);
