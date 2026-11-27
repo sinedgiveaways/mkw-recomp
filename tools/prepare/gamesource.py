@@ -35,7 +35,7 @@ def is_nx(path: Path) -> bool:
 def unpack(runtime: Path, pkg: Path, dest: Path | str, *prefixes: str) -> str:
     """Files of a packed dump (.nup or .nx) under dest as loose files, by the runtime: only those under the prefixes
     ("exefs", "romfs/Mals"). Returns its "unpack: N files, B bytes" line (the log lines come first); dest "-" counts only."""
-    exe = runtime / ("mkw.exe" if os.name == "nt" else "mkw")
+    exe = runtime / ("mkw-together.exe" if os.name == "nt" else "mkw")
     p = subprocess.Popen([str(exe), "--unpack", str(pkg), str(dest), *prefixes], stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")  # fmt: skip
     head, tail = "", []

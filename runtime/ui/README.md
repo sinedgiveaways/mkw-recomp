@@ -14,3 +14,5 @@ by name.
 | [pages/](pages/README.md) | The native start screen's core pages (Settings is the overlay's too) |
 | [overlay/](overlay/README.md) | The native in-game overlay (`MKW_UI=native`): in the menu's frame instead of the classic menu, tabs Game, the mods' own, Settings and Mods, the game's picture shrinking into the Game tab's tile, and the mods' toasts over the game |
 | `fonts/` | Nunito in four weights (SIL OFL 1.1, the kit's), Roboto (Apache-2.0), Noto Sans Arabic cut to its joined letters (SIL OFL 1.1, `tools/i18n/arabic_font.py`) and the Hindi syllables drawn from Noto Sans Devanagari (SIL OFL 1.1, `tools/i18n/devanagari_font.py`), licenses next to them |
+| `fonts/` | Roboto (Apache-2.0, license next to it) |
+| [branding/](branding/README.md) | MKW Together's pictures: the start screen's background, the logo and the icons |

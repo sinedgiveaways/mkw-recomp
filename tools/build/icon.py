@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the icon of mkw.exe by code (our own: a checkered flag on a rounded square, no art of the game) and writes it as
+"""MKW Together: the icons are runtime/ui/branding/icon-<size>.png (its logo) when they are there; else as upstream.
+Draws the icon of mkw.exe by code (our own: a checkered flag on a rounded square, no art of the game) and writes it as
 an .ico with PNG images of 256, 48, 32 and 16 pixels. tools/build/build.py --target windows calls it before the
 resource (runtime/platform/mkw.rc names "mkw.ico"); the file is made in build/, never committed. With an .svg name it
 writes the same drawing as vector shapes instead (the repo's logo, docs/images/logo.svg: text, so it can be versioned); with a
@@ -39,8 +40,33 @@ def coverage(x: float, y: float) -> tuple[int, int, int, int]:
     return (*[int(a + (b - a) * t) for a, b in zip(BG_TOP, BG_BOTTOM)], 255)
 
 
+ART = Path(__file__).resolve().parents[2] / "runtime/ui/branding"   # MKW Together's logo, icon-<size>.png
+
+
+def art(size: int) -> bytes | None:
+    """MKW Together's icon at size px (runtime/ui/branding/icon-<size>.png, cut from logo.jpg): its RGBA rows,
+    each with its filter byte, as render() gives them; None when there is no such file. Those files are written with
+    filter 0 on every row (an 8-bit RGBA PNG and one IDAT), so zlib alone reads them, without an image library."""
+    path = ART / f"icon-{size}.png"
+    if not path.is_file():
+        return None
+    data, pos, idat = path.read_bytes(), 8, b""
+    while pos < len(data):
+        n, kind = struct.unpack(">I4s", data[pos : pos + 8])
+        if kind == b"IDAT":
+            idat += data[pos + 8 : pos + 8 + n]
+        pos += 12 + n
+    rows = zlib.decompress(idat)
+    if len(rows) != size * (size * 4 + 1) or any(rows[y * (size * 4 + 1)] for y in range(size)):
+        raise SystemExit(f"{path}: not an 8-bit RGBA PNG with filter 0 on every row")
+    return rows
+
+
 def render(size: int, ss: int = 4) -> bytes:
-    """RGBA rows, each pixel the mean of ss x ss samples (antialiasing)."""
+    """RGBA rows, each pixel the mean of ss x ss samples (antialiasing); MKW Together's own icon when there is one."""
+    rows = art(size)
+    if rows is not None:
+        return rows
     rows = bytearray()
     for py in range(size):
         rows.append(0)   # PNG filter: none

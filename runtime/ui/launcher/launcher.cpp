@@ -229,10 +229,10 @@ static bool pad_power(int i, InputPower *w, char *text, int size) {
     return true;
 }
 
-// The GitHub repository the releases and the issues are in: MKW_UPDATE_REPO (tests, forks), else upstream's.
+// The GitHub repository the releases and the issues are in: MKW_UPDATE_REPO (tests, forks), else MKW Together's.
 static const char *repo(void) {
     const char *r = getenv("MKW_UPDATE_REPO");
-    return r && *r ? r : "adriadam10/mkw-recomp";
+    return r && *r ? r : "sinedgiveaways/mkw-remote-together";
 }
 
 // Whether a GPU here can run the game (vk_gpu_check.h): the setup takes many minutes and the game's window used to
@@ -1062,31 +1062,7 @@ static void page_main(float w, float h) {
         ImGui::SetCursorScreenPos(ImVec2(left, h - 48 * s - lh * 2 - 10 * s));
         if (state_link("##gpu", menu_text(UI_LAUNCH_GPU_NONE), false)) L.page = PAGE_FILES;
     }
-    // the project's GitHub page and Discord server above the version, as their marks (brand names: nothing to
-    // translate), GitHub on the right as the text link was
-    {
-        char github[96];
-        snprintf(github, sizeof github, "https://github.com/%s", repo());
-        struct {
-            Brand brand;
-            const char *id, *name, *url;
-        } links[] = {{BRAND_DISCORD, "##discord", "Discord", "https://discord.gg/8uYBkjQkEg"},
-                     {BRAND_GITHUB, "##github", "GitHub", github}};
-        float is = roundf(34 * s), gap = 18 * s;
-        float x = w - edge - 2 * is - gap, y = h - 48 * s - lh - 2 * (lh + 6 * s) - (is - lh) - 8 * s;
-        for (auto &k : links) {
-            ImVec2 a(x, y), b(x + is, y + is);
-            ImGui::SetCursorScreenPos(a);
-            Hot g = hot_button(k.id, ImVec2(is, is));
-            if (g.cursor) focus_ring(a, b);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", k.name);
-            ImTextureID t = launcher_brand_icon(L.ren, k.brand, (int)is);
-            if (t) dl->AddImage(t, a, b, ImVec2(0, 0), ImVec2(1, 1), mix(LOOK_HEADING, LOOK_TEXT, g.t));
-            else dl->AddText(a, mix(LOOK_HEADING, LOOK_TEXT, g.t), k.name);
-            if (g.hit) SDL_OpenURL(k.url);
-            x += is + gap;
-        }
-    }
+    // MKW Together: no GitHub or Discord links on the main page (upstream had their marks here, above the version)
     intro_apply(dl, v0, intro(8));   // the lower left comes in last, after Quit's own intro(7)
     ImGui::End();
     ImGui::PopStyleVar(2);
@@ -1095,7 +1071,7 @@ static void page_main(float w, float h) {
     ImDrawList *fg = ImGui::GetForegroundDrawList();
     int f0 = fg->VtxBuffer.Size;
     char foot[200];
-    snprintf(foot, sizeof foot, "%s · MKW Recomp %s", menu_text(UI_LAUNCH_NO_GAME_DATA), rt_port_version);
+    snprintf(foot, sizeof foot, "%s · MKW Together %s", menu_text(UI_LAUNCH_NO_GAME_DATA), rt_port_version);
     const char *keys = menu_text(UI_LAUNCH_KEYS);
     float right = w - edge, y = h - 48 * s - lh;
     fg->AddText(ImVec2(right - ImGui::CalcTextSize(keys).x, y), LOOK_DIM, keys);
@@ -2295,6 +2271,7 @@ extern "C" int launcher_run(void) {
     ImGui_ImplSDLRenderer3_Init(L.ren);
     list_gpus();
     backdrop_load(L.ren, L.exe_dir);
+    launcher_logo_load(L.ren);
     if (L.shot_at) {
         L.page = L.shot_page;
         if (L.page == PAGE_SETTINGS) {
@@ -2462,6 +2439,7 @@ extern "C" int launcher_run(void) {
     ImGui::DestroyContext();
     launcher_brand_free();
     backdrop_free();
+    launcher_logo_free();
     for (SDL_Gamepad *&g : L.pad_open)
         if (g) SDL_CloseGamepad(g), g = nullptr;
     SDL_DestroyRenderer(L.ren);

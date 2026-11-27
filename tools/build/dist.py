@@ -263,7 +263,7 @@ def main() -> None:
     ap.add_argument("--check", action="store_true", help="list what would be fetched and copied; change nothing")
     args = ap.parse_args()
     out = ROOT / "build/dist" / args.target
-    exe = out / ("mkw.exe" if args.target == "windows" else "mkw")
+    exe = out / ("mkw-together.exe" if args.target == "windows" else "mkw")
     if args.check:
         for name, (url, want) in PINS[args.target].items():
             print(f"{name}: {url} {want}")

@@ -184,6 +184,9 @@ def test_versions() -> None:
     assert update.version_key("0.1.2-12-g1c15097") == (0, 1, 2)
     assert update.version_key("v0.1.10") > update.version_key("0.1.9")
     assert update.version_key("dev") is None
+    assert update.version_key("v0.7") == (0, 7, 0)   # MKW Together's tags
+    assert update.version_key("v0.8") > update.version_key("0.7") > update.version_key("0.1.15-rpt1")
+    assert update.version_key("0.8-test1") == (0, 8, 0)
 
 
 @pytest.mark.parametrize("os_name", ["linux", "linux-aarch64", "windows"])
@@ -199,7 +202,7 @@ def test_fetch_update_package(
     source = tmp_path / "download"
     if os_name == "windows":
         with zipfile.ZipFile(source, "w") as archive:
-            archive.writestr("mkw-recomp/mkw.exe", payload)
+            archive.writestr("mkw-together/mkw-together.exe", payload)
     else:
         source.write_bytes(payload)
     data = source.read_bytes()
@@ -238,7 +241,7 @@ def test_fetch_update_package(
         assert not output.err
         return
     update.main()
-    out = dest / "new/mkw-recomp/mkw.exe" if os_name == "windows" else dest / asset["name"]
+    out = dest / "new/mkw-together/mkw-together.exe" if os_name == "windows" else dest / asset["name"]
     assert out.read_bytes() == payload and not part.exists()
     ready = out.parent if os_name == "windows" else out
     assert f"ready {ready}\n" in capsys.readouterr().out
@@ -420,7 +423,7 @@ def test_warm_uses_launcher_with_selected_installation(tmp_path: Path, monkeypat
     monkeypatch.setattr(subprocess, "run", start)
     prepare.warm(game, game / "setup-work", runtime)
     argv, kwargs = calls[0]
-    assert argv == [str(runtime / ("mkw.exe" if os.name == "nt" else "mkw")), "--prewarm"]
+    assert argv == [str(runtime / ("mkw-together.exe" if os.name == "nt" else "mkw")), "--prewarm"]
     assert kwargs["env"]["MKW_GAME_DIR"] == str(game)
 
 
@@ -546,7 +549,7 @@ def test_unpack_uses_launcher_not_installation(tmp_path: Path, monkeypatch: pyte
     monkeypatch.setattr(gamesource.subprocess, "Popen", start)
     package = tmp_path / "Dump ñ.nx"
     assert gamesource.unpack(runtime, package, game, "exefs") == "unpack: 1 files, 64 bytes"
-    assert calls == [[str(runtime / ("mkw.exe" if os.name == "nt" else "mkw")),
+    assert calls == [[str(runtime / ("mkw-together.exe" if os.name == "nt" else "mkw")),
                       "--unpack", str(package), str(game), "exefs"]]
 
 

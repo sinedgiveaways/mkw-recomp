@@ -213,14 +213,16 @@ def _glibc_versions(text: str) -> list[str]:
 
 
 def windows(dist: Path, version: str, noavx2: bool = False) -> Path:
-    """The Windows zip. noavx2: the package for CPUs without AVX2 (#82): the same setup/ and DLLs, mkw.exe built for
+    """The Windows zip. noavx2: the package for CPUs without AVX2 (#82): the same setup/ and DLLs, mkw-together.exe built for
     x86-64-v2 (build/dist/windows-noavx2) and setup/cpu-level naming v2, so the setup compiles the game code for v2 and
     the updater keeps the player on this package."""
-    out = OUT / f"mkw-recomp-{version}-windows-x64{'-noavx2' if noavx2 else ''}.zip"
-    exe = ROOT / "build/dist/windows-noavx2/mkw.exe" if noavx2 else dist / "mkw.exe"
+    out = OUT / f"mkw-together-v{version}-windows-x64{'-noavx2' if noavx2 else ''}.zip"   # MKW Together's name
+    exe = ROOT / "build/dist/windows-noavx2/mkw-together.exe" if noavx2 else dist / "mkw-together.exe"
     files = [exe, *(dist / d for d in WIN_DLLS), *sorted((dist / "setup").rglob("*"))]
+    # Remote Play Together: Steam's steam_api64.dll goes in only when tools/build/steamlib.py put it beside mkw-together.exe
+    files.append(dist / "steam_api64.dll")
     check_no_game(dist / "setup")
-    top = Path("mkw-recomp")
+    top = Path("mkw-together")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for p in files:
             if p.is_file():

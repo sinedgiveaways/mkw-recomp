@@ -140,7 +140,7 @@ LINUX = Target(
 )  # fmt: skip
 WINDOWS = Target(
     str(WIN / "llvm-mingw/bin/x86_64-w64-mingw32-clang"), str(WIN / "llvm-mingw/bin/x86_64-w64-mingw32-clang++"),
-    str(WIN / "llvm-mingw/bin/llvm-ar"), ROOT / "build/mkw.exe",
+    str(WIN / "llvm-mingw/bin/llvm-ar"), ROOT / "build/mkw-together.exe",
     [f"-I{WIN / 'deps/include'}"],
     # 16 MiB main-thread stack, as mkw; the map as on Linux.
     [f"-L{WIN / 'deps/lib'}", "-fuse-ld=lld", "-Wl,--stack,16777216", "-Wl,--Map=$builddir/mkw.map"],
@@ -301,7 +301,10 @@ def module_glue(gen: Path, exefs: Path, library: bool) -> str:
 
 def port_version() -> str:
     """The release tag without its v (0.1.0) or, between tags, git describe's tag-commits-hash; the commit alone in a
-    clone without tags, "dev" outside git (the source tarball of a release says nothing)."""
+    clone without tags, "dev" outside git (the source tarball of a release says nothing). MKW_PORT_VERSION sets it
+    instead (a test build of MKW Together, whose own numbers, 0.7, 0.8, are not tags of this history)."""
+    if os.environ.get("MKW_PORT_VERSION"):
+        return os.environ["MKW_PORT_VERSION"].removeprefix("v")
     r = subprocess.run(["git", "-C", str(ROOT), "describe", "--tags", "--always", "--dirty"],
                        capture_output=True, text=True, check=False)  # fmt: skip
     return r.stdout.strip().removeprefix("v") if r.returncode == 0 and r.stdout.strip() else "dev"
@@ -404,7 +407,8 @@ def ninja_file(target: Target, gen: Path | None, out: Path, rt_extra: list[str],
     rt_objs = []
     rt_srcs = [*runtime_sources(target), out / "rt/defaults.c", *sorted((out / "rt/i18n").glob("ui_text_*.c"))]
     rt_srcs.append(out / "rt/app_icon.c")   # the window's icon, drawn by tools/build/icon.py (never committed)
-    lines.append(f"build {out / 'rt/app_icon.c'}: icon {ROOT / 'tools/build/icon.py'}")
+    icon_art = " ".join(str(f) for f in sorted((RUNTIME / "ui/branding").glob("icon-*.png")))   # MKW Together's
+    lines.append(f"build {out / 'rt/app_icon.c'}: icon {ROOT / 'tools/build/icon.py'} | {icon_art}")
     rt_srcs += [] if dist else [out / "rt/modules.c"]
     for src in rt_srcs:
         rel = src.relative_to(RUNTIME) if src.is_relative_to(RUNTIME) else Path(src.name)
@@ -415,7 +419,7 @@ def ninja_file(target: Target, gen: Path | None, out: Path, rt_extra: list[str],
         rc = RUNTIME / "platform/mkw.rc"
         ico = out / "rt/platform/mkw.ico"  # drawn by tools/build/icon.py, never committed
         rt_objs.append(str(out / "rt/platform/mkw_rc.o"))
-        lines.append(f"build {ico}: icon {ROOT / 'tools/build/icon.py'}")
+        lines.append(f"build {ico}: icon {ROOT / 'tools/build/icon.py'} | {icon_art}")
         lines.append(f"build {rt_objs[-1]}: rc {rc} | {rc.with_suffix('.manifest')} {ico}")
     if not dist:
         lines.append(f"build {target.exe}: link {' '.join(rt_objs)} {' '.join(libs)}")
@@ -516,7 +520,7 @@ def main() -> None:
     if args.runtime_only and not args.dist:
         ap.error("--runtime-only needs --dist")
     if HOST_WINDOWS and args.target != "windows":
-        ap.error("on Windows only --target windows builds (mkw.exe)")
+        ap.error("on Windows only --target windows builds (mkw-together.exe)")
     target = WINDOWS if args.target == "windows" else LINUX
     if args.arch != "x86_64" and target is WINDOWS:
         ap.error("--target windows is x86_64 only")
