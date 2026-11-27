@@ -611,6 +611,33 @@ From the packages Actions built for this tag, before publishing:
   none failed.
 - The whole setup from the Windows zip (6-thread Windows PC, game 1.0.0) in about 19 minutes.
 
+## 0.8
+
+MKW Together 0.8: mkw-recomp 0.1.15 with Steam Remote Play Together, under its own name, look and releases
+(sinedgiveaways/mkw-remote-together). Windows only. From 0.7, install it once by hand: 0.7 looks for updates at
+adriadam10/mkw-recomp.
+
+### Changes
+
+- **Updates come from MKW Together's releases** (sinedgiveaways/mkw-remote-together): the start screen offers the
+  latest published one and installs it. Its tags have two numbers (`v0.8`), compared as 0.8.0.
+- **The program is `mkw-together.exe`**, in `mkw-together-v0.8-windows-x64.zip` with a `mkw-together/` folder. A Steam
+  game's launch options must name the new file: `"...\mkw-together\mkw-together.exe" %command%`.
+- **New look**: the start screen's picture and the logo are MKW Together's (`runtime/ui/branding/`), built into the
+  program; the exe and window icons are the logo. The footer and the game window say MKW Together.
+- **No GitHub or Discord links** on the start screen.
+- **No black console windows at start**: the start screen's Python scripts (update check, last run, copies of the game)
+  each opened one; the program now has a console without a window, which every program it starts inherits.
+- Steam's `steam_api64.dll` is in the zip, next to the exe, as in 0.7.
+
+### Tested
+
+- The test builds 0.8-test1 to 0.8-test3 from Actions on Windows 11: setup of game 1.8.0, the start screen with the
+  new picture and logo, the game started; with 0.8-test3, no console window at start.
+- The console fix on GitHub's Windows Server 2022 and 2025 runners, 6 runs each, the function as built into the
+  program: with it no started program had a visible console window, without it each had one.
+- `tests/launcher/test_setup.py`, with the two-number tags.
+
 ## 0.1.15
 
 A fix for the Linux AppImage: 0.1.14's setup stopped at `check` for every player, new setups and updates alike.
