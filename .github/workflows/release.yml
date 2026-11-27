@@ -31,7 +31,7 @@ env:
 
 jobs:
   linux:
-    if: github.event_name != 'workflow_dispatch'   # MKW Together ships the Windows zip only
+    if: github.repository == 'adriadam10/mkw-recomp'   # MKW Together ships the Windows zip only
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
@@ -85,7 +85,7 @@ jobs:
           retention-days: 7
 
   linux-aarch64:
-    if: github.event_name != 'workflow_dispatch'
+    if: github.repository == 'adriadam10/mkw-recomp'
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
@@ -189,14 +189,20 @@ jobs:
           path: build/release/*.zip
           retention-days: 7
 
+  # MKW Together: a tag vX.Y drafts the release on sinedgiveaways/mkw-remote-together, the repository the start screen
+  # updates from (tools/prepare/update.py), with the Windows zip; it is published by hand from its Releases page once
+  # checked (a draft is never offered as an update). github.token only reaches this fork, so the release is made with
+  # TOGETHER_RELEASE_TOKEN: a fine-grained token with Contents read and write on mkw-remote-together alone.
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, linux-aarch64, windows]
+    needs: [windows]
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write  # the provenance below
       attestations: write
+    env:
+      TOGETHER_REPO: sinedgiveaways/mkw-remote-together
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
@@ -206,18 +212,21 @@ jobs:
         with:
           path: release
           merge-multiple: true
-      # an antivirus that flags mkw.exe by its behaviour (#541: one engine of 70) cannot tell our build from another:
-      # with this, `gh attestation verify mkw.exe --repo adriadam10/mkw-recomp` says it came from this workflow
-      - name: mkw.exe out of the zip, attested on its own
+      # an antivirus that flags the exe by its behaviour (#541: one engine of 70) cannot tell our build from another:
+      # with this, `gh attestation verify mkw-together.exe --repo sinedgiveaways/mkw-recomp` says it came from here
+      - name: mkw-together.exe out of the zip, attested on its own
         run: unzip -j release/*-windows-x64.zip mkw-together/mkw-together.exe -d exe
       - uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             release/*
             exe/mkw-together.exe
-      - name: GitHub release
+      - name: Draft release on mkw-remote-together
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.TOGETHER_RELEASE_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" --notes-file notes.md --draft
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::TOGETHER_RELEASE_TOKEN is not set (Settings > Secrets and variables > Actions)"; exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" release/*-windows-x64.zip --repo "$TOGETHER_REPO" --target main \
+            --title "MKW Together $GITHUB_REF_NAME" --notes-file notes.md --draft

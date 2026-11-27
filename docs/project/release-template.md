@@ -10,24 +10,23 @@
 
 ## Install
 
-- Linux x86-64, glibc 2.31 or newer (Debian 11, Ubuntu 20.04, SteamOS and later): `chmod +x` the AppImage and run it.
-  The game it builds lives in `~/.local/share/mkw-recomp`. On 64-bit ARM (ARMv8.2: Snapdragon 8 Gen 1 and newer), the
-  `-aarch64.AppImage`.
-- Windows 10/11 x64: unpack the zip into a folder and run `mkw.exe`.
-- Either: a Vulkan 1.3 GPU and about 30 GB free. Open **Game files**, point it at your own dump of Mario Kart World
-  1.0.0, 1.8.0 or 1.9.0 (its `exefs/` and `romfs/`, or one `.nup` or `.nx` file) and press **Set up**. Nothing of the game ships here: the setup builds it on your
-  machine and downloads NVIDIA's `nvdisasm` and `ptxas` (pinned by sha256; 84 MB on Linux, 126 MB on Windows) to
-  describe the shader encoding.
-- Every package and the `mkw.exe` in the zip carry a build attestation: `gh attestation verify mkw.exe --repo
-  adriadam10/mkw-recomp` shows it was built by this repository's GitHub Actions. An antivirus that flags it by its
-  behaviour (it compiles and loads the game's code) is a false positive: report it to that antivirus.
+- Windows 10/11 x64: unpack the zip into a folder and run `mkw-together.exe`. A Vulkan 1.3 GPU and about 30 GB free.
+  Open **Game files**, point it at your own dump of Mario Kart World 1.0.0 or 1.8.0 (its `exefs/` and `romfs/`, or one
+  `.nup` or `.nx` file) and press **Set up**. Nothing of the game ships here: the setup builds it on your machine and
+  downloads NVIDIA's `nvdisasm` and `ptxas` (pinned by sha256; 126 MB) to describe the shader encoding.
+- Steam Remote Play Together: `steam_api64.dll` is in the zip, next to the exe. The set-up (App ID, Steam launch options
+  `"...\mkw-together\mkw-together.exe" %command%`) is in this repository's README.
+- The zip and the `mkw-together.exe` in it carry a build attestation: `gh attestation verify mkw-together.exe --repo
+  sinedgiveaways/mkw-recomp` shows it was built by GitHub Actions from the `mkw-together` branch. An antivirus that
+  flags it by its behaviour (it compiles and loads the game's code) is a false positive.
+- Source of the build: https://github.com/adriadam10/mkw-recomp (mkw-recomp 0.1.15), with the `mkw-together` branch of
+  https://github.com/sinedgiveaways/mkw-recomp.
 
 ## Updating
 
-From 0.1.5 on, the start screen offers a newer release (**Update to vX**) and installs it: it downloads it, checks it,
-replaces the program and sets up again only what changed. From an older version, once by hand: Linux, run the new
-AppImage; Windows, unpack the new zip over the same folder; then press **Set up** again (the steps already done are
-skipped).
+From 0.8 on, the start screen offers a newer MKW Together release (**Update to vX**) and installs it: it downloads it,
+checks it, replaces the program and sets up again only what changed. From 0.7, once by hand: unpack the zip into a new
+folder and press **Set up** (0.7 looks for updates at adriadam10/mkw-recomp).
 
 ## Known issues
 
@@ -35,5 +34,5 @@ skipped).
 
 ## Reporting a problem
 
-Open an issue with the bug form and attach the logs: `logs/mkw.log` (the game), `logs/launcher.log` (the start screen) and
-`logs/setup.log` (the setup's tools), in `~/.local/share/mkw-recomp` on Linux and next to `mkw.exe` on Windows.
+Open an issue on https://github.com/sinedgiveaways/mkw-remote-together and attach the logs: `logs/mkw.log` (the game and the start screen) and
+`logs/setup.log` (the setup's tools), next to `mkw-together.exe`.
