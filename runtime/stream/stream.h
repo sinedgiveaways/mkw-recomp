@@ -1,6 +1,6 @@
 // Online play in a browser (runtime/stream/stream_win.c): the game's picture and sound stream to a friend's browser
-// through a Cloudflare quick tunnel, and the browser's gamepad, keyboard or touch controls drive the first player
-// without a controller (player 2 with one local controller). F1 > General > Online play in a browser starts it
+// through a Cloudflare quick tunnel, and each browser's gamepad, keyboard or touch controls drive the first player
+// without a controller (players 2 to 4 with one local controller: up to three browsers). F1 > General > Online play in a browser starts it
 // (ui/menu/settings_tabs.cpp); Steam Remote Play Together stays as it was (steam/steam_rpt.c).
 // Windows only; elsewhere (linux_stream.c) every call says it is off.
 #pragma once
@@ -21,7 +21,7 @@ int webplay_start(void);
 void webplay_stop(void);
 int webplay_state(void);                     // STREAM_*
 int webplay_available(void);                 // 1 where the stream is built (Windows), 0 elsewhere
-int webplay_clients(void);                   // browsers connected: 0 or 1
+int webplay_clients(void);                   // browsers connected: 0 to 3 (players 2 to 4)
 void webplay_link(char *out, size_t cap);    // the tunnel's https address, "" before it is known
 const char *webplay_reason(void);            // why it failed (English, for the log and the menu), "" otherwise
 

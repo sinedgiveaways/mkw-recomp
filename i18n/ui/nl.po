@@ -3105,8 +3105,8 @@ msgstr "Online spelen: link voor je vriend wordt gemaakt (Cloudflare)…"
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_STREAM_LINK"
 msgid ""
-"Online play: link copied, send it to your friend: %s. Once they have joined, pick local "
-"multiplayer for 2 players."
+"Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
+"local multiplayer again."
 msgstr ""
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
