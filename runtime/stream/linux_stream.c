@@ -23,6 +23,7 @@ int webplay_start(void) {
 
 void webplay_stop(void) {}
 int webplay_state(void) { return WEBPLAY_FAILED; }
+int webplay_available(void) { return 0; }
 int webplay_clients(void) { return 0; }
 void webplay_link(char *out, size_t cap) { if (cap) out[0] = 0; }
 const char *webplay_reason(void) { return kWhy; }

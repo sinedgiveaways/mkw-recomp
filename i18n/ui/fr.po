@@ -4292,6 +4292,13 @@ msgstr "Catégorie"
 msgctxt "UI_MODS_INSTALLED_FILE"
 msgid "Installed file"
 msgstr "Fichier installé"
+msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
+msgid "Friend in a browser (copy a link)"
+msgstr "Ami dans un navigateur (copier un lien)"
+
+msgctxt "UI_MENU_RPT_APPID"
+msgid "Steam App ID"
+msgstr "ID d'application Steam"
 
 #. A mod's details: the date it was installed
 msgctxt "UI_MODS_INSTALLED_ON"

@@ -283,8 +283,8 @@ typedef enum {
     // UI_NOTICE_PADS_MISSING, saying the invite list opened; NO_OVERLAY when the overlay could not open
     UI_NOTICE_RPT_INVITE, UI_NOTICE_RPT_NO_OVERLAY,
     // local multiplayer with too few controllers and Steam ready (steam_invite = ask, menu_choice): the question
-    // CHOICE "%d ... %d" (players, controllers) and its two buttons
-    UI_MENU_RPT_CHOICE, UI_MENU_RPT_CHOICE_LOCAL, UI_MENU_RPT_CHOICE_STEAM,
+    // CHOICE "%d ... %d" (players, controllers) and its buttons; BROWSER: MKW Together's browser stream (stream/)
+    UI_MENU_RPT_CHOICE, UI_MENU_RPT_CHOICE_LOCAL, UI_MENU_RPT_CHOICE_STEAM, UI_MENU_RPT_CHOICE_BROWSER,
     // the General tab's App ID row (steam_appid): its values off and auto (the game Steam started); CUSTOM "%s" (a number
     // from mkw.ini that the list lacks)
     UI_MENU_RPT_APPID, UI_MENU_RPT_APPID_DESC, UI_MENU_RPT_APPID_OFF, UI_MENU_RPT_APPID_AUTO, UI_MENU_RPT_APPID_CUSTOM,

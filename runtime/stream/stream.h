@@ -20,6 +20,7 @@ void webplay_online(const char *what);
 int webplay_start(void);
 void webplay_stop(void);
 int webplay_state(void);                     // STREAM_*
+int webplay_available(void);                 // 1 where the stream is built (Windows), 0 elsewhere
 int webplay_clients(void);                   // browsers connected: 0 or 1
 void webplay_link(char *out, size_t cap);    // the tunnel's https address, "" before it is known
 const char *webplay_reason(void);            // why it failed (English, for the log and the menu), "" otherwise
