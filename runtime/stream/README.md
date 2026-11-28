@@ -1,8 +1,8 @@
 # runtime/stream
 
 Online play in a browser (MKW Together): F1 > General > **Online play in a browser** streams the picture and the sound
-to a friend's browser through a Cloudflare quick tunnel, and the friend's gamepad, keyboard or touch controls drive the
-first player without a controller (player 2 with one local controller). The friend needs only a recent browser
+to friends' browsers through a Cloudflare quick tunnel, and each friend's gamepad, keyboard or touch controls drive the
+first player without a controller: up to three browsers, players 2 to 4 with one local controller. The friend needs only a recent browser
 (Chrome, Edge or Firefox: WebCodecs); the host needs nothing set up: the first start downloads `cloudflared` next to
 the executable. Steam Remote Play Together ([../steam/](../steam/README.md)) stays as it was. Taken from Orbitals
 Together (sinedgiveaways/Orbitals-Together @ 9294b3b), which adapted it from MTF Recomp (MIT).
@@ -25,4 +25,6 @@ How it flows:
   (`gfx_present.c`); `webplay_push_video` copies the newest one for the encoder thread (30 per second at most). The
   mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. VP8 at
   4.5 Mb/s, Opus 20 ms frames.
+- Every browser gets the same picture and sound: one VP8 and one Opus encoder for all, about 4.5 Mb/s of upload per
+  browser. A browser that cannot take a frame at once skips the rest until the next key frame, which it asks for.
 - The address is the room's secret: anyone with it can join while the stream runs. Stop ends it.

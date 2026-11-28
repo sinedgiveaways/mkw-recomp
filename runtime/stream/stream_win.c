@@ -1,7 +1,7 @@
 // Online play in a browser (stream.h), Windows: an HTTP + WebSocket server on 127.0.0.1, published through a
 // Cloudflare quick tunnel (cloudflared, https://<random>.trycloudflare.com: the random address is the room's secret),
 // the game's picture as VP8 (libvpx) and its sound as Opus, both decoded by the browser's WebCodecs, and the browser's
-// gamepad, keyboard or touch controls as player 2 (input_remote_pad).
+// gamepad, keyboard or touch controls as a player each, up to three browsers (input_remote_pad).
 //
 // MKW Together: taken from Orbitals Together (sinedgiveaways/Orbitals-Together @ 9294b3b, runtime/stream/), which
 // adapted it from MTF Recomp's; F1 > General starts it (the game's own online play is not hooked), its sound comes
@@ -60,11 +60,24 @@ static int g_port;
 static volatile int g_running;
 static volatile int g_gen;   // the start a tunnel's output belongs to: an old reader that ends says nothing
 
-static struct {
+// MKW Together: up to three browsers, players 2 to 4 (the game's local multiplayer has 4; Orbitals Together's had one).
+// Each gets the same encoded picture and sound: one VP8 and one Opus encoder for all, the upload grows with each.
+// used: the slot is taken until its client_main ends; active: frames may be sent (cleared when a send fails).
+// wait_kf: this browser skips delta frames until the next key frame (it joined, or a frame could not go out at once).
+enum { MAX_CLIENTS = 3 };
+typedef struct {
     SOCKET sock;
-    int active, player, need_kf;
+    int used, active, player, wait_kf;
     uint64_t last_input_ns;
-} C = {INVALID_SOCKET};
+} Client;
+static Client g_cl[MAX_CLIENTS] = {[0 ... MAX_CLIENTS - 1] = {.sock = INVALID_SOCKET}};
+static volatile int g_force_kf;   // the encoder's next picture is a key frame
+
+static int any_active(void) {
+    for (int i = 0; i < MAX_CLIENTS; i++)
+        if (g_cl[i].active) return 1;
+    return 0;
+}
 
 static HANDLE g_cf_proc, g_cf_job, g_cf_pipe;
 
@@ -168,20 +181,41 @@ static size_t ws_header(uint8_t hdr[10], uint8_t opcode, size_t len) {
     return 10;
 }
 
-// A frame to the browser. A video delta frame is dropped when the socket cannot take it at once (a slow link): the
-// next frame is then a key frame, so the picture catches up instead of falling behind.
-static void ws_send(uint8_t opcode, const uint8_t *payload, size_t len, int droppable) {
+// A frame to one browser (under g_send_lock). A failed send ends it: shutdown wakes its client_main's recv.
+static void ws_send_locked(Client *c, const uint8_t *hdr, size_t hlen, const uint8_t *payload, size_t len) {
+    if (!c->active || c->sock == INVALID_SOCKET) return;
+    if (send_all(c->sock, hdr, hlen) < 0 || (len && send_all(c->sock, payload, len) < 0))
+        c->active = 0, shutdown(c->sock, SD_BOTH);
+}
+
+static void ws_send_to(Client *c, uint8_t opcode, const uint8_t *payload, size_t len) {
     uint8_t hdr[10];
     size_t hlen = ws_header(hdr, opcode, len);
     plat_mutex_lock(&g_send_lock);
-    SOCKET s = C.sock;
-    if (C.active && s != INVALID_SOCKET) {
-        fd_set w;
-        struct timeval tv = {0, 0};
-        FD_ZERO(&w);
-        FD_SET(s, &w);
-        if (droppable && select(0, NULL, &w, NULL, &tv) <= 0) C.need_kf = 1;
-        else if (send_all(s, hdr, hlen) < 0 || (len && send_all(s, payload, len) < 0)) C.active = 0;
+    ws_send_locked(c, hdr, hlen, payload, len);
+    plat_mutex_unlock(&g_send_lock);
+}
+
+// A frame to every browser. video 1: a key frame, 2: a delta frame. A delta frame is dropped for a browser whose socket
+// cannot take it at once (a slow link): that browser then waits for the next key frame, which it asks for, so its
+// picture catches up instead of falling behind; the others go on.
+static void ws_send(uint8_t opcode, const uint8_t *payload, size_t len, int video) {
+    uint8_t hdr[10];
+    size_t hlen = ws_header(hdr, opcode, len);
+    plat_mutex_lock(&g_send_lock);
+    for (int i = 0; i < MAX_CLIENTS; i++) {
+        Client *c = &g_cl[i];
+        if (!c->active || c->sock == INVALID_SOCKET) continue;
+        if (video == 2) {
+            if (c->wait_kf) continue;
+            fd_set w;
+            struct timeval tv = {0, 0};
+            FD_ZERO(&w);
+            FD_SET(c->sock, &w);
+            if (select(0, NULL, &w, NULL, &tv) <= 0) { c->wait_kf = 1, g_force_kf = 1; continue; }
+        }
+        ws_send_locked(c, hdr, hlen, payload, len);
+        if (video == 1) c->wait_kf = 0;
     }
     plat_mutex_unlock(&g_send_lock);
 }
@@ -248,7 +282,7 @@ static const char k_page[] =
 "if(needKf&&!kf)return;needKf=false;vdec.decode(new EncodedVideoChunk({type:kf?'key':'delta',timestamp:ts,data:u.subarray(10)}));}"
 "else if(t===2&&adec&&adec.state==='configured'&&audioOn){adec.decode(new EncodedAudioChunk({type:'key',timestamp:dv.getUint32(4,true)*1000,data:u.subarray(8)}));}"
 "else if(t===3){hostLayout=u[2];statEl.textContent='Connected as player '+(u[1]+1);}"
-"else if(t===4){statEl.textContent='The game has no free player: every player already has a controller';}}"
+"else if(t===4){statEl.textContent='The game has no free player: every player already has a controller, or three friends are in';}}"
 "function connect(){if(ws){ws.close();ws=null;}"
 "if(!('VideoDecoder'in window)){statEl.textContent='This browser cannot decode the stream: use Chrome, Edge or Firefox';return;}"
 "initDecoders();const cur=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');"
@@ -301,29 +335,26 @@ static int recv_exact(SOCKET s, uint8_t *buf, size_t len) {
 }
 
 // The browser's 13-byte packet: 0x11, the buttons in nn::hid's order (input_map.h B_A..B_DOWN), then the two sticks.
-static void apply_input(const uint8_t *buf, size_t len) {
+static void apply_input(Client *c, const uint8_t *buf, size_t len) {
     if (len < 13 || buf[0] != 0x11) return;
     uint32_t b;
     int16_t v[4];
     memcpy(&b, buf + 1, 4);
     memcpy(v, buf + 5, 8);
-    plat_mutex_lock(&g_lock);
-    int p = C.player;
-    C.last_input_ns = plat_now_ns();
-    plat_mutex_unlock(&g_lock);
-    input_remote_pad(p, b & 0xffffu, v[0], v[1], v[2], v[3]);
+    c->last_input_ns = plat_now_ns();
+    input_remote_pad(c->player, b & 0xffffu, v[0], v[1], v[2], v[3]);
 }
 
 static void client_main(void *arg) {
-    (void)arg;
-    SOCKET s = C.sock;
+    Client *c = arg;
+    SOCKET s = c->sock;
     // the host's layout (F1 > Controls > Button layout): 1 Nintendo, 2 Xbox, 0 automatic (the page reads the pad's
     // name: Nintendo's controllers by position, every other one by label, as input.c does for local pads)
     const char *lay = cfg_value("MKW_PAD_LAYOUT");
-    uint8_t hello[3] = {3, (uint8_t)C.player, (uint8_t)(!strcmp(lay, "nintendo") ? 1 : !strcmp(lay, "xbox") ? 2 : 0)};
-    ws_send(0x2, hello, sizeof hello, 0);
+    uint8_t hello[3] = {3, (uint8_t)c->player, (uint8_t)(!strcmp(lay, "nintendo") ? 1 : !strcmp(lay, "xbox") ? 2 : 0)};
+    ws_send_to(c, 0x2, hello, sizeof hello);
     uint8_t *buf = malloc(8192);
-    while (buf && g_running && C.active) {
+    while (buf && g_running && c->active) {
         uint8_t h[2], mask[4] = {0};
         if (recv_exact(s, h, 2) < 0) break;
         uint8_t op = h[0] & 0x0f;
@@ -343,21 +374,22 @@ static void client_main(void *arg) {
         for (uint64_t i = 0; i < len; i++) buf[i] ^= mask[i & 3];
         buf[len] = 0;
         if (op == 0x8) break;
-        if (op == 0x9) { ws_send(0xA, buf, (size_t)len, 0); continue; }
+        if (op == 0x9) { ws_send_to(c, 0xA, buf, (size_t)len); continue; }
         if (op == 0x1) {
-            if (strstr((const char *)buf, "\"kf\"")) C.need_kf = 1;
+            if (strstr((const char *)buf, "\"kf\"")) c->wait_kf = 1, g_force_kf = 1;
             continue;
         }
-        if (op == 0x2 || op == 0x0) apply_input(buf, (size_t)len);
+        if (op == 0x2 || op == 0x0) apply_input(c, buf, (size_t)len);
     }
     free(buf);
+    int player = c->player;
+    input_remote_detach(player);
     plat_mutex_lock(&g_send_lock);
-    closesocket(C.sock);
-    C.sock = INVALID_SOCKET;
-    C.active = 0;
+    closesocket(c->sock);
+    c->sock = INVALID_SOCKET;
+    c->active = 0, c->used = 0;   // last: the slot may be taken again
     plat_mutex_unlock(&g_send_lock);
-    input_remote_detach(C.player);
-    rt_log("stream: the browser of player %d left", C.player + 1);
+    rt_log("stream: the browser of player %d left", player + 1);
     notice_text(UI_NOTICE_STREAM_LEFT, NULL, 5);
 }
 
@@ -410,32 +442,46 @@ static void handle_conn(SOCKET s) {
     setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, (const char *)&to, sizeof to);
     int one = 1;
     setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (const char *)&one, sizeof one);
-    if (C.active) { reply(s, "503 Busy", "text/plain", "A friend is already connected", 29); return; }
     char resp[256];
     int rl = snprintf(resp, sizeof resp, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                       "Sec-WebSocket-Accept: %s\r\n\r\n", accept);
     send_all(s, (const uint8_t *)resp, (size_t)rl);
-    int p = input_remote_attach();   // the first player without a controller (player 2 with one local controller)
+    Client *c = NULL;
+    plat_mutex_lock(&g_send_lock);
+    for (int i = 0; !c && i < MAX_CLIENTS; i++)
+        if (!g_cl[i].used) c = &g_cl[i], c->used = 1;
+    plat_mutex_unlock(&g_send_lock);
+    // the first player without a controller (player 2 with one local controller), while a slot is free
+    int p = c ? input_remote_attach() : -1;
     if (p < 0) {
+        if (c) {
+            plat_mutex_lock(&g_send_lock);
+            c->used = 0;
+            plat_mutex_unlock(&g_send_lock);
+        }
         uint8_t full[2] = {4, 0};
         uint8_t hdr[10];
         size_t hl = ws_header(hdr, 0x2, sizeof full);
         send_all(s, hdr, hl);
         send_all(s, full, sizeof full);
         closesocket(s);
-        rt_log("stream: a browser connected, but the game has no free player (every player has a controller)");
+        rt_log("stream: a browser connected, but %s", c ? "the game has no free player (every player has a controller)"
+                                                       : "three browsers are in already");
         notice_text(UI_NOTICE_STREAM_FULL, NULL, 8);
         return;
     }
     plat_mutex_lock(&g_send_lock);
-    C.sock = s, C.active = 1, C.player = p, C.need_kf = 1, C.last_input_ns = plat_now_ns();
+    c->sock = s, c->active = 1, c->player = p, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
+    g_force_kf = 1;
     plat_mutex_unlock(&g_send_lock);
     rt_log("stream: a browser joined as player %d", p + 1);
     notice_text(UI_NOTICE_STREAM_JOINED, NULL, 6);
-    if (!plat_thread_spawn(client_main, NULL, "stream client", 0)) {
-        closesocket(s);
-        C.active = 0;
+    if (!plat_thread_spawn(client_main, c, "stream client", 0)) {
         input_remote_detach(p);
+        plat_mutex_lock(&g_send_lock);
+        closesocket(s);
+        c->sock = INVALID_SOCKET, c->active = 0, c->used = 0;
+        plat_mutex_unlock(&g_send_lock);
     }
 }
 
@@ -486,7 +532,7 @@ static void send_video(int kf, int w, int h, const uint8_t *data, size_t sz) {
     uint32_t ts = (uint32_t)(plat_now_ns() / 1000000ull);
     msg[0] = 1, msg[1] = (uint8_t)(kf ? 1 : 0);   // codec 0: VP8
     memcpy(msg + 2, &ww, 2), memcpy(msg + 4, &hh, 2), memcpy(msg + 6, &ts, 4), memcpy(msg + 10, data, sz);
-    ws_send(0x2, msg, 10 + sz, !kf);
+    ws_send(0x2, msg, 10 + sz, kf ? 1 : 2);
     free(msg);
 }
 
@@ -511,7 +557,7 @@ static void encoder_main(void *arg) {
             if (have) g_ard += OPUS_FRAME * 2;
             plat_mutex_unlock(&g_in_lock);
             if (!have) break;
-            if (!opus || !C.active) continue;
+            if (!opus || !any_active()) continue;
             uint8_t out[1500];
             int n = opus_encode_float(opus, frame, OPUS_FRAME, out + 8, (opus_int32)sizeof out - 8);
             if (n <= 0) continue;
@@ -529,7 +575,7 @@ static void encoder_main(void *arg) {
             g_vin = g_vwork, g_vwork = t, g_vin_ready = 0;
         }
         plat_mutex_unlock(&g_in_lock);
-        if (!ready || !C.active) continue;
+        if (!ready || !any_active()) continue;
         if (!vpx_ok || vw != w || vh != h) {
             if (vpx_ok) vpx_codec_destroy(&vpx), vpx_img_free(&img), vpx_ok = 0;
             vpx_codec_enc_cfg_t cfg;
@@ -556,7 +602,7 @@ static void encoder_main(void *arg) {
         }
         to_i420(g_vwork, stride, w, h, rgba, &img);
         int flags = 0;
-        if (C.need_kf) flags |= VPX_EFLAG_FORCE_KF, C.need_kf = 0;
+        if (g_force_kf) flags |= VPX_EFLAG_FORCE_KF, g_force_kf = 0;
         if (vpx_codec_encode(&vpx, &img, (vpx_codec_pts_t)pts++, 1, flags, VPX_DL_REALTIME) != VPX_CODEC_OK) continue;
         vpx_codec_iter_t it = NULL;
         const vpx_codec_cx_pkt_t *pkt;
@@ -569,13 +615,13 @@ static void encoder_main(void *arg) {
 }
 
 int webplay_video_wanted(int *w, int *h) {
-    if (!g_running || !C.active) return 0;
+    if (!g_running || !any_active()) return 0;
     *w = VIDEO_W, *h = VIDEO_H;
     return 1;
 }
 
 void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {
-    if (!g_running || !C.active || !px || w <= 0 || h <= 0) return;
+    if (!g_running || !any_active() || !px || w <= 0 || h <= 0) return;
     uint64_t now = plat_now_ns();
     if (now - g_last_vid_ns < VIDEO_MIN_NS) return;
     g_last_vid_ns = now;
@@ -594,10 +640,10 @@ void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {
     plat_event_set(&g_wake);
 }
 
-int webplay_audio_wanted(void) { return g_running && C.active; }
+int webplay_audio_wanted(void) { return g_running && any_active(); }
 
 void webplay_push_audio(const float *pcm, uint32_t frames, int channels, int rate) {
-    if (!g_running || !C.active || !pcm || channels < 1 || rate != 48000) return;
+    if (!g_running || !any_active() || !pcm || channels < 1 || rate != 48000) return;
     plat_mutex_lock(&g_in_lock);
     if (g_awr - g_ard + (uint64_t)frames * 2 > AUDIO_RING) g_ard = g_awr;   // the encoder fell behind: start over
     for (uint32_t i = 0; i < frames; i++) {
@@ -806,7 +852,8 @@ void webplay_stop(void) {
     g_running = 0;
     if (g_listen != INVALID_SOCKET) closesocket(g_listen), g_listen = INVALID_SOCKET;
     plat_mutex_lock(&g_send_lock);
-    if (C.sock != INVALID_SOCKET) closesocket(C.sock), C.sock = INVALID_SOCKET;   // client_main ends and frees player 2
+    for (int i = 0; i < MAX_CLIENTS; i++)   // each client_main wakes, frees its player and its slot
+        if (g_cl[i].sock != INVALID_SOCKET) g_cl[i].active = 0, shutdown(g_cl[i].sock, SD_BOTH);
     plat_mutex_unlock(&g_send_lock);
     if (g_cf_proc) TerminateProcess(g_cf_proc, 0), CloseHandle(g_cf_proc), g_cf_proc = NULL;
     if (g_cf_job) CloseHandle(g_cf_job), g_cf_job = NULL;
@@ -831,7 +878,11 @@ void webplay_online(const char *what) {
 
 int webplay_state(void) { return g_state; }
 int webplay_available(void) { return 1; }
-int webplay_clients(void) { return g_running && C.active ? 1 : 0; }
+int webplay_clients(void) {
+    int n = 0;
+    for (int i = 0; g_running && i < MAX_CLIENTS; i++) n += g_cl[i].active != 0;
+    return n;
+}
 
 void webplay_link(char *out, size_t cap) {
     plat_mutex_lock(&g_lock);

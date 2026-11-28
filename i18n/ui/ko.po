@@ -4198,8 +4198,8 @@ msgstr "온라인 플레이: 친구용 링크를 만드는 중(Cloudflare)…"
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_STREAM_LINK"
 msgid ""
-"Online play: link copied, send it to your friend: %s. Once they have joined, pick local "
-"multiplayer for 2 players."
+"Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
+"local multiplayer again."
 msgstr ""
 
 msgctxt "UI_NOTICE_STREAM_JOINED"
