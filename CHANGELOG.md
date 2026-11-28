@@ -17,6 +17,38 @@ its issue, #N), `### Tested` (what was run from the packages before publishing) 
   library](docs/guides/remote-play.md#get-steams-library) says where to download it and where to put it. Set-up and the App
   IDs tried: [docs/guides/remote-play.md](docs/guides/remote-play.md).
 
+## 0.9
+
+MKW Together 0.9: online play in a browser. Friends join a local multiplayer race from Chrome, Edge or Firefox
+through a Cloudflare link, with nothing to install: no Steam, no game. Up to 4 players in all, mixed with Steam Remote
+Play Together if you like. Windows only. Runs on 0.8's prepared game files: no new setup.
+
+### Changes
+
+- **Online play in a browser**: F1 > General > **Online play in a browser (Cloudflare)** > **Start and copy the link**
+  streams the game to your friends' browsers. The link (`https://….trycloudflare.com`) is copied to the clipboard;
+  `cloudflared.exe` (55 MB, Cloudflare's own, checked by sha256) is downloaded next to `mkw-together.exe` the first
+  time. Picture 1280x720 up to 30 fps (VP8), sound (Opus; a 5.1 mix folded to stereo).
+- **A third answer when local multiplayer lacks controllers**: next to "Local players" and "Steam Remote Play
+  Together", **Friend in a browser (copy a link)** starts the stream. The question is asked without Steam too.
+- **Up to three browsers on the same link**, players 2 to 4. Each friend's gamepad, keyboard (WASD, J/K/U/I = A/B/Y/X,
+  Q/E = L/R, 1/3 = ZL/ZR, Enter = +) or touch controls is a player; a friend who joined counts as a connected
+  controller, so picking the mode again starts the race.
+- **Every gamepad of a browser is a player**: a friend with two or three gamepads plugged in gets a player for each
+  (the next free one, at its first button; freed 2 s after it is unplugged).
+- **Steam and the browser together**: a guest over Remote Play Together and a friend in a browser can play in the same
+  race; each takes the next free player.
+- Each browser adds about 4.5 Mb/s of upload from the host's PC; the picture is encoded once for all of them. The link
+  is the room's key: anyone who has it can join while the stream runs; **Stop** ends it.
+- French: the local multiplayer question no longer says "1 manettes connectées".
+
+### Tested
+
+- Played by the owner on Windows 11 with the test builds 0.9-test1 to 0.9-test4 (28/11/2026): one friend in a
+  browser; the "Friend in a browser" answer of the local multiplayer question; 3 and 4 players with two and three
+  browsers; player 2 over Steam Remote Play Together with player 3 in a browser; a friend with two gamepads in one
+  browser as players 2 and 3.
+
 ## 0.8
 
 MKW Together 0.8: mkw-recomp 0.1.15 with Steam Remote Play Together, under its own name, look and releases
