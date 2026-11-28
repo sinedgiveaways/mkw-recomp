@@ -65,10 +65,17 @@ static volatile int g_gen;   // the start a tunnel's output belongs to: an old r
 // used: the slot is taken until its client_main ends; active: frames may be sent (cleared when a send fails).
 // wait_kf: this browser skips delta frames until the next key frame (it joined, or a frame could not go out at once).
 enum { MAX_CLIENTS = 3 };
+// pads: a browser sends each of its gamepads (3 at most, packet 0x12 with the pad's index): pad 0, with the keyboard and
+// touch controls, is player; pads 1 and 2 get a player of their own at their first button (pad_player, -1 none) and
+// give it back after PAD_GONE_NS without a packet (the friend unplugged it).
+enum { MAX_PADS = 3 };
+#define PAD_GONE_NS 2000000000ull
 typedef struct {
     SOCKET sock;
     int used, active, player, wait_kf;
     uint64_t last_input_ns;
+    int pad_player[MAX_PADS];
+    uint64_t pad_seen_ns[MAX_PADS], pad_refused_ns[MAX_PADS];
 } Client;
 static Client g_cl[MAX_CLIENTS] = {[0 ... MAX_CLIENTS - 1] = {.sock = INVALID_SOCKET}};
 static volatile int g_force_kf;   // the encoder's next picture is a key frame
@@ -256,7 +263,8 @@ static const char k_page[] =
 "<div id='tbMin' class='tsys' data-bit='11'>-</div><div id='tbPlus' class='tsys' data-bit='10'>+</div></div></div>"
 "<script>"
 "const statEl=document.getElementById('stat'),cv=document.getElementById('cv'),ctx=cv.getContext('2d',{alpha:false,desynchronized:true});"
-"let ws=null,vdec=null,adec=null,actx=null,audioOn=false,nextPlay=0,needKf=true,hostLayout=0;const keys={};"
+"let ws=null,vdec=null,adec=null,actx=null,audioOn=false,nextPlay=0,needKf=true,hostLayout=0,pl={};const keys={};"
+"function showPl(){const v=Object.keys(pl).sort().map(k=>pl[k]+1);statEl.textContent=v.length>1?'Connected as players '+v.join(', '):'Connected as player '+v[0];}"
 "const XB=[0,1,2,3,10,11,4,5,6,7,9,8,14,12,15,13],NIN=[1,0,3,2,10,11,4,5,6,7,9,8,14,12,15,13];"
 "function padMap(gp){return hostLayout===1||(hostLayout===0&&/057e|nintendo|pro controller|joy-con/i.test(gp.id))?NIN:XB;}"
 "addEventListener('keydown',e=>{keys[e.code]=1;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});"
@@ -281,7 +289,8 @@ static const char k_page[] =
 "if(t===1){const kf=(u[1]&1)===1,ts=dv.getUint32(6,true)*1000;if(!vdec||vdec.state!=='configured')return;"
 "if(needKf&&!kf)return;needKf=false;vdec.decode(new EncodedVideoChunk({type:kf?'key':'delta',timestamp:ts,data:u.subarray(10)}));}"
 "else if(t===2&&adec&&adec.state==='configured'&&audioOn){adec.decode(new EncodedAudioChunk({type:'key',timestamp:dv.getUint32(4,true)*1000,data:u.subarray(8)}));}"
-"else if(t===3){hostLayout=u[2];statEl.textContent='Connected as player '+(u[1]+1);}"
+"else if(t===3){hostLayout=u[2];pl={0:u[1]};showPl();}"
+"else if(t===5){pl[u[1]]=u[2];showPl();}else if(t===6){delete pl[u[1]];showPl();}"
 "else if(t===4){statEl.textContent='The game has no free player: every player already has a controller, or three friends are in';}}"
 "function connect(){if(ws){ws.close();ws=null;}"
 "if(!('VideoDecoder'in window)){statEl.textContent='This browser cannot decode the stream: use Chrome, Edge or Firefox';return;}"
@@ -312,14 +321,16 @@ static const char k_page[] =
 "if(keys.Digit1)b|=256;if(keys.Digit3)b|=512;if(keys.Enter)b|=1024;if(keys.Backspace)b|=2048;"
 "if(keys.KeyA)lx=-32767;if(keys.KeyD)lx=32767;if(keys.KeyW)ly=32767;if(keys.KeyS)ly=-32767;"
 "if(keys.ArrowLeft)rx=-32767;if(keys.ArrowRight)rx=32767;if(keys.ArrowUp)ry=32767;if(keys.ArrowDown)ry=-32767;"
-"for(const gp of(navigator.getGamepads?navigator.getGamepads():[])){if(!gp)continue;"
-"const map=padMap(gp);"
-"for(let i=0;i<map.length;i++)if(gp.buttons[map[i]]&&gp.buttons[map[i]].pressed)b|=1<<i;"
-"if(gp.axes.length>=2){const x=gp.axes[0],y=-gp.axes[1];if(Math.abs(x)>0.08)lx=(x*32767)|0;if(Math.abs(y)>0.08)ly=(y*32767)|0;}"
-"if(gp.axes.length>=4){const x=gp.axes[2],y=-gp.axes[3];if(Math.abs(x)>0.08)rx=(x*32767)|0;if(Math.abs(y)>0.08)ry=(y*32767)|0;}break;}"
-"return[b,lx,ly,rx,ry];}"
-"setInterval(()=>{if(!ws||ws.readyState!==1)return;const[b,lx,ly,rx,ry]=readInput(),buf=new ArrayBuffer(13),dv=new DataView(buf);"
-"dv.setUint8(0,0x11);dv.setUint32(1,b>>>0,true);dv.setInt16(5,lx,true);dv.setInt16(7,ly,true);dv.setInt16(9,rx,true);dv.setInt16(11,ry,true);ws.send(buf);},8);"
+"const gps=(navigator.getGamepads?[...navigator.getGamepads()]:[]).filter(g=>g&&g.connected).slice(0,3);"
+"const s=[b,lx,ly,rx,ry];if(gps[0])gpRead(gps[0],s);const out=[s];"
+"for(let k=1;k<gps.length;k++){const e=[0,0,0,0,0];gpRead(gps[k],e);out.push(e);}return out;}"
+"function gpRead(gp,s){const map=padMap(gp);"
+"for(let i=0;i<map.length;i++)if(gp.buttons[map[i]]&&gp.buttons[map[i]].pressed)s[0]|=1<<i;"
+"if(gp.axes.length>=2){const x=gp.axes[0],y=-gp.axes[1];if(Math.abs(x)>0.08)s[1]=(x*32767)|0;if(Math.abs(y)>0.08)s[2]=(y*32767)|0;}"
+"if(gp.axes.length>=4){const x=gp.axes[2],y=-gp.axes[3];if(Math.abs(x)>0.08)s[3]=(x*32767)|0;if(Math.abs(y)>0.08)s[4]=(y*32767)|0;}}"
+"setInterval(()=>{if(!ws||ws.readyState!==1)return;readInput().forEach((s,k)=>{const buf=new ArrayBuffer(14),dv=new DataView(buf);"
+"dv.setUint8(0,0x12);dv.setUint8(1,k);dv.setUint32(2,s[0]>>>0,true);dv.setInt16(6,s[1],true);dv.setInt16(8,s[2],true);"
+"dv.setInt16(10,s[3],true);dv.setInt16(12,s[4],true);ws.send(buf);});},8);"
 "setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{\"type\":\"ping\"}');},25000);connect();"
 "</script></body></html>";
 
@@ -334,15 +345,57 @@ static int recv_exact(SOCKET s, uint8_t *buf, size_t len) {
     return 0;
 }
 
-// The browser's 13-byte packet: 0x11, the buttons in nn::hid's order (input_map.h B_A..B_DOWN), then the two sticks.
+// A pad's player, said to the page (5: pad, player) or taken back (6: pad).
+static void pad_tell(Client *c, int pad, int player) {
+    uint8_t m[3] = {player >= 0 ? 5 : 6, (uint8_t)pad, (uint8_t)(player >= 0 ? player : 0)};
+    ws_send_to(c, 0x2, m, player >= 0 ? 3 : 2);
+}
+
+// The browser's packets: 0x11 (13 bytes, Orbitals Together's page: pad 0) or 0x12 (14 bytes: the pad's index first),
+// then the buttons in nn::hid's order (input_map.h B_A..B_DOWN) and the two sticks.
 static void apply_input(Client *c, const uint8_t *buf, size_t len) {
-    if (len < 13 || buf[0] != 0x11) return;
+    int pad = 0;
+    if (len >= 14 && buf[0] == 0x12) pad = buf[1], buf += 1;
+    else if (len < 13 || buf[0] != 0x11) return;
+    if (pad >= MAX_PADS) return;
     uint32_t b;
     int16_t v[4];
     memcpy(&b, buf + 1, 4);
     memcpy(v, buf + 5, 8);
-    c->last_input_ns = plat_now_ns();
-    input_remote_pad(c->player, b & 0xffffu, v[0], v[1], v[2], v[3]);
+    uint64_t now = plat_now_ns();
+    c->last_input_ns = now;
+    if (pad == 0) { input_remote_pad(c->player, b & 0xffffu, v[0], v[1], v[2], v[3]); return; }
+    int p = c->pad_player[pad];
+    if (p < 0) {   // a second or third gamepad: a player at its first button, the game's 4 at most
+        if (!(b & 0xffffu) || now - c->pad_refused_ns[pad] < PAD_GONE_NS) return;
+        p = input_remote_attach();
+        if (p < 0 || p >= 4) {
+            if (p >= 0) input_remote_detach(p);
+            c->pad_refused_ns[pad] = now;
+            rt_log("stream: gamepad %d of the browser of player %d: no free player", pad + 1, c->player + 1);
+            notice_text(UI_NOTICE_STREAM_FULL, NULL, 6);
+            return;
+        }
+        c->pad_player[pad] = p;
+        rt_log("stream: gamepad %d of the browser of player %d joined as player %d", pad + 1, c->player + 1, p + 1);
+        notice_text(UI_NOTICE_STREAM_JOINED, NULL, 6);
+        pad_tell(c, pad, p);
+    }
+    c->pad_seen_ns[pad] = now;
+    input_remote_pad(p, b & 0xffffu, v[0], v[1], v[2], v[3]);
+}
+
+// The extra gamepads that sent nothing for PAD_GONE_NS (all of them with gone set): their players freed.
+static void pads_expire(Client *c, int gone) {
+    uint64_t now = plat_now_ns();
+    for (int k = 1; k < MAX_PADS; k++) {
+        int p = c->pad_player[k];
+        if (p < 0 || (!gone && now - c->pad_seen_ns[k] < PAD_GONE_NS)) continue;
+        input_remote_detach(p);
+        c->pad_player[k] = -1;
+        rt_log("stream: gamepad %d of the browser of player %d left (player %d free)", k + 1, c->player + 1, p + 1);
+        if (!gone) pad_tell(c, k, -1);
+    }
 }
 
 static void client_main(void *arg) {
@@ -379,9 +432,10 @@ static void client_main(void *arg) {
             if (strstr((const char *)buf, "\"kf\"")) c->wait_kf = 1, g_force_kf = 1;
             continue;
         }
-        if (op == 0x2 || op == 0x0) apply_input(c, buf, (size_t)len);
+        if (op == 0x2 || op == 0x0) apply_input(c, buf, (size_t)len), pads_expire(c, 0);
     }
     free(buf);
+    pads_expire(c, 1);
     int player = c->player;
     input_remote_detach(player);
     plat_mutex_lock(&g_send_lock);
@@ -472,6 +526,7 @@ static void handle_conn(SOCKET s) {
     }
     plat_mutex_lock(&g_send_lock);
     c->sock = s, c->active = 1, c->player = p, c->wait_kf = 1, c->last_input_ns = plat_now_ns();
+    for (int k = 0; k < MAX_PADS; k++) c->pad_player[k] = -1, c->pad_seen_ns[k] = c->pad_refused_ns[k] = 0;
     g_force_kf = 1;
     plat_mutex_unlock(&g_send_lock);
     rt_log("stream: a browser joined as player %d", p + 1);

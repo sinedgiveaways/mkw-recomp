@@ -25,6 +25,9 @@ How it flows:
   (`gfx_present.c`); `webplay_push_video` copies the newest one for the encoder thread (30 per second at most). The
   mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. VP8 at
   4.5 Mb/s, Opus 20 ms frames.
+- A browser sends each of its gamepads (3 at most): the first one, with the keyboard and touch controls, is the
+  browser's player; a second or third one gets the next free player at its first button (the game's 4 at most) and
+  frees it after 2 s without input (unplugged). The page shows every player it has.
 - Every browser gets the same picture and sound: one VP8 and one Opus encoder for all, about 4.5 Mb/s of upload per
   browser. A browser that cannot take a frame at once skips the rest until the next key frame, which it asks for.
 - The address is the room's secret: anyone with it can join while the stream runs. Stop ends it.
