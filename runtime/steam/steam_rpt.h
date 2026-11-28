@@ -42,9 +42,11 @@ int steam_rpt_take_link(char *out, size_t cap);
 int steam_rpt_invite_failed(void);
 
 // Local multiplayer (sdk/ov/ov_input.c, the controller applet): the game asks for need players and have of them have a
-// controller. With Steam ready, need >= 2 and too few controllers, MKW_STEAM_INVITE (steam_invite in mkw.ini) = ask
-// (default) asks the player (menu_choice) whether the others join as local players or through Remote Play Together;
-// Remote Play opens the overlay's invite list, and each answer shows a notice saying what to do next. auto opens the
+// controller. With need >= 2 and too few controllers, MKW_STEAM_INVITE (steam_invite in mkw.ini) = ask (default)
+// asks the player (menu_choice) whether the others join as local players, through Remote Play Together (Steam ready)
+// or, MKW Together, from a browser (stream/stream.h, Windows: asked without Steam too); Remote Play opens the
+// overlay's invite list, the browser starts the stream and copies its link, each answer shows a notice saying what
+// to do next. auto opens the
 // invite list without asking (at most every 3 s) while no guest has joined or controllers are missing, always on every
 // such request, off never. Returns 1 when it asked or showed its notice (the caller shows none of its own). Any thread.
 int steam_rpt_multiplayer(int need, int have);

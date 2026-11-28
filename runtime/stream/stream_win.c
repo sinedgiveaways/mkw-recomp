@@ -830,6 +830,7 @@ void webplay_online(const char *what) {
 }
 
 int webplay_state(void) { return g_state; }
+int webplay_available(void) { return 1; }
 int webplay_clients(void) { return g_running && C.active ? 1 : 0; }
 
 void webplay_link(char *out, size_t cap) {

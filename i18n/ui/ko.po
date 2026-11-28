@@ -2933,6 +2933,10 @@ msgctxt "UI_MENU_RPT_CHOICE_STEAM"
 msgid "Steam Remote Play Together (invite friends)"
 msgstr "Steam Remote Play Together (친구 초대)"
 
+msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
+msgid "Friend in a browser (copy a link)"
+msgstr "브라우저의 친구 (링크 복사)"
+
 msgctxt "UI_MENU_RPT_APPID"
 msgid "Steam App ID"
 msgstr "Steam 앱 ID"

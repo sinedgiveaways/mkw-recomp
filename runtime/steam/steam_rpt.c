@@ -24,6 +24,7 @@
 #include "platform/platform.h"
 #include "steam_flat.h"
 #include "steam_rpt.h"
+#include "stream/stream.h"
 #include "ui/menu/menu.h"
 #include "ui_text.h"
 
@@ -161,19 +162,25 @@ void steam_rpt_request_link(void) {
     plat_xchg32(&req_link, 1);
 }
 
-// The answer to steam_rpt_multiplayer's choice (present path, menu_choice): 0 local players, 1 Remote Play Together,
-// -1 none. Either way the game went back to its menu; the notice says what to do before picking the mode again.
-static volatile int32_t choice_need, choice_have;
-static void choice_done(int choice, void *ctx) {
+// The answer to steam_rpt_multiplayer's choice (present path, menu_choice): its button index, -1 none; choice_kind maps
+// each shown button to CHOICE_LOCAL, CHOICE_STEAM or CHOICE_BROWSER (MKW Together: Steam's button only while Steam is
+// ready). Either way the game went back to its menu; the notice says what to do before picking the mode again.
+enum { CHOICE_LOCAL, CHOICE_STEAM, CHOICE_BROWSER };
+static volatile int32_t choice_need, choice_have, choice_kind[3];
+static void choice_done(int index, void *ctx) {
     (void)ctx;
     int need = plat_cas32(&choice_need, 0, 0), have = plat_cas32(&choice_have, 0, 0);
+    int choice = index >= 0 && index < 3 ? plat_cas32(&choice_kind[index], 0, 0) : -1;
     char text[256];
-    if (choice == 1) {
+    if (choice == CHOICE_BROWSER) {   // stream/stream_win.c: its notices give the link and say when the friend is in
+        rt_log("steam: local multiplayer: a friend in a browser chosen: starting the browser stream");
+        webplay_start();
+    } else if (choice == CHOICE_STEAM) {
         rt_log("steam: local multiplayer: Remote Play Together chosen: opening the invite list");
         steam_rpt_invite();
         snprintf(text, sizeof text, menu_text(UI_NOTICE_RPT_INVITE), need, have);
         menu_notice(text, 10);
-    } else if (choice == 0) {
+    } else if (choice == CHOICE_LOCAL) {
         rt_log("steam: local multiplayer: local players chosen");
         snprintf(text, sizeof text, menu_text(UI_NOTICE_PADS_MISSING), need, have);
         menu_notice(text, 8);
@@ -181,21 +188,29 @@ static void choice_done(int choice, void *ctx) {
 }
 
 int steam_rpt_multiplayer(int need, int have) {
-    if (need < 2 || steam_rpt_state() != STEAM_RPT_READY) return 0;
+    if (need < 2) return 0;
     const char *mode = cfg_get("MKW_STEAM_INVITE");
-    if (mode && !strcmp(mode, "off")) return 0;
+    int steam = steam_rpt_state() == STEAM_RPT_READY && !(mode && !strcmp(mode, "off"));
+    int browser = webplay_available();   // MKW Together: a friend in a browser (stream/stream.h), Steam or not
+    if (!steam && !browser) return 0;
     int missing = have < need;
-    // ask (default): with too few controllers the player chooses how the others join, local controllers or Steam's
-    // invite list; with one each the game starts at once, local or with friends already in
-    if (!mode || !*mode || !strcmp(mode, "ask")) {
+    // ask (default; the only way without Steam): with too few controllers the player chooses how the others join,
+    // local controllers, Steam's invite list or a browser's link; with one each the game starts at once, local or with
+    // friends already in
+    if (!steam || !mode || !*mode || !strcmp(mode, "ask")) {
         if (!missing) return 0;
         plat_xchg32(&choice_need, need);
         plat_xchg32(&choice_have, have);
         char title[320];
         snprintf(title, sizeof title, menu_text(UI_MENU_RPT_CHOICE), need, have);
-        const char *labels[2] = {menu_text(UI_MENU_RPT_CHOICE_LOCAL), menu_text(UI_MENU_RPT_CHOICE_STEAM)};
-        int shown = menu_choice(title, labels, 2, choice_done, NULL);
+        const char *labels[3];
+        int n = 0;
+        plat_xchg32(&choice_kind[n], CHOICE_LOCAL), labels[n++] = menu_text(UI_MENU_RPT_CHOICE_LOCAL);
+        if (steam) plat_xchg32(&choice_kind[n], CHOICE_STEAM), labels[n++] = menu_text(UI_MENU_RPT_CHOICE_STEAM);
+        if (browser) plat_xchg32(&choice_kind[n], CHOICE_BROWSER), labels[n++] = menu_text(UI_MENU_RPT_CHOICE_BROWSER);
+        int shown = menu_choice(title, labels, n, choice_done, NULL);
         if (shown) return 1;   // shown, or one is up already: the answer's notice comes then
+        if (!steam) return 0;   // the caller's notice: connect more controllers
         rt_log("steam: local multiplayer: the menu cannot ask: as steam_invite = auto");
     }
     // auto: the invite list opens while no guest has joined yet or controllers are missing; once friends are in and
