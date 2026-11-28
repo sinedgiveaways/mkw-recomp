@@ -3891,6 +3891,8 @@ msgid ""
 msgstr ""
 "Pas encore de notes de version. Elles seront récupérées depuis les versions du projet la "
 "prochaine fois que cet ordinateur sera en ligne."
+"%d joueurs ont besoin d'une manette chacun : %d connectée(s). La liste d'invitation Steam est "
+"ouverte : quand les manettes de vos amis sont là, choisissez à nouveau le mode."
 
 #. The native Mods page: the filter that shows every installed mod (a small button, keep it short)
 msgctxt "UI_MODS_FILTER_ALL"
@@ -4277,6 +4279,12 @@ msgstr ""
 msgctxt "UI_EXPL_NOTE_CONTENT"
 msgid "This mod's files, as they are on your disk."
 msgstr "Les fichiers de ce mod, tels qu'ils sont sur votre disque."
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE"
+msgid "Local multiplayer for %d players: %d controllers connected. How do the other players join?"
+msgstr ""
+"Multijoueur local à %d joueurs, manettes connectées : %d. Comment les autres joueurs "
+"rejoignent-ils ?"
 
 #. A mod's details: its version, as GameBanana gives it
 msgctxt "UI_MODS_VERSION"
