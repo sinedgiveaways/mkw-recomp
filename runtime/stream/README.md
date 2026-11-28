@@ -1,0 +1,27 @@
+# runtime/stream
+
+Online play in a browser (MKW Together): F1 > General > **Online play in a browser** streams the picture and the sound
+to a friend's browser through a Cloudflare quick tunnel, and the friend's gamepad, keyboard or touch controls drive the
+first player without a controller (player 2 with one local controller). The friend needs only a recent browser
+(Chrome, Edge or Firefox: WebCodecs); the host needs nothing set up: the first start downloads `cloudflared` next to
+the executable. Steam Remote Play Together ([../steam/](../steam/README.md)) stays as it was. Taken from Orbitals
+Together (sinedgiveaways/Orbitals-Together @ 9294b3b), which adapted it from MTF Recomp (MIT).
+
+| File | What it is |
+|---|---|
+| `stream.h` | The interface (`webplay_*`): start, stop, state and link for the menu; the hand-over of frames (`gfx/nvn/host/gfx_present.c`) and samples (`audio/audio_mixer.c`) |
+| `stream_win.c` | Windows: HTTP and WebSocket server on 127.0.0.1, `cloudflared` (pinned 2026.11.2, sha256 checked) and its `trycloudflare.com` address, VP8 (libvpx) and Opus on a thread of their own, the browser page and its input as a player (`input_remote_pad`) |
+| `linux_stream.c` | Linux: the menu's Start says the browser stream is Windows only |
+
+How it flows:
+
+- Start (F1 > General) starts the stream. When `cloudflared` prints its address, the link goes to the clipboard and a
+  notice shows it.
+- The friend opens the link: the page connects back over a WebSocket; `input_remote_attach` gives them the first free
+  player, or the notice says every player already has a controller. The host then picks local multiplayer: the
+  friend counts as a connected controller (`input_player_mask`).
+- While the browser is connected, each present blits the swapchain image to 1280 x 720 and reads it back
+  (`gfx_present.c`); `webplay_push_video` copies the newest one for the encoder thread (30 per second at most). The
+  mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. VP8 at
+  4.5 Mb/s, Opus 20 ms frames.
+- The address is the room's secret: anyone with it can join while the stream runs. Stop ends it.
