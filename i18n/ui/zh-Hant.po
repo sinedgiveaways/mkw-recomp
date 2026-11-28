@@ -2942,3 +2942,76 @@ msgstr ""
 msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
 msgid "type the number"
 msgstr "輸入數字"
+
+msgctxt "UI_NOTICE_STREAM_STARTING"
+msgid "Online play: making a link for your friend (Cloudflare)…"
+msgstr "線上遊戲：正在為好友建立連結（Cloudflare）…"
+
+#. %s: the link (https://...trycloudflare.com)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_STREAM_LINK"
+msgid ""
+"Online play: link copied, send it to your friend: %s. Once they have joined, pick local "
+"multiplayer for 2 players."
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_JOINED"
+msgid "Your friend joined from their browser as a player."
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_LEFT"
+msgid "Your friend left the browser stream."
+msgstr "你的好友已離開瀏覽器串流。"
+
+msgctxt "UI_NOTICE_STREAM_FULL"
+msgid "Your friend could not join: every player already has a controller."
+msgstr ""
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_STREAM_FAILED"
+msgid "Online play is not available: %s."
+msgstr "線上遊戲無法使用：%s。"
+
+msgctxt "UI_MENU_GROUP_STREAM"
+msgid "Online play in a browser (Cloudflare)"
+msgstr "瀏覽器線上遊戲（Cloudflare）"
+
+msgctxt "UI_MENU_STREAM_START"
+msgid "Start and copy the link"
+msgstr "開始並複製連結"
+
+msgctxt "UI_MENU_STREAM_START_DESC"
+msgid ""
+"Streams the game to a friend's browser through a Cloudflare link, copied to the clipboard; their "
+"gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
+"start downloads cloudflared (55 MB)."
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_STOP"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "UI_MENU_STREAM_STOP_DESC"
+msgid "Ends the stream and its link: your friend is disconnected."
+msgstr "結束串流及其連結：好友會中斷連線。"
+
+msgctxt "UI_MENU_STREAM_OFF"
+msgid "off"
+msgstr "關閉"
+
+msgctxt "UI_MENU_STREAM_STARTING"
+msgid "starting…"
+msgstr "正在開始…"
+
+msgctxt "UI_MENU_STREAM_READY"
+msgid "link ready"
+msgstr "連結已就緒"
+
+msgctxt "UI_MENU_STREAM_PLAYING"
+msgid "friend connected"
+msgstr "好友已連線"
+
+msgctxt "UI_MENU_STREAM_FAILED"
+msgid "failed (see the log)"
+msgstr "失敗（見記錄）"

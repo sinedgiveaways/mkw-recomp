@@ -3092,3 +3092,76 @@ msgstr ""
 msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
 msgid "type the number"
 msgstr "escriu el número"
+
+msgctxt "UI_NOTICE_STREAM_STARTING"
+msgid "Online play: making a link for your friend (Cloudflare)…"
+msgstr "Joc en línia: creant un enllaç per al teu amic (Cloudflare)…"
+
+#. %s: the link (https://...trycloudflare.com)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_STREAM_LINK"
+msgid ""
+"Online play: link copied, send it to your friend: %s. Once they have joined, pick local "
+"multiplayer for 2 players."
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_JOINED"
+msgid "Your friend joined from their browser as a player."
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_LEFT"
+msgid "Your friend left the browser stream."
+msgstr "El teu amic ha sortit del stream del navegador."
+
+msgctxt "UI_NOTICE_STREAM_FULL"
+msgid "Your friend could not join: every player already has a controller."
+msgstr ""
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_STREAM_FAILED"
+msgid "Online play is not available: %s."
+msgstr "El joc en línia no està disponible: %s."
+
+msgctxt "UI_MENU_GROUP_STREAM"
+msgid "Online play in a browser (Cloudflare)"
+msgstr "Joc en línia en un navegador (Cloudflare)"
+
+msgctxt "UI_MENU_STREAM_START"
+msgid "Start and copy the link"
+msgstr "Inicia i copia l'enllaç"
+
+msgctxt "UI_MENU_STREAM_START_DESC"
+msgid ""
+"Streams the game to a friend's browser through a Cloudflare link, copied to the clipboard; their "
+"gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
+"start downloads cloudflared (55 MB)."
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_STOP"
+msgid "Stop"
+msgstr "Atura"
+
+msgctxt "UI_MENU_STREAM_STOP_DESC"
+msgid "Ends the stream and its link: your friend is disconnected."
+msgstr "Atura el stream i el seu enllaç: el teu amic es desconnecta."
+
+msgctxt "UI_MENU_STREAM_OFF"
+msgid "off"
+msgstr "desactivat"
+
+msgctxt "UI_MENU_STREAM_STARTING"
+msgid "starting…"
+msgstr "iniciant…"
+
+msgctxt "UI_MENU_STREAM_READY"
+msgid "link ready"
+msgstr "enllaç a punt"
+
+msgctxt "UI_MENU_STREAM_PLAYING"
+msgid "friend connected"
+msgstr "amic connectat"
+
+msgctxt "UI_MENU_STREAM_FAILED"
+msgid "failed (see the log)"
+msgstr "error (mira el registre)"

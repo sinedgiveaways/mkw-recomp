@@ -21,6 +21,7 @@ extern "C" {
 #include "input_map.h"
 #include "platform/platform.h"
 #include "steam_rpt.h"
+#include "stream/stream.h"
 #include "sysinfo.h"
 #include "ui/menu/menu.h"
 #include "ui_text.h"
@@ -509,6 +510,21 @@ static void rows_remote_play(void) {
     }
 }
 
+// Online play in a browser (stream/stream.h, MKW Together): Start copies the link again once it is known; its value
+// says where the stream is. The friend's controller is the next free player: then local multiplayer.
+static void rows_stream(void) {
+    opt_group(UI_MENU_GROUP_STREAM);
+    int st = webplay_state();
+    const char *v = st == WEBPLAY_STARTING ? menu_text(UI_MENU_STREAM_STARTING)
+                  : st == WEBPLAY_FAILED   ? menu_text(UI_MENU_STREAM_FAILED)
+                  : st == WEBPLAY_READY && webplay_clients() ? menu_text(UI_MENU_STREAM_PLAYING)
+                  : st == WEBPLAY_READY    ? menu_text(UI_MENU_STREAM_READY)
+                                          : menu_text(UI_MENU_STREAM_OFF);
+    if (opt_button("##webplay_start", UI_MENU_STREAM_START, UI_MENU_STREAM_START_DESC, v)) webplay_start();
+    if (st == WEBPLAY_OFF) opt_disable_next(UI_MENU_STREAM_OFF);
+    if (opt_button("##webplay_stop", UI_MENU_STREAM_STOP, UI_MENU_STREAM_STOP_DESC, "") && st != WEBPLAY_OFF) webplay_stop();
+}
+
 // The languages, LAN play and the update check: the Game and Menu tabs of before, two rows each.
 static void tab_general(float scale) {
     opt_begin("##general", scale);
@@ -529,6 +545,7 @@ static void tab_general(float scale) {
     opt_choice("MKW_START_SCREEN", UI_MENU_START_SCREEN, start, 3, UI_MENU_START_SCREEN_DESC);   // launcher.cpp console_start
     opt_toggle("MKW_DISCORD", UI_MENU_DISCORD, UI_MENU_DISCORD_DESC);   // core/presence/presence.c
     rows_remote_play();   // its own group: last, so no row of the tab falls under its heading
+    rows_stream();        // and the browser stream's, after it
     opt_end();
 }
 

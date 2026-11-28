@@ -3092,3 +3092,76 @@ msgstr ""
 msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
 msgid "type the number"
 msgstr "typ het nummer"
+
+msgctxt "UI_NOTICE_STREAM_STARTING"
+msgid "Online play: making a link for your friend (Cloudflare)…"
+msgstr "Online spelen: link voor je vriend wordt gemaakt (Cloudflare)…"
+
+#. %s: the link (https://...trycloudflare.com)
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_STREAM_LINK"
+msgid ""
+"Online play: link copied, send it to your friend: %s. Once they have joined, pick local "
+"multiplayer for 2 players."
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_JOINED"
+msgid "Your friend joined from their browser as a player."
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_LEFT"
+msgid "Your friend left the browser stream."
+msgstr "Je vriend heeft de browserstream verlaten."
+
+msgctxt "UI_NOTICE_STREAM_FULL"
+msgid "Your friend could not join: every player already has a controller."
+msgstr ""
+
+#. %s: why, in English
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_NOTICE_STREAM_FAILED"
+msgid "Online play is not available: %s."
+msgstr "Online spelen is niet beschikbaar: %s."
+
+msgctxt "UI_MENU_GROUP_STREAM"
+msgid "Online play in a browser (Cloudflare)"
+msgstr "Online spelen in een browser (Cloudflare)"
+
+msgctxt "UI_MENU_STREAM_START"
+msgid "Start and copy the link"
+msgstr "Starten en link kopiëren"
+
+msgctxt "UI_MENU_STREAM_START_DESC"
+msgid ""
+"Streams the game to a friend's browser through a Cloudflare link, copied to the clipboard; their "
+"gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
+"start downloads cloudflared (55 MB)."
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_STOP"
+msgid "Stop"
+msgstr "Stoppen"
+
+msgctxt "UI_MENU_STREAM_STOP_DESC"
+msgid "Ends the stream and its link: your friend is disconnected."
+msgstr "Stopt de stream en de link: je vriend wordt losgekoppeld."
+
+msgctxt "UI_MENU_STREAM_OFF"
+msgid "off"
+msgstr "uit"
+
+msgctxt "UI_MENU_STREAM_STARTING"
+msgid "starting…"
+msgstr "starten…"
+
+msgctxt "UI_MENU_STREAM_READY"
+msgid "link ready"
+msgstr "link klaar"
+
+msgctxt "UI_MENU_STREAM_PLAYING"
+msgid "friend connected"
+msgstr "vriend verbonden"
+
+msgctxt "UI_MENU_STREAM_FAILED"
+msgid "failed (see the log)"
+msgstr "mislukt (zie het logboek)"

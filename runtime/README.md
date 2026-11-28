@@ -16,6 +16,7 @@ behind that code was seen there, not in MKW.
 | [audio/](audio/README.md) | The SDK's audio renderer and its effects |
 | [input/](input/README.md) | Controllers, keyboard, mouse, gyro |
 | [steam/](steam/README.md) | Steam Remote Play Together (off unless `steam_appid` is set): guests' controllers and keyboards as players |
+| [stream/](stream/README.md) | Online play in a browser (MKW Together): the game streamed through a Cloudflare link, the friend's browser controls a player |
 | [gfx/](gfx/README.md) | NVN over Vulkan: API front end (`nvn/`) and back end (`vk/`) |
 | [platform/](platform/README.md) | Operating system layer: `linux.c`, `win32.c` |
 | [plugin/](plugin/README.md) | Native plugins of the enabled mods and the API they get (`mkw_plugin.h`) |

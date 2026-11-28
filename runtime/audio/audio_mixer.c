@@ -25,6 +25,7 @@
 #include "audio_reverb.h"
 #include "audren.h"
 #include "host.h"
+#include "stream/stream.h"
 
 #define MAX_FRAME 1024
 #define RING_FRAMES 16384            // output frames (2 or 6 channels each), about 340 ms at 48 kHz
@@ -304,8 +305,24 @@ static void rate_match(Mixer *m) {
     }
 }
 
+// The browser stream's sound (stream/stream_win.c): a stereo copy of each rendered block into its ring, encoded on its
+// own thread; a 5.1 mix is folded down (ITU: centre and surrounds at -3 dB, no LFE). Render thread only.
+static void stream_push(Mixer *m, const float *mix, int frames) {
+    if (!webplay_audio_wanted() || frames <= 0 || frames > MAX_FRAME) return;
+    if (m->ch == 2) { webplay_push_audio(mix, (uint32_t)frames, 2, m->rate); return; }
+    if (m->ch != 6) return;
+    float lr[MAX_FRAME * 2];
+    for (int i = 0; i < frames; i++) {
+        const float *f = mix + 6 * i;   // FL FR FC LFE BL BR
+        lr[2 * i] = f[0] + 0.7071f * (f[2] + f[4]);
+        lr[2 * i + 1] = f[1] + 0.7071f * (f[2] + f[5]);
+    }
+    webplay_push_audio(lr, (uint32_t)frames, 2, m->rate);
+}
+
 // Render thread only.
 static void output_push(Mixer *m, const float *lr, int frames) {
+    stream_push(m, lr, frames);
     uint64_t wr = atomic_load(&m->wr), rd = atomic_load_explicit(&m->rd, memory_order_acquire);
     if (m->device_ok && wr + (uint64_t)frames - rd > RING_FRAMES) {   // device stalled: drop this frame
         atomic_fetch_add(&m->overruns, 1);
