@@ -232,7 +232,7 @@ static bool pad_power(int i, InputPower *w, char *text, int size) {
 // The GitHub repository the releases and the issues are in: MKW_UPDATE_REPO (tests, forks), else upstream's.
 static const char *repo(void) {
     const char *r = getenv("MKW_UPDATE_REPO");
-    return r && *r ? r : "adriadam10/mkw-recomp";
+    return r && *r ? r : "sinedgiveaways/mkw-remote-together";
 }
 
 // Whether a GPU here can run the game (vk_gpu_check.h): the setup takes many minutes and the game's window used to
@@ -1061,31 +1061,6 @@ static void page_main(float w, float h) {
     if (gpu_bad()) {   // above it: the files page says why and what to install
         ImGui::SetCursorScreenPos(ImVec2(left, h - 48 * s - lh * 2 - 10 * s));
         if (state_link("##gpu", menu_text(UI_LAUNCH_GPU_NONE), false)) L.page = PAGE_FILES;
-    }
-    // the project's GitHub page and Discord server above the version, as their marks (brand names: nothing to
-    // translate), GitHub on the right as the text link was
-    {
-        char github[96];
-        snprintf(github, sizeof github, "https://github.com/%s", repo());
-        struct {
-            Brand brand;
-            const char *id, *name, *url;
-        } links[] = {{BRAND_DISCORD, "##discord", "Discord", "https://discord.gg/8uYBkjQkEg"},
-                     {BRAND_GITHUB, "##github", "GitHub", github}};
-        float is = roundf(34 * s), gap = 18 * s;
-        float x = w - edge - 2 * is - gap, y = h - 48 * s - lh - 2 * (lh + 6 * s) - (is - lh) - 8 * s;
-        for (auto &k : links) {
-            ImVec2 a(x, y), b(x + is, y + is);
-            ImGui::SetCursorScreenPos(a);
-            Hot g = hot_button(k.id, ImVec2(is, is));
-            if (g.cursor) focus_ring(a, b);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", k.name);
-            ImTextureID t = launcher_brand_icon(L.ren, k.brand, (int)is);
-            if (t) dl->AddImage(t, a, b, ImVec2(0, 0), ImVec2(1, 1), mix(LOOK_HEADING, LOOK_TEXT, g.t));
-            else dl->AddText(a, mix(LOOK_HEADING, LOOK_TEXT, g.t), k.name);
-            if (g.hit) SDL_OpenURL(k.url);
-            x += is + gap;
-        }
     }
     intro_apply(dl, v0, intro(8));   // the lower left comes in last, after Quit's own intro(7)
     ImGui::End();

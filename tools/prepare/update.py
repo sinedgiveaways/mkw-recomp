@@ -40,7 +40,7 @@ import zipfile
 from contextlib import suppress
 from pathlib import Path
 
-REPO = os.environ.get("MKW_UPDATE_REPO") or "adriadam10/mkw-recomp"
+REPO = os.environ.get("MKW_UPDATE_REPO") or "sinedgiveaways/mkw-remote-together"
 CHECK_TIMEOUT = 5  # s: the start screen waits for nothing, but a hung request should not linger
 FETCH_TIMEOUT = 30
 ASSET_SUFFIX = {  # tools/build/release.py's names
@@ -112,9 +112,13 @@ def get(url: str, timeout: int) -> urllib.request.addinfourl:
 
 
 def version_key(v: str) -> tuple[int, int, int] | None:
-    """(major, minor, patch) of a tag or of rt_port_version ("0.1.2-12-g1c15097" counts as 0.1.2); None for "dev"."""
+    """(major, minor, patch) of a tag or of rt_port_version ("0.1.2-12-g1c15097" counts as 0.1.2);
+    also accepts two-part tags (v0.7, v0.8) as (major, minor, 0); None for "dev"."""
     m = re.match(r"v?(\d+)\.(\d+)\.(\d+)", v)
-    return (int(m[1]), int(m[2]), int(m[3])) if m else None
+    if m:
+        return (int(m[1]), int(m[2]), int(m[3]))
+    m2 = re.match(r"v?(\d+)\.(\d+)$", v)
+    return (int(m2[1]), int(m2[2]), 0) if m2 else None
 
 
 def latest_asset(os_name: str) -> tuple[str, dict]:
@@ -186,8 +190,8 @@ def fetch(args: argparse.Namespace) -> None:
         z.extractall(new)
     part.unlink()
     tops = [p for p in new.iterdir() if p.is_dir()]
-    if len(tops) != 1 or not (tops[0] / "mkw.exe").is_file():
-        raise ValueError(f"{asset['name']} is not a package of the port (no mkw-recomp/mkw.exe)")
+    if len(tops) != 1 or not (tops[0] / "mkw-together.exe").is_file():
+        raise ValueError(f"{asset['name']} is not a package of the port (no mkw-together/mkw-together.exe)")
     emit("ready", tops[0])
 
 

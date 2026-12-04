@@ -140,7 +140,7 @@ LINUX = Target(
 )  # fmt: skip
 WINDOWS = Target(
     str(WIN / "llvm-mingw/bin/x86_64-w64-mingw32-clang"), str(WIN / "llvm-mingw/bin/x86_64-w64-mingw32-clang++"),
-    str(WIN / "llvm-mingw/bin/llvm-ar"), ROOT / "build/mkw.exe",
+    str(WIN / "llvm-mingw/bin/llvm-ar"), ROOT / "build/mkw-together.exe",
     [f"-I{WIN / 'deps/include'}"],
     # 16 MiB main-thread stack, as mkw; the map as on Linux.
     [f"-L{WIN / 'deps/lib'}", "-fuse-ld=lld", "-Wl,--stack,16777216", "-Wl,--Map=$builddir/mkw.map"],
@@ -516,7 +516,7 @@ def main() -> None:
     if args.runtime_only and not args.dist:
         ap.error("--runtime-only needs --dist")
     if HOST_WINDOWS and args.target != "windows":
-        ap.error("on Windows only --target windows builds (mkw.exe)")
+        ap.error("on Windows only --target windows builds (mkw-together.exe)")
     target = WINDOWS if args.target == "windows" else LINUX
     if args.arch != "x86_64" and target is WINDOWS:
         ap.error("--target windows is x86_64 only")

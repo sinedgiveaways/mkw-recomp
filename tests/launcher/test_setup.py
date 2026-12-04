@@ -199,12 +199,12 @@ def test_fetch_update_package(
     source = tmp_path / "download"
     if os_name == "windows":
         with zipfile.ZipFile(source, "w") as archive:
-            archive.writestr("mkw-recomp/mkw.exe", payload)
+            archive.writestr("mkw-together/mkw-together.exe", payload)
     else:
         source.write_bytes(payload)
     data = source.read_bytes()
     asset = {
-        "name": "mkw-recomp-v9.8.7" + update.ASSET_SUFFIX[os_name],
+        "name": "mkw-together-v9.8.7" + update.ASSET_SUFFIX[os_name],
         "size": len(data) + (damage == "size"),
         "digest": "sha256:" + ("0" * 64 if damage == "digest" else hashlib.sha256(data).hexdigest()),
         "browser_download_url": source.as_uri(),
@@ -212,7 +212,7 @@ def test_fetch_update_package(
     metadata = tmp_path / "release.json"
     metadata.write_text(json.dumps({
         "tag_name": "v9.8.7", "draft": False, "prerelease": False,
-        "assets": [dict(asset, name="mkw-recomp-v9.8.7" + suffix) for suffix in update.ASSET_SUFFIX.values()],
+        "assets": [dict(asset, name="mkw-together-v9.8.7" + suffix) for suffix in update.ASSET_SUFFIX.values()],
     }))
     real_get = update.get
 
@@ -238,7 +238,7 @@ def test_fetch_update_package(
         assert not output.err
         return
     update.main()
-    out = dest / "new/mkw-recomp/mkw.exe" if os_name == "windows" else dest / asset["name"]
+    out = dest / "new/mkw-together/mkw-together.exe" if os_name == "windows" else dest / asset["name"]
     assert out.read_bytes() == payload and not part.exists()
     ready = out.parent if os_name == "windows" else out
     assert f"ready {ready}\n" in capsys.readouterr().out
@@ -420,7 +420,7 @@ def test_warm_uses_launcher_with_selected_installation(tmp_path: Path, monkeypat
     monkeypatch.setattr(subprocess, "run", start)
     prepare.warm(game, game / "setup-work", runtime)
     argv, kwargs = calls[0]
-    assert argv == [str(runtime / ("mkw.exe" if os.name == "nt" else "mkw")), "--prewarm"]
+    assert argv == [str(runtime / ("mkw-together.exe" if os.name == "nt" else "mkw")), "--prewarm"]
     assert kwargs["env"]["MKW_GAME_DIR"] == str(game)
 
 

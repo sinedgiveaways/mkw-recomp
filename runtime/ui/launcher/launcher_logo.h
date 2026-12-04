@@ -3,8 +3,13 @@
 #pragma once
 #include "imgui.h"
 
-// The port's logo (tools/build/icon.py, docs/images/logo.svg) at size px with its top left at p.
+#include <SDL3/SDL.h>
+
+// MKW Together's logo (ui/branding/logo.jpg; the port's flag of tools/build/icon.py if it cannot be decoded) at size px with
+// its top left at p. launcher_logo_load makes its textures on the start screen's renderer, launcher_logo_free drops them.
 void launcher_logo(ImDrawList *dl, ImVec2 p, float size);
+void launcher_logo_load(SDL_Renderer *ren);
+void launcher_logo_free(void);
 
 // The ease-out cube of progress p in 0..1: quick start, soft landing.
 float launcher_ease_out(float p);

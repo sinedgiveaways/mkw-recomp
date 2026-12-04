@@ -185,10 +185,10 @@ jobs:
           key: windeps-${{ hashFiles('tools/build/windeps.py') }}
       - name: llvm-mingw and the Windows libraries
         run: uv run tools/build/windeps.py
-      - name: mkw.exe (no game)
+      - name: mkw-together.exe (no game)
         run: uv run tools/build/build.py --target windows --dist --runtime-only
       - uses: actions/upload-artifact@v7
         with:
           name: mkw-windows-runtime
-          path: build/dist/windows/mkw.exe
+          path: build/dist/windows/mkw-together.exe
           retention-days: 7
