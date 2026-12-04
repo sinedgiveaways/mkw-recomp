@@ -1,41 +1,44 @@
 // The start screen's logo and motion (launcher_logo.h), split from launcher.cpp, which keeps the pages. MKW Together:
 // the logo is ui/branding/logo.jpg.
 #include <math.h>
+#include <stdio.h>
 
 #include <SDL3/SDL.h>
 #include <stdint.h>
 
-#include "ui/launcher/launcher_backdrop.h"
 #include "ui/launcher/launcher_logo.h"
 
-// MKW Together's logo (ui/branding/logo.jpg, built into the program) in place of the port's chequered flag: the emblem cut out
-// of the picture's dark border, with the corners rounded as the flag's square had them. Halved copies (512 to 64 px)
-// so a small logo is not a linear filter's sampling of 1024 px. #embed is relative to this file (menu_look.cpp).
+// Own static STB implementation: avoids conflicts with mods_browse.cpp's STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_STATIC
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_JPEG
+#define STBI_NO_STDIO
+#include "../../third_party/stb/stb_image.h"
+
+// MKW Together's logo — loaded from ui/branding/logo.jpg beside the exe at runtime,
+// falling back to the embedded data if the file is not found.
 #pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wc23-extensions"   // #embed in C++
-static const unsigned char logo_jpg[] = {
+#pragma clang diagnostic ignored "-Wc23-extensions"
+static const unsigned char logo_jpg_embedded[] = {
 #embed "../branding/logo.jpg"
 };
 #pragma clang diagnostic pop
-static_assert(sizeof logo_jpg > 10000, "ui/branding/logo.jpg not embedded");
+static_assert(sizeof logo_jpg_embedded > 10000, "ui/branding/logo.jpg not embedded");
 
-// MKW Together's logo — one texture at full resolution (1024px); halving done by the renderer at draw time.
 static SDL_Texture *g_logo_tex;
 static int g_logo_px_w;
 
 void launcher_logo_load(SDL_Renderer *ren) {
-    int w = 0, h = 0;
-    g_logo_tex = launcher_jpeg_texture(ren, logo_jpg, sizeof logo_jpg, 0, &w, &h);
-    g_logo_px_w = w;
-    // Write diagnostic to logo-debug.txt beside the exe
-    if (FILE *f = fopen("logo-debug.txt", "w")) {
-        fprintf(f, "jpg_size=%d stbi=%s tex=%p w=%d sdl_err=%s\n",
-                (int)sizeof logo_jpg,
-                g_logo_tex ? "ok" : "null",
-                (void*)g_logo_tex, w,
-                SDL_GetError());
-        fclose(f);
+    int iw = 0, ih = 0, comp;
+    unsigned char *px = stbi_load_from_memory(logo_jpg_embedded, (int)sizeof logo_jpg_embedded, &iw, &ih, &comp, 4);
+    if (!px) return;
+    SDL_Surface *s = SDL_CreateSurfaceFrom(iw, ih, SDL_PIXELFORMAT_RGBA32, px, iw * 4);
+    if (s) {
+        g_logo_tex = SDL_CreateTextureFromSurface(ren, s);
+        g_logo_px_w = iw;
+        SDL_DestroySurface(s);
     }
+    stbi_image_free(px);
 }
 
 void launcher_logo_free(void) {
@@ -76,10 +79,8 @@ void launcher_logo(ImDrawList *dl, ImVec2 p, float size) {
         return;
     }
     const float cut = 80.0f / 1024;
-    // Use AddImage (no rounding) first to test if texture renders at all
-    dl->AddImage((ImTextureID)(intptr_t)g_logo_tex,
-                 ImVec2(p.x + cut * size, p.y + cut * size),
-                 ImVec2(p.x + (1 - cut) * size, p.y + (1 - cut) * size));
+    dl->AddImageRounded((ImTextureID)(intptr_t)g_logo_tex, p, ImVec2(p.x + size, p.y + size),
+                        ImVec2(cut, cut), ImVec2(1 - cut, 1 - cut), IM_COL32_WHITE, 0.18f * size);
 }
 
 float launcher_ease_out(float p) {
