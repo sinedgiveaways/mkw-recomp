@@ -28,11 +28,13 @@
 #include "stream/stream.h"
 
 // Fold a 5.1 or stereo mix to stereo for the browser stream, then push to the encoder.
+// MAX_FRAME is defined below; keep this after it in the translation unit by using a local enum.
+enum { STREAM_MAX_FRAME = 1024 };
 static void webplay_push_audio_stereo(int ch, const float *lr, int frames, int rate) {
-    if (!webplay_audio_wanted() || frames <= 0 || frames > MAX_FRAME) return;
+    if (!webplay_audio_wanted() || frames <= 0 || frames > STREAM_MAX_FRAME) return;
     if (ch == 2) { webplay_push_audio(lr, (uint32_t)frames, 2, rate); return; }
     if (ch != 6) return;
-    float buf[MAX_FRAME * 2];
+    float buf[STREAM_MAX_FRAME * 2];
     for (int i = 0; i < frames; i++) {
         const float *f = lr + 6 * i;   // FL FR FC LFE BL BR (ITU: centre/surrounds at -3 dB, no LFE)
         buf[2 * i]     = f[0] + 0.7071f * (f[2] + f[4]);
