@@ -63,7 +63,8 @@ static void flag_logo(ImDrawList *dl, ImVec2 p, float size) {
 
 void launcher_logo(ImDrawList *dl, ImVec2 p, float size) {
     if (!g_logo_tex) {
-        flag_logo(dl, p, size);
+        // debug: draw a solid red square to confirm this code runs and g_logo_tex is null
+        dl->AddRectFilled(p, ImVec2(p.x + size, p.y + size), IM_COL32(255, 0, 0, 255), 0.18f * size);
         return;
     }
     const float cut = 80.0f / 1024;   // crop the dark border, same as ui/branding/icon-*.png
