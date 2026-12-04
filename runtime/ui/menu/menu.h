@@ -26,11 +26,8 @@ extern "C" {
 
 // ---- state, any thread
 int menu_is_open(void);
-void menu_toggle(void);                   // F1 / Esc on the keyboard, Minus+Plus on the pad; opening goes to a
-                                          // plugin's page instead while one holds the menu (menu_redirect)
-void menu_test_now(void);                 // ctl "menu": MKW_MENU_TEST's walk over the tabs from the next frame
+void menu_toggle(void);                   // F1 / Esc on the keyboard, Minus+Plus on the pad
 void menu_perf_cycle(void);               // F10: the performance overlay off, fps, full
-void menu_mute_key(int key);              // a key down outside the menu: the Mute Toggle row's keys flip MKW_MUTE
 void menu_notice(const char *text, int seconds);   // a line at the top of the picture for that long, menu closed or not
 // A question in a small window over the game, in place of the menu's (the menu opens for it, so the game gets no input
 // meanwhile): title and n (1..4) button labels, copied. The player answers with the pad (A / B), the keys or the mouse;
@@ -58,9 +55,6 @@ typedef struct {
     uint32_t width, height;
     int image_w, image_h;                 // the game image this present shows (its crop)
     int scaler;                           // how the last present scaled it to the window: 0 not, 1 bilinear blit, 2 FSR 1
-    int picture[4];                       // where the game's picture is in the swapchain image: x, y, w, h (bars around it)
-    int hdr;                              // an HDR10 swapchain: the overlay is drawn in sRGB and composed (vk_hdr_ui.c)
-    struct VmaAllocator_T *vma;           // the device's allocator (a VmaAllocator), for the plugins' overlay textures
 } MenuTarget;
 // Lays out this frame's overlay; 1 when there is something to draw. frame: the presented frame (0 unknown). *shot: a
 // path when the test hook wants this frame's swapchain image saved, else NULL. The first open starts ImGui's Vulkan
@@ -69,24 +63,10 @@ int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const char **shot);
 // Records the frame menu_overlay_frame laid out into cb, which is inside dynamic rendering on the image.
 void menu_overlay_draw(VkCommandBuffer cb);
 void menu_vk_release(void);               // before the device goes away (gfx_window_release_vk)
-// (plugin/plugin_overlay.cpp) the plugins' overlay textures and the game's picture for them, on the present path.
-// plugins_overlay_vk: menu_overlay_frame calls it once ImGui's Vulkan back end is up, before the layout: images and
-// staging buffers for what the plugins' threads asked for since the last frame. The present then, every time:
-// plugins_overlay_record(cb, serial, frames) first in its command buffer (the staged pixels into their images; what
-// no frame in flight reads any more is freed. serial: the presents recorded so far; frames: the present slots in
-// use, each waited for before it is recorded into again), and plugins_overlay_picture_take after the game's picture
-// is in the swapchain image: 1 with the image (w x h, RGBA8) this present blits that picture into and leaves in
-// SHADER_READ_ONLY_OPTIMAL. plugins_overlay_gpu: 1 while a present may sample what an earlier one wrote.
-void plugins_overlay_vk(const MenuTarget *t);
-void plugins_overlay_record(VkCommandBuffer cb, uint32_t serial, uint32_t frames);
-int plugins_overlay_picture_take(VkImage *img, uint32_t *w, uint32_t *h);
-int plugins_overlay_gpu(void);
 
 // ---- what the menu asks of the platform side (gfx_window_sdl.c)
 void gfx_window_apply_settings(void);     // MKW_FULLSCREEN or MKW_WINDOW_SIZE changed: the window follows
 void gfx_window_request_close(void);      // as the window's close button: the process ends
-void gfx_window_request_to_start(void);   // Close game: the game ends the same way and the start screen comes back
-void gfx_window_request_restart(void);    // Restart game: the game ends the same way and starts again at once
 int gfx_window_monitor_size(int *w, int *h);   // pixels of the monitor the window is on; 0 when unknown
 // The present mode the swapchain got, as a MKW_VK_PRESENT value ("fifo" when mailbox is missing); "" before the first
 // swapchain. Any thread.
@@ -94,12 +74,6 @@ const char *gfx_window_present_mode(void);
 // (gfx/vk/device/vk_framegen.c) a fixed frame generation factor does not split the screen's refreshes evenly at the
 // game's rate now, without MKW_VRR: the menu's note
 int vk_fg_uneven(void);
-// The notes under the upscaler, frame generation engine and Reflex rows for their values now: 0 none, 1 after a
-// restart, 2 not available on this PC (gfx/vk/exec/vk_temporal.c, gfx/vk/device/vk_reflex_frame.c)
-int vk_tmp_menu_state(const char *key);
-int vk_rfx_menu_state(void);
-// (gfx/vk/mem/vk_headroom.c) a discrete GPU's VRAM at or past the driver's live budget: the note under the resolution
-int vk_vram_full(void);
 
 #ifdef __cplusplus
 }
