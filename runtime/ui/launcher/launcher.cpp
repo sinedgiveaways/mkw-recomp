@@ -2270,6 +2270,7 @@ extern "C" int launcher_run(void) {
     ImGui_ImplSDLRenderer3_Init(L.ren);
     list_gpus();
     backdrop_load(L.ren, L.exe_dir);
+    launcher_logo_load(L.ren);
     if (L.shot_at) {
         L.page = L.shot_page;
         if (L.page == PAGE_SETTINGS) {
@@ -2437,6 +2438,7 @@ extern "C" int launcher_run(void) {
     ImGui::DestroyContext();
     launcher_brand_free();
     backdrop_free();
+    launcher_logo_free();
     for (SDL_Gamepad *&g : L.pad_open)
         if (g) SDL_CloseGamepad(g), g = nullptr;
     SDL_DestroyRenderer(L.ren);
