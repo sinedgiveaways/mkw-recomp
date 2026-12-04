@@ -10,7 +10,7 @@
 #include "ui/launcher/launcher_backdrop.h"
 #include "ui/launcher/launcher_look.h"
 #define STBI_NO_STDIO
-#include "../../third_party/stb/stb_image.h"   // its implementation is in mods_browse.cpp (STBI_ONLY_JPEG, STBI_ONLY_PNG, STBI_NO_STDIO)
+#include "../../third_party/stb/stb_image.h"   // its implementation is in mods_browse.cpp
 
 extern "C" {
 #include "platform/platform.h"

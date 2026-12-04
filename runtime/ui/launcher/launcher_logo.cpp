@@ -27,6 +27,15 @@ void launcher_logo_load(SDL_Renderer *ren) {
     int w = 0, h = 0;
     g_logo_tex = launcher_jpeg_texture(ren, logo_jpg, sizeof logo_jpg, 0, &w, &h);
     g_logo_px_w = w;
+    // Write diagnostic to logo-debug.txt beside the exe
+    if (FILE *f = fopen("logo-debug.txt", "w")) {
+        fprintf(f, "jpg_size=%d stbi=%s tex=%p w=%d sdl_err=%s\n",
+                (int)sizeof logo_jpg,
+                g_logo_tex ? "ok" : "null",
+                (void*)g_logo_tex, w,
+                SDL_GetError());
+        fclose(f);
+    }
 }
 
 void launcher_logo_free(void) {
