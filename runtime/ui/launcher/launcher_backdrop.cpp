@@ -63,6 +63,8 @@ void backdrop_load(SDL_Renderer *ren, const char *exe_dir) {
             SDL_DestroySurface(s);
         }
     if (!g_splash) g_splash = launcher_jpeg_texture(ren, background_jpg, sizeof background_jpg, 0, &g_splash_w, &g_splash_h);
+    extern void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+    rt_log("launcher: backdrop loaded g_splash=%p size=%dx%d jpg=%d bytes", (void*)g_splash, g_splash_w, g_splash_h, (int)sizeof background_jpg);
 }
 
 void backdrop_free(void) {
