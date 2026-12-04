@@ -721,6 +721,8 @@ static void perf_draw(const MenuTarget *t, float scale) {
     dl->AddText(ImVec2(box[0] + pad, box[1] + pad), IM_COL32(255, 255, 255, 235), g_perf_text);
 }
 
+static void menu_choice_draw(void);   // defined below (steam_rpt.c / stream: the RPT/Browser/Local choice)
+
 extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const char **shot) {
     *shot = NULL;
     if (!g_test.parsed) test_parse();
@@ -806,7 +808,7 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     if (!native && open) layout_menu(t->width, t->height, scale);
     perf_draw(t, scale);
     menu_notice_draw((float)t->width, scale);
-    choice_draw();   // steam_rpt.c / stream: the Remote Play Together / Browser / Local choice modal
+    menu_choice_draw();   // steam_rpt.c / stream: the RPT/Browser/Local choice modal (declared below in this TU)
     if (!native) text_entry_draw((float)t->width, (float)t->height, scale);   // the classic keypad
     ImGui::Render();
     plugins_overlay_submit();   // the plugins' drawings, under every list of ours
@@ -870,7 +872,7 @@ extern "C" int menu_choice(const char *title, const char *const *labels, int n,
 }
 
 // Called from the present path's layout (menu_overlay_frame), after ImGui::NewFrame.
-static void choice_draw(void) {
+static void menu_choice_draw(void) {
     plat_mutex_lock(&g_choice_lock);
     int pending = g_choice.pending;
     plat_mutex_unlock(&g_choice_lock);
