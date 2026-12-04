@@ -63,13 +63,14 @@ static void flag_logo(ImDrawList *dl, ImVec2 p, float size) {
 
 void launcher_logo(ImDrawList *dl, ImVec2 p, float size) {
     if (!g_logo_tex) {
-        // debug: draw a solid red square to confirm this code runs and g_logo_tex is null
-        dl->AddRectFilled(p, ImVec2(p.x + size, p.y + size), IM_COL32(255, 0, 0, 255), 0.18f * size);
+        flag_logo(dl, p, size);
         return;
     }
-    const float cut = 80.0f / 1024;   // crop the dark border, same as ui/branding/icon-*.png
-    dl->AddImageRounded((ImTextureID)(intptr_t)g_logo_tex, p, ImVec2(p.x + size, p.y + size),
-                        ImVec2(cut, cut), ImVec2(1 - cut, 1 - cut), IM_COL32_WHITE, 0.18f * size);
+    const float cut = 80.0f / 1024;
+    // Use AddImage (no rounding) first to test if texture renders at all
+    dl->AddImage((ImTextureID)(intptr_t)g_logo_tex,
+                 ImVec2(p.x + cut * size, p.y + cut * size),
+                 ImVec2(p.x + (1 - cut) * size, p.y + (1 - cut) * size));
 }
 
 float launcher_ease_out(float p) {
