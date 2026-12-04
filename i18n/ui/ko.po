@@ -4438,3 +4438,31 @@ msgid ""
 "Steam's invite list is open: once your friends have joined, pick the mode again (with more "
 "players for them)."
 msgstr "Steam 초대 목록이 열렸습니다. 친구가 참가하면 모드를 다시 선택하세요(친구 수만큼 인원을 늘려서)."
+
+msgctxt "UI_MENU_STREAM_RES"
+msgid "Stream resolution"
+msgstr "스트림 해상도"
+
+msgctxt "UI_MENU_STREAM_RES_DESC"
+msgid "The size of the picture your friends see. Higher is sharper but needs a higher bit rate."
+msgstr "친구가 보는 화면의 크기입니다. 높을수록 선명하지만 더 높은 비트레이트가 필요합니다."
+
+msgctxt "UI_MENU_STREAM_KBPS"
+msgid "Stream bit rate"
+msgstr "스트림 비트레이트"
+
+msgctxt "UI_MENU_STREAM_KBPS_DESC"
+msgid ""
+"Your upload for each friend (three friends: three times this). Lower it if the picture stutters "
+"or freezes."
+msgstr "친구 한 명당 업로드량입니다(세 명이면 세 배). 화면이 끊기거나 멈추면 낮추세요."
+
+msgctxt "UI_MENU_STREAM_FPS"
+msgid "Stream frames per second"
+msgstr "스트림 초당 프레임"
+
+msgctxt "UI_MENU_STREAM_FPS_DESC"
+msgid ""
+"60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
+"sharpness."
+msgstr "게임이 60으로 실행되는 곳에서는 60이 더 부드럽지만, 같은 선명도에 약 두 배의 비트레이트가 필요합니다."

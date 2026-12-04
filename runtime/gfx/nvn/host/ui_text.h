@@ -415,7 +415,10 @@ typedef enum {
     // the same question with a controller for every player (MKW Together): READY "%d ... %d" (players, controllers),
     // its first button that plays at once; the notices after that button and after Remote Play's
     UI_MENU_RPT_CHOICE_READY, UI_MENU_RPT_CHOICE_PLAY, UI_NOTICE_RPT_AGAIN, UI_NOTICE_RPT_INVITE_READY,
-    UI_MENU_LAST_ID = UI_NOTICE_RPT_INVITE_READY,
+    // the browser stream's quality rows (settings_tabs.cpp rows_stream): resolution, bit rate, frames a second
+    UI_MENU_STREAM_RES, UI_MENU_STREAM_RES_DESC, UI_MENU_STREAM_KBPS, UI_MENU_STREAM_KBPS_DESC, UI_MENU_STREAM_FPS,
+    UI_MENU_STREAM_FPS_DESC,
+    UI_MENU_LAST_ID = UI_MENU_STREAM_FPS_DESC,
     UI_TEXT_COUNT
 } UiTextId;
 

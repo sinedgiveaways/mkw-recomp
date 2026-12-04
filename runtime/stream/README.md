@@ -21,13 +21,13 @@ How it flows:
 - The friend opens the link: the page connects back over a WebSocket; `input_remote_attach` gives them the first free
   player, or the notice says every player already has a controller. The host then picks local multiplayer: the
   friend counts as a connected controller (`input_player_mask`).
-- While the browser is connected, each present blits the swapchain image to 1280 x 720 and reads it back
-  (`gfx_present.c`); `webplay_push_video` copies the newest one for the encoder thread (30 per second at most). The
+- While the browser is connected, each present blits the swapchain image to the stream's size (F1 > General: 480p, 720p by default, 900p or 1080p) and reads it back
+  (`gfx_present.c`; a new size waits for the GPU once and makes its buffers again); `webplay_push_video` copies the newest one for the encoder thread (30 or 60 per second at most, the Frames per second row). The
   mixer's output (`output_push`, a 5.1 mix folded to stereo) is handed over with `webplay_push_audio`. VP8 at
-  4.5 Mb/s, Opus 20 ms frames.
+  the Bit rate row's rate (2 to 12 Mb/s, 4.5 by default; a change applies to the running encoder), Opus 20 ms frames.
 - A browser sends each of its gamepads (3 at most): the first one, with the keyboard and touch controls, is the
   browser's player; a second or third one gets the next free player at its first button (the game's 4 at most) and
   frees it after 2 s without input (unplugged). The page shows every player it has.
-- Every browser gets the same picture and sound: one VP8 and one Opus encoder for all, about 4.5 Mb/s of upload per
+- Every browser gets the same picture and sound: one VP8 and one Opus encoder for all, the bit rate (4.5 Mb/s by default) of upload per
   browser. A browser that cannot take a frame at once skips the rest until the next key frame, which it asks for.
 - The address is the room's secret: anyone with it can join while the stream runs. Stop ends it.

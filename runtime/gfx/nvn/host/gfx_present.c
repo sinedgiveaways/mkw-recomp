@@ -840,7 +840,15 @@ static int ensure_stream_cap(void) {
     int tw, th;
     if (g_st_failed || !webplay_video_wanted(&tw, &th)) return 0;
     VkCtx *c = vk_ctx();
-    // the size is fixed (stream_win.c VIDEO_W x VIDEO_H): the buffer is made once
+    // the size is the stream's resolution setting (stream_win.c quality): a new one, rare, waits for the GPU and makes
+    // the buffer and the image again (the pictures in flight are dropped)
+    if (g_st_buf && (tw != g_st_w || th != g_st_h)) {
+        vk_queue_lock();
+        vkDeviceWaitIdle(c->device);
+        vk_queue_unlock();
+        rt_log("gfx: the browser stream's picture goes from %dx%d to %dx%d", g_st_w, g_st_h, tw, th);
+        free_stream_cap();
+    }
     if (!g_st_buf) {
         g_st_bytes = (VkDeviceSize)tw * th * 4;
         VkBufferCreateInfo bi = {.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, .size = g_st_bytes * FRAMES,

@@ -98,7 +98,11 @@ static const CfgRow rows[] = {
     // Remote Play Together (steam/steam_rpt.c reads both with cfg_get): unset is off; auto, or any App ID number
     S("STEAM_APPID", "steam", "", NULL, RESTART),
     S("STEAM_INVITE", "steam", "ask", "ask|auto|always|off", LIVE),
-    S("STEAM_APPIDS", "steam", "", NULL, LIVE),   // the App IDs typed in the menu, comma-separated; the App ID row lists them
+    S("STEAM_APPIDS", "steam", "", NULL, LIVE),
+    // online play in a browser (stream/stream_win.c quality): the picture's lines, kb/s and frames a second
+    S("STREAM_RES", "stream", "720", "480|720|900|1080", LIVE),
+    S("STREAM_KBPS", "stream", "4500", "2000|3000|4500|6000|8000|12000", LIVE),
+    S("STREAM_FPS", "stream", "30", "30|60", LIVE),   // the App IDs typed in the menu, comma-separated; the App ID row lists them
     S("LAN", "language", "0", "0|1", RESTART),   // LAN play (sdk/ov/ov_socket.c), off until played between two PCs (#144)
     S("LAN_IP", NULL, "", NULL, RESTART),   // the address LAN play uses; unset: the best interface (ov_lanaddr.c); the Network row (#707)
     // Graphics: the console's look by default

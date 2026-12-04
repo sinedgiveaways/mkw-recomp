@@ -4372,3 +4372,31 @@ msgid ""
 "Steam's invite list is open: once your friends have joined, pick the mode again (with more "
 "players for them)."
 msgstr "Steam 邀请列表已打开：好友加入后，再次选择模式（为他们增加玩家人数）。"
+
+msgctxt "UI_MENU_STREAM_RES"
+msgid "Stream resolution"
+msgstr "串流分辨率"
+
+msgctxt "UI_MENU_STREAM_RES_DESC"
+msgid "The size of the picture your friends see. Higher is sharper but needs a higher bit rate."
+msgstr "好友看到的画面大小。越高越清晰，但需要更高的码率。"
+
+msgctxt "UI_MENU_STREAM_KBPS"
+msgid "Stream bit rate"
+msgstr "串流码率"
+
+msgctxt "UI_MENU_STREAM_KBPS_DESC"
+msgid ""
+"Your upload for each friend (three friends: three times this). Lower it if the picture stutters "
+"or freezes."
+msgstr "每位好友占用的上传带宽（三位好友即三倍）。画面卡顿或冻结时请调低。"
+
+msgctxt "UI_MENU_STREAM_FPS"
+msgid "Stream frames per second"
+msgstr "串流帧率"
+
+msgctxt "UI_MENU_STREAM_FPS_DESC"
+msgid ""
+"60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
+"sharpness."
+msgstr "在游戏以 60 帧运行时，60 更流畅；同样清晰度约需两倍码率。"

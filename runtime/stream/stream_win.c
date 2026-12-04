@@ -42,10 +42,18 @@
 #define CF_URL "https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-windows-amd64.exe"
 #define CF_SHA256 "555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113"
 
-#define VIDEO_W 1280
-#define VIDEO_H 720
-#define VIDEO_KBPS 4500           // MTF's "Balanced" preset
-#define VIDEO_MIN_NS 30000000ull  // 30 frames a second at most: the game's own rate
+// The picture's size, bit rate and frame rate: F1 > General's rows (MKW_STREAM_RES, MKW_STREAM_KBPS, MKW_STREAM_FPS,
+// cfg.c; defaults 720 lines, 4500 kb/s as MTF's "Balanced" preset, 30 a second), read again at each frame: a new size
+// or rate makes a new encoder (its first picture a key frame), a new bit rate is set on the running one.
+typedef struct { int w, h, kbps, fps; } StreamQuality;
+static StreamQuality quality(void) {
+    int lines = cfg_int("MKW_STREAM_RES"), kbps = cfg_int_in("MKW_STREAM_KBPS", 500, 40000);
+    StreamQuality q = {1280, 720, kbps, cfg_int("MKW_STREAM_FPS") == 60 ? 60 : 30};
+    if (lines == 480) q.w = 854, q.h = 480;
+    else if (lines == 900) q.w = 1600, q.h = 900;
+    else if (lines == 1080) q.w = 1920, q.h = 1080;
+    return q;
+}
 #define OPUS_FRAME 960            // 20 ms at 48 kHz
 #define AUDIO_RING (48000 * 2)    // one second of stereo samples
 
@@ -595,7 +603,8 @@ static void encoder_main(void *arg) {
     (void)arg;
     vpx_codec_ctx_t vpx;
     vpx_image_t img;
-    int vpx_ok = 0, vw = 0, vh = 0;
+    vpx_codec_enc_cfg_t cfg;
+    int vpx_ok = 0, vw = 0, vh = 0, vfps = 0;
     uint64_t pts = 0;
     int err = 0;
     OpusEncoder *opus = opus_encoder_create(48000, 2, OPUS_APPLICATION_RESTRICTED_LOWDELAY, &err);
@@ -631,13 +640,17 @@ static void encoder_main(void *arg) {
         }
         plat_mutex_unlock(&g_in_lock);
         if (!ready || !any_active()) continue;
-        if (!vpx_ok || vw != w || vh != h) {
+        StreamQuality q = quality();
+        if (vpx_ok && (unsigned)q.kbps != cfg.rc_target_bitrate && vw == w && vh == h && vfps == q.fps) {
+            cfg.rc_target_bitrate = (unsigned)q.kbps;
+            if (vpx_codec_enc_config_set(&vpx, &cfg) == VPX_CODEC_OK) rt_log("stream: VP8 now at %d kb/s", q.kbps);
+        }
+        if (!vpx_ok || vw != w || vh != h || vfps != q.fps) {
             if (vpx_ok) vpx_codec_destroy(&vpx), vpx_img_free(&img), vpx_ok = 0;
-            vpx_codec_enc_cfg_t cfg;
             if (vpx_codec_enc_config_default(vpx_codec_vp8_cx(), &cfg, 0) == VPX_CODEC_OK) {
                 cfg.g_w = (unsigned)w, cfg.g_h = (unsigned)h;
-                cfg.g_timebase.num = 1, cfg.g_timebase.den = 30;
-                cfg.rc_target_bitrate = VIDEO_KBPS;
+                cfg.g_timebase.num = 1, cfg.g_timebase.den = q.fps;
+                cfg.rc_target_bitrate = (unsigned)q.kbps;
                 cfg.rc_min_quantizer = 4, cfg.rc_max_quantizer = 48;
                 cfg.rc_end_usage = VPX_CBR;
                 cfg.rc_buf_sz = 120, cfg.rc_buf_initial_sz = 60, cfg.rc_buf_optimal_sz = 60;
@@ -648,8 +661,8 @@ static void encoder_main(void *arg) {
                 if (vpx_codec_enc_init(&vpx, vpx_codec_vp8_cx(), &cfg, 0) == VPX_CODEC_OK) {
                     if (vpx_img_alloc(&img, VPX_IMG_FMT_I420, (unsigned)w, (unsigned)h, 1)) {
                         vpx_codec_control(&vpx, VP8E_SET_CPUUSED, -8);
-                        vpx_ok = 1, vw = w, vh = h, pts = 0;
-                        rt_log("stream: VP8 %dx%d at %d kb/s", w, h, VIDEO_KBPS);
+                        vpx_ok = 1, vw = w, vh = h, vfps = q.fps, pts = 0;
+                        rt_log("stream: VP8 %dx%d, %d a second, at %d kb/s", w, h, q.fps, q.kbps);
                     } else vpx_codec_destroy(&vpx);
                 }
             }
@@ -671,14 +684,17 @@ static void encoder_main(void *arg) {
 
 int webplay_video_wanted(int *w, int *h) {
     if (!g_running || !any_active()) return 0;
-    *w = VIDEO_W, *h = VIDEO_H;
+    StreamQuality q = quality();
+    *w = q.w, *h = q.h;
     return 1;
 }
 
 void webplay_push_video(const uint8_t *px, int w, int h, int stride, int rgba) {
     if (!g_running || !any_active() || !px || w <= 0 || h <= 0) return;
     uint64_t now = plat_now_ns();
-    if (now - g_last_vid_ns < VIDEO_MIN_NS) return;
+    // a frame every 1/fps at most, with a tenth of slack: the game's presents come a little early or late (30 a second:
+    // 30 ms, as before)
+    if (now - g_last_vid_ns < 900000000ull / (uint64_t)quality().fps) return;
     g_last_vid_ns = now;
     size_t need = (size_t)stride * h;
     plat_mutex_lock(&g_in_lock);

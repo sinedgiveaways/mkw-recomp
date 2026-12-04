@@ -4598,3 +4598,31 @@ msgid ""
 "players for them)."
 msgstr ""
 "Danh sách mời của Steam đang mở: khi bạn bè đã vào, hãy chọn lại chế độ (thêm người chơi cho họ)."
+
+msgctxt "UI_MENU_STREAM_RES"
+msgid "Stream resolution"
+msgstr "Độ phân giải luồng"
+
+msgctxt "UI_MENU_STREAM_RES_DESC"
+msgid "The size of the picture your friends see. Higher is sharper but needs a higher bit rate."
+msgstr "Kích thước hình bạn bè thấy. Cao hơn thì nét hơn nhưng cần tốc độ bit cao hơn."
+
+msgctxt "UI_MENU_STREAM_KBPS"
+msgid "Stream bit rate"
+msgstr "Tốc độ bit của luồng"
+
+msgctxt "UI_MENU_STREAM_KBPS_DESC"
+msgid ""
+"Your upload for each friend (three friends: three times this). Lower it if the picture stutters "
+"or freezes."
+msgstr "Lượng tải lên cho mỗi người bạn (ba người: gấp ba). Giảm xuống nếu hình bị giật hoặc đứng."
+
+msgctxt "UI_MENU_STREAM_FPS"
+msgid "Stream frames per second"
+msgstr "Khung hình mỗi giây của luồng"
+
+msgctxt "UI_MENU_STREAM_FPS_DESC"
+msgid ""
+"60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
+"sharpness."
+msgstr "60 mượt hơn ở những chỗ trò chơi chạy 60, và cần khoảng gấp đôi tốc độ bit để nét như cũ."

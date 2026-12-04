@@ -699,6 +699,14 @@ static void rows_stream(void) {
     if (opt_button("##webplay_start", UI_MENU_STREAM_START, UI_MENU_STREAM_START_DESC, v)) webplay_start();
     if (st == WEBPLAY_OFF) opt_disable_next(UI_MENU_STREAM_OFF);
     if (opt_button("##webplay_stop", UI_MENU_STREAM_STOP, UI_MENU_STREAM_STOP_DESC, "") && st != WEBPLAY_OFF) webplay_stop();
+    // the picture's quality (cfg.c STREAM_*, read at each frame: they apply while the stream runs)
+    static const char *const res_v[] = {"480", "720", "900", "1080"}, *const res_n[] = {"480p", "720p", "900p", "1080p"};
+    opt_choice_list("MKW_STREAM_RES", UI_MENU_STREAM_RES, res_v, res_n, 4, UI_MENU_STREAM_RES_DESC);
+    static const char *const kb_v[] = {"2000", "3000", "4500", "6000", "8000", "12000"},
+                             *const kb_n[] = {"2 Mb/s", "3 Mb/s", "4.5 Mb/s", "6 Mb/s", "8 Mb/s", "12 Mb/s"};
+    opt_choice_list("MKW_STREAM_KBPS", UI_MENU_STREAM_KBPS, kb_v, kb_n, 6, UI_MENU_STREAM_KBPS_DESC);
+    static const char *const fps_v[] = {"30", "60"}, *const fps_n[] = {"30", "60"};
+    opt_choice_list("MKW_STREAM_FPS", UI_MENU_STREAM_FPS, fps_v, fps_n, 2, UI_MENU_STREAM_FPS_DESC);
 }
 
 // The network LAN play uses (MKW_LAN_IP): Automatic, then each address of a local network with its adapter's name, so

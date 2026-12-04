@@ -4556,3 +4556,31 @@ msgid ""
 msgstr ""
 "รายการเชิญของ Steam เปิดอยู่: เมื่อเพื่อนเข้าร่วมแล้ว ให้เลือกโหมดอีกครั้ง "
 "(เพิ่มจำนวนผู้เล่นสำหรับเพื่อน)"
+
+msgctxt "UI_MENU_STREAM_RES"
+msgid "Stream resolution"
+msgstr "ความละเอียดสตรีม"
+
+msgctxt "UI_MENU_STREAM_RES_DESC"
+msgid "The size of the picture your friends see. Higher is sharper but needs a higher bit rate."
+msgstr "ขนาดภาพที่เพื่อนเห็น ยิ่งสูงยิ่งคมชัด แต่ต้องใช้บิตเรตสูงขึ้น"
+
+msgctxt "UI_MENU_STREAM_KBPS"
+msgid "Stream bit rate"
+msgstr "บิตเรตสตรีม"
+
+msgctxt "UI_MENU_STREAM_KBPS_DESC"
+msgid ""
+"Your upload for each friend (three friends: three times this). Lower it if the picture stutters "
+"or freezes."
+msgstr "การอัปโหลดของคุณต่อเพื่อนหนึ่งคน (เพื่อนสามคน: สามเท่า) ลดลงหากภาพกระตุกหรือค้าง"
+
+msgctxt "UI_MENU_STREAM_FPS"
+msgid "Stream frames per second"
+msgstr "เฟรมต่อวินาทีของสตรีม"
+
+msgctxt "UI_MENU_STREAM_FPS_DESC"
+msgid ""
+"60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
+"sharpness."
+msgstr "60 ลื่นกว่าในช่วงที่เกมทำงานที่ 60 และต้องใช้บิตเรตประมาณสองเท่าเพื่อความคมชัดเท่าเดิม"

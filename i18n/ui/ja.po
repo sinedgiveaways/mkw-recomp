@@ -4415,3 +4415,31 @@ msgid ""
 "Steam's invite list is open: once your friends have joined, pick the mode again (with more "
 "players for them)."
 msgstr "Steamの招待リストを開きました。フレンドが参加したら、もう一度モードを選んでください（フレンドの分だけ人数を増やして）。"
+
+msgctxt "UI_MENU_STREAM_RES"
+msgid "Stream resolution"
+msgstr "配信の解像度"
+
+msgctxt "UI_MENU_STREAM_RES_DESC"
+msgid "The size of the picture your friends see. Higher is sharper but needs a higher bit rate."
+msgstr "フレンドに表示される映像のサイズ。高いほど鮮明ですが、より高いビットレートが必要です。"
+
+msgctxt "UI_MENU_STREAM_KBPS"
+msgid "Stream bit rate"
+msgstr "配信のビットレート"
+
+msgctxt "UI_MENU_STREAM_KBPS_DESC"
+msgid ""
+"Your upload for each friend (three friends: three times this). Lower it if the picture stutters "
+"or freezes."
+msgstr "フレンド1人あたりのアップロード量（3人なら3倍）。映像がカクついたり止まったりする場合は下げてください。"
+
+msgctxt "UI_MENU_STREAM_FPS"
+msgid "Stream frames per second"
+msgstr "配信のフレームレート"
+
+msgctxt "UI_MENU_STREAM_FPS_DESC"
+msgid ""
+"60 is smoother where the game runs at 60, and needs about twice the bit rate for the same "
+"sharpness."
+msgstr "ゲームが60で動く場面では60のほうが滑らかですが、同じ鮮明さには約2倍のビットレートが必要です。"

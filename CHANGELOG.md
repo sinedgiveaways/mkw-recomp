@@ -19,6 +19,9 @@ measurements and diagnostics, and what is off by default with the reason); the s
 - **Local multiplayer asks how the others join even with a controller for every player**: Play with the connected
   controllers, Steam Remote Play Together or a friend in a browser. The game goes back to its menu after the answer;
   picking the mode again starts the race (without a second question for 10 minutes).
+- **Quality of the browser stream**, F1 > General under Online play in a browser: resolution (480p, 720p, 900p,
+  1080p), bit rate (2 to 12 Mb/s) and 30 or 60 frames a second, applied while the stream runs. The defaults are as
+  before: 720p, 4.5 Mb/s, 30 a second. Each friend takes the bit rate from your upload.
 - **No Add to Steam** on the start screen (the card after the setup and the Tools page): a non-Steam shortcut gets
   no guest controllers in Remote Play Together; start the game from the App ID's game (docs/guides/remote-play.md).
 - The new interface's bug report opens an issue on sinedgiveaways/mkw-remote-together, as the classic one does.
