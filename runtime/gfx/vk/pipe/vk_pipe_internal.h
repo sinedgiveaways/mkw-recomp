@@ -58,12 +58,14 @@ typedef struct Layout {
     VkPipelineLayout layout;
     int push;
     VkShaderStageFlags pc_stages;      // Bindings.pc_stages
+    int bl;                            // Bindings.bl: 2 with the global texture set at set 2
     uint32_t n;
     VkDescriptorSetLayout set1;        // independent layouts: the fragment set (set 1); VK_NULL_HANDLE otherwise
     int push1;                         // set 1 is a push-descriptor set
     uint32_t n0;                       // independent layouts: b[0..n0) are set 0, the rest set 1
     VkPipelineLayout half[2];          // GPL libraries: {set 0, null}, {null, set 1} (made on first use)
     VkDescriptorUpdateTemplate tpl[2]; // per set (make_tpl); VK_NULL_HANDLE: written with write structs
+    uint8_t row[MAX_BINDINGS];         // VkPipeBinding.row of b[i]: in the replay's packed descriptors, not in the layout
     VkDescriptorSetLayoutBinding b[];
 } Layout;
 
@@ -87,6 +89,7 @@ typedef struct Pipe {
 typedef struct {
     uint32_t n;
     VkShaderStageFlags pc_stages;      // stages with the MESH_PC_BYTES push constants of task/mesh as compute, 0 none
+    int bl;                            // a stage is bindless (gfx_shader_bindless): its row address in the push constants
     VkDescriptorSetLayoutBinding b[MAX_BINDINGS];
     VkPipeBinding pb[MAX_BINDINGS];
 } Bindings;
@@ -211,6 +214,12 @@ int ensure_init(void);
 void pin_subgroup32(VkPipelineShaderStageCreateInfo *st, VkPipelineShaderStageRequiredSubgroupSizeCreateInfo *rq,
                            const uint32_t *w, uint64_t words);
 VkShaderModule make_module(const uint32_t *w, uint64_t words);
+// NEAR_IS_MINUS_W depth (minus_w) on a device without VK_EXT_depth_clip_control: the module of sh that writes the
+// position, converted (vk_spirv_depth.c). 0: nothing to do; 1: *code and *words are the malloc'd copy now in *owned
+// (the copy it held before freed); -1: it cannot be converted (logged): no pipeline, rather than draws at a wrong depth.
+int depth_convert(int minus_w, const GfxShader *sh, const uint32_t **code, uint64_t *words, uint32_t **owned);
+// The viewport state's pNext for minus_w: VK_EXT_depth_clip_control's struct where the device has it, else NULL
+const void *depth_clip_next(const VkPipelineViewportDepthClipControlCreateInfoEXT *clip);
 uint32_t binding_span(const GfxShader *s);
 int add_stage(Bindings *B, const GfxShader *s, uint32_t off);
 int layout_covers(const VkPipeState *s, const Layout *l, uint32_t fs_off, char *why, size_t cap);
@@ -240,6 +249,7 @@ Lib *lib_find(uint64_t h, const void *key, uint32_t size);
 Lib *lib_new(uint64_t h, const void *key, uint32_t size);
 VkPipeline lib_build(Lib *b, int kind, const VkPipeState *s, const GKey *k, Layout *l);
 void lib_steal(Lib *b);
+void lib_drop(Lib *b);   // a building entry no job will build: removed, so a later draw builds its own
 LibJob *lib_take(Lib *b);
 void lib_keys(const VkPipeState *s, const GKey *k, ViKey *v, PrKey *pk, FsKey *fk, FoKey *ok);
 VkPipeline gpl_link(const VkPipeState *s, const GKey *k, const Layout *lc, int build, int *final);
@@ -253,4 +263,12 @@ void prebuild_start(void);
 // vk_pipe_pairs.c: the shader libraries of every program pair in pipeline-pairs.bin, at boot
 void pairs_prewarm(void);
 int vk_pipeline_compute_warm(const GfxShader *cs, uint32_t first);   // caller holds P.lock (released while it builds)
-void pairs_release(void);   // after vk_pipeline_prewarm: the SPIR-V only the pairs prewarm read
+// A build back from the driver, before it takes P.lock again: a pairs prewarm thread lowered by the stall gets its
+// normal priority back, so the lock it then holds does not keep the game waiting on an idle-priority thread
+void pairs_build_returned(void);
+void pairs_release(void);
+// vk_pipe_stuck.c: the compute programs stuck in this driver at an earlier prewarm's stall (pipeline-pairs.stuck)
+void stuck_load(const char *pairs_path);
+int stuck_has(const uint8_t key[32], uint32_t first);
+void stuck_add(const uint8_t key[32], uint32_t first);
+void stuck_write(void);   // after vk_pipeline_prewarm: the SPIR-V only the prewarms read (not the records' after a stall)

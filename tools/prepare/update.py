@@ -11,12 +11,14 @@ Output: one event per line on stdout, as prepare.py's:
   check  "update <tag> <bytes>" when the latest release is newer than --version, "latest" when not
   fetch  "progress <done> <total>", then "ready <path>": the AppImage (Linux) or the package's top folder (Windows)
   clean  "cleaned <n>"
+  releases  "releases <n>" once --out is written: the What's new page's cache of the newest releases' notes
   any    "error <command> <message>"
 Exit codes: 0 done, 1 failed.
 
 Usage: python -I update.py check --version VER [--os linux|windows]
        python -I update.py fetch --tag TAG --dest DIR [--os linux|windows]
        python -I update.py clean --game DIR [--previous VERSION]
+       python -I update.py releases --out FILE
 MKW_UPDATE_REPO=owner/name (default sinedgiveaways/mkw-remote-together, MKW Together's releases) and MKW_UPDATE_AS=<version> (compare as that version: a
 test) change what is asked; MKW_UPDATE_API=<url> asks <url>/releases/latest instead of GitHub's (a test: a local
 server offering a package not released).
@@ -46,7 +48,12 @@ ASSET_SUFFIX = {  # tools/build/release.py's names
     "linux-aarch64": "-aarch64.AppImage",
     "windows": "-windows-x64.zip",
 }
+NOAVX2_SUFFIX = {  # the package for CPUs without AVX2 (release.py --cpu noavx2)
+    "linux": "-x86_64-noavx2.AppImage",
+    "windows": "-windows-x64-noavx2.zip",
+}
 CLEAN_WAIT = 20  # s
+RELEASES_KEPT = 20  # the newest releases the What's new page shows (runtime/ui/pages/whats_new/whats_new.cpp)
 OLD_SUFFIX = ".old"  # what the launcher renames the replaced files to (Windows: a running exe cannot be removed)
 PREVIOUS = "update-previous"  # the version an update replaced, kept for the Tools page's Undo (launcher_update.h)
 
@@ -67,6 +74,11 @@ def ca_file() -> str | None:
             return None
     except OSError:
         pass
+    return bundled_ca()
+
+
+def bundled_ca() -> str | None:
+    """pip's bundled CA file (certifi) in this Python, None without one."""
     for pat in (
         "lib*/python3*/site-packages/pip/_vendor/certifi/cacert.pem",
         "Lib/site-packages/pip/_vendor/certifi/cacert.pem",
@@ -77,8 +89,19 @@ def ca_file() -> str | None:
 
 
 def ssl_context() -> ssl.SSLContext:
-    """The system's CA store; else pip's bundled one (ca_file)."""
-    return ssl.create_default_context(cafile=ca_file())
+    """The system's CA store with pip's bundled roots added; pip's alone when the system's cannot be read (#456).
+
+    Added, not only a fallback for an empty store (issue #853): Windows keeps few roots and fetches the others when a
+    chain needs them, which Python's ssl cannot ask for, so a store with roots can still miss GitHub's issuer
+    ("unable to get local issuer certificate") and the update check failed on every start."""
+    pem = bundled_ca()
+    try:
+        ctx = ssl.create_default_context()
+    except OSError:
+        return ssl.create_default_context(cafile=pem)
+    if pem:
+        ctx.load_verify_locations(cafile=pem)
+    return ctx
 
 
 def get(url: str, timeout: int) -> urllib.request.addinfourl:
@@ -101,8 +124,11 @@ def latest_asset(os_name: str) -> tuple[str, dict]:
         rel = json.load(r)
     if rel.get("draft") or rel.get("prerelease"):
         raise ValueError("the latest release is not a published one")
+    # a -noavx2 package (it carries setup/cpu-level) updates to the same kind: the normal one would not start on its CPU
+    marker = Path(__file__).resolve().parents[3] / "cpu-level"
+    suffix = NOAVX2_SUFFIX.get(os_name) if marker.is_file() and marker.read_text().strip() == "v2" else None
     for a in rel.get("assets", []):
-        if a["name"].endswith(ASSET_SUFFIX[os_name]):
+        if a["name"].endswith(suffix or ASSET_SUFFIX[os_name]):
             return rel["tag_name"], a
     raise ValueError(f"release {rel['tag_name']} has no package for {os_name}")
 
@@ -176,7 +202,7 @@ def clean(args: argparse.Namespace) -> None:
     keep = game / PREVIOUS
     if args.previous and olds:
         shutil.rmtree(keep, ignore_errors=True)
-        keep.mkdir()
+        keep.mkdir(exist_ok=True)  # rmtree skips what Windows still holds: that folder can be here already
         (keep / "version").write_text(f"{args.previous}\n", encoding="utf-8")
     for p in olds:
         for _ in range(CLEAN_WAIT):
@@ -193,7 +219,42 @@ def clean(args: argparse.Namespace) -> None:
     emit("cleaned", n)
 
 
+def releases_text(releases: list[dict]) -> str:
+    """The What's new page's cache (runtime/ui/pages/whats_new/whats_new_notes.cpp ParseReleaseCache reads it): per published
+    release, newest first as GitHub lists them, a line "release<TAB>tag<TAB>YYYY-MM-DD<TAB>0|1" (1: a prerelease), then
+    its notes, each line after a "|". Drafts are left out. Why not GitHub's JSON: the runtime has no JSON reader, and
+    this is read with a dozen lines of C++."""
+    out = ["# mkw-recomp release notes, written by tools/prepare/update.py releases"]
+    for rel in releases:
+        if rel.get("draft") or not rel.get("tag_name"):
+            continue
+        tag = re.sub(r"\s", "", str(rel["tag_name"]))
+        date = str(rel.get("published_at") or rel.get("created_at") or "")[:10]
+        out.append(f"release\t{tag}\t{date}\t{1 if rel.get('prerelease') else 0}")
+        body = str(rel.get("body") or "").replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+        out += ["|" + line for line in body.split("\n")] if body.strip() else []
+    return "\n".join(out) + "\n"
+
+
+def releases(args: argparse.Namespace) -> None:
+    """The newest releases with their notes into --out (written beside, then renamed over it: a reader never sees half
+    a file). Prereleases are kept and marked: the page says which ones they are."""
+    api = os.environ.get("MKW_UPDATE_API") or f"https://api.github.com/repos/{REPO}"
+    with get(f"{api}/releases?per_page={RELEASES_KEPT}", CHECK_TIMEOUT) as r:
+        rels = json.load(r)
+    if not isinstance(rels, list):
+        raise ValueError("the releases list is not a list")
+    rels = [rel for rel in rels[:RELEASES_KEPT] if isinstance(rel, dict)]
+    out = args.out.resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    part = out.with_name(out.name + ".part")
+    part.write_bytes(releases_text(rels).encode("utf-8"))
+    part.replace(out)
+    emit("releases", sum(1 for rel in rels if not rel.get("draft") and rel.get("tag_name")))
+
+
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")  # launcher_update.cpp reads this pipe as UTF-8
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     # the package's own Python runs natively, so its machine is the package's: an AArch64 AppImage updates to the same
@@ -208,9 +269,11 @@ def main() -> None:
     k = sub.add_parser("clean")
     k.add_argument("--game", type=Path, required=True)
     k.add_argument("--previous", help="the version the replaced files are: kept for Undo instead of removed")
+    n = sub.add_parser("releases")
+    n.add_argument("--out", type=Path, required=True, help="the cache file the What's new page reads")
     args = ap.parse_args()
     try:
-        {"check": check, "fetch": fetch, "clean": clean}[args.cmd](args)
+        {"check": check, "fetch": fetch, "clean": clean, "releases": releases}[args.cmd](args)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, http.client.HTTPException) as e:
         emit("error", args.cmd, str(e).replace("\n", " "))
         sys.exit(1)

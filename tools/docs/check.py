@@ -3,9 +3,11 @@
 Why: a README per folder, updated in the same change that adds, moves or removes something in it, only held once it
 was checked: on 05/11/2026 nine folders had no README, ten READMEs left out files of their folder and the root README
 described the state of five days before. Checks, on the files git tracks (index):
-  1. Every folder has a README.md, except third-party code (a folder with a LICENSE file, and below it).
+  1. Every folder has a README.md, except third-party code (a folder with a LICENSE file, and below it; under
+     third_party/ also when it has a README of ours).
   2. That README names each file and subfolder of its folder: by name, by a backticked glob (`*_spv.h`) or as `dir/`;
-     and a folder with subfolders has no other files than its README and licences (the root and .github/ aside).
+     and a folder with subfolders has no other files than its README and licences (the root, .github/ and a vendored
+     tree under third_party/ aside).
   3. Every relative link `[x](path)` of a .md points to a file that exists.
   4. The progress bars of README.md (progress.py), when it has them, are the generated ones (cog).
   5. A commit that touches the shader translator (sm86/) carries the measurements behind those bars: with build/spirv
@@ -57,7 +59,9 @@ def exempt(folder: str, children: dict[str, set[str]]) -> bool:
         return True
     for anc in [p, *p.parents]:
         names = children.get(str(anc) if str(anc) != "." else "", set())
-        if "README.md" not in names and any(n.startswith("LICENSE") for n in names):
+        # under third_party/ a vendored tree keeps its LICENSE and may also carry our README of what it took
+        ours = "README.md" in names and anc.parts[:1] != ("third_party",)
+        if not ours and any(n.startswith("LICENSE") for n in names):
             return True
     return False
 
@@ -76,7 +80,7 @@ def check_folders(children: dict[str, set[str]]) -> list[str]:
             if not exempt(folder, children):
                 errors.append(f"{folder or '.'}/: no README.md")
             continue
-        text = (ROOT / folder / "README.md").read_text()
+        text = (ROOT / folder / "README.md").read_text(encoding="utf-8")
         globs = [g for g in BACKTICK.findall(text) if "*" in g]
         missing = sorted(n for n in names if n != "README.md" and not named(n, text, globs))
         if missing:
@@ -90,6 +94,8 @@ def loose_files(folder: str, names: set[str]) -> list[str]:
     tools/analisis/, runtime/shaders/...) had files next to their subfolders, the rule written and never checked."""
     if not folder or folder.startswith(".github") or not any(n.endswith("/") for n in names):
         return []
+    if folder.startswith("third_party/") and any(n.startswith("LICENSE") for n in names):
+        return []   # a vendored tree keeps its upstream layout
     loose = sorted(n for n in names if not n.endswith("/") and n != "README.md" and not n.startswith("LICENSE"))
     if not loose:
         return []
@@ -102,7 +108,7 @@ def check_links(files: list[str]) -> list[str]:
         # the README's translated bodies link as from the root: their links are checked in the built README.<lang>.md
         if not md.endswith(".md") or md.endswith(".body.md"):
             continue
-        for target in LINK.findall((ROOT / md).read_text()):
+        for target in LINK.findall((ROOT / md).read_text(encoding="utf-8")):
             if re.match(r"[a-z]+:|#", target):
                 continue
             path = (ROOT / md).parent / target.split("#")[0]
@@ -113,13 +119,27 @@ def check_links(files: list[str]) -> list[str]:
 
 def check_readme() -> list[str]:
     """The generated block of the root README, when it has one: the progress bars (progress.py)."""
-    if "[[[cog" not in (ROOT / "README.md").read_text():
+    if "[[[cog" not in (ROOT / "README.md").read_text(encoding="utf-8"):
         return []
     cog, out = Cog(), io.StringIO()
     cog.set_output(stdout=out, stderr=out)
     if cog.main(["cog", "--check", "-I", str(ROOT / "tools" / "docs"), str(ROOT / "README.md")]) != 0:
         return ["README.md: generated block out of date; run `uv run cog -r -I tools/docs README.md`"]
     return []
+
+
+def check_roadmap() -> list[str]:
+    """roadmap.md is a cog block of roadmap.toml, and the TOML must not lag the code by over a week (roadmap.py)."""
+    cog, out = Cog(), io.StringIO()
+    cog.set_output(stdout=out, stderr=out)
+    path = ROOT / "docs/project/roadmap.md"
+    errors = []
+    if cog.main(["cog", "--check", "-I", str(ROOT / "tools" / "docs"), str(path)]) != 0:
+        errors.append("docs/project/roadmap.md: generated block out of date; run `uv run cog -r -I tools/docs docs/project/roadmap.md`")
+    r = subprocess.run([sys.executable, str(ROOT / "tools/docs/roadmap.py"), "--check"], capture_output=True, text=True)
+    if r.returncode:
+        errors.append(r.stderr.strip().removeprefix("docs: "))
+    return errors
 
 
 def check_progress(staged: set[str]) -> list[str]:
@@ -132,8 +152,8 @@ def check_progress(staged: set[str]) -> list[str]:
     newest = max((r.stat().st_mtime for r in results), default=0)
     if (spirv / "failed.tsv").stat().st_mtime < newest:
         return ["build/spirv/failed.tsv is older than a program result: run `uv run tools/shaders/translate.py`"]
-    ok = sum(1 for r in results if r.read_text().strip() == "ok")
-    recorded = json.loads((ROOT / "tools" / "docs" / "progress.json").read_text())["programs"]["ok"]
+    ok = sum(1 for r in results if r.read_text(encoding="utf-8").strip() == "ok")
+    recorded = json.loads((ROOT / "tools" / "docs" / "progress.json").read_text(encoding="utf-8"))["programs"]["ok"]
     if recorded != ok:
         msg = (
             f"tools/docs/progress.json counts {recorded} programs translated, build/spirv has {ok}: run "
@@ -152,15 +172,17 @@ def note_translations() -> None:
     sys.path.insert(0, str(ROOT / "tools/docs"))
     import i18n_readme
 
-    for p in i18n_readme.stale():
-        print(f"docs: note: {p} was translated from an older README.md: update docs/i18n/<lang>.body.md and run "
-              "tools/docs/i18n_readme.py", file=sys.stderr)  # fmt: skip
+    # one line for all of them: eight lines on every commit buried the rest of the output (28/11/2026)
+    langs = [p.removeprefix("docs/i18n/README.").removesuffix(".md") for p in i18n_readme.stale()]
+    if langs:
+        print(f"docs: note: README translations older than README.md ({', '.join(langs)}): update "
+              "docs/i18n/<lang>.body.md and run tools/docs/i18n_readme.py", file=sys.stderr)  # fmt: skip
 
 
 def main() -> int:
     files = git("ls-files", "-z")
     staged = set(git("diff", "--cached", "--name-only", "--diff-filter=AM"))
-    errors = check_folders(tree(files)) + check_links(files) + check_progress(staged) + check_readme() + check_perf_table()
+    errors = check_folders(tree(files)) + check_links(files) + check_progress(staged) + check_readme() + check_perf_table() + check_roadmap()
     for e in errors:
         print(f"docs: {e}", file=sys.stderr)
     note_translations()

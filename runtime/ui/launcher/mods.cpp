@@ -9,6 +9,7 @@
 #include <sys/stat.h>
 #endif
 
+#include "ui/launcher/launcher_proc.h"
 #include "imgui.h"
 #include "ui/launcher/launcher_setup.h"
 #include "ui/launcher/mods.h"
@@ -272,6 +273,11 @@ static int list_cb(const char *name, int kind, uint64_t, void *) {
             m->exefs_build[n] = 0;
         }
         json_switches(json, m);
+    }
+    if (!m->has_plugin) {   // a mod copied in by hand, without the import's mod.json, still shows its plugin
+        char plugin[PLAT_PATH_MAX * 2 + 32];
+        snprintf(plugin, sizeof plugin, "%s/mods/%s/plugin", cfg_game_dir(), name);
+        m->has_plugin = plat_dir_exists(plugin);
     }
     G.n++;
     return 1;
@@ -611,7 +617,7 @@ static int SDLCALL reader(void *) {
         on_line(line);
     }
     int code = -1;
-    SDL_WaitProcess(G.proc, true, &code);
+    proc_wait(G.proc, true, &code);
     SDL_DestroyProcess(G.proc);
     G.proc = nullptr;
     ModsState s = mods_state();
@@ -654,7 +660,7 @@ void mods_import_start(const char *exe_dir) {
     args[na] = nullptr;
     rt_log("mods: %s %s --game %s %s %s%s%s", python, script, cfg_game_dir(), kind, G.pick,
            G.name[0] ? " --name " : "", G.name[0] ? G.name : "");
-    G.proc = SDL_CreateProcess(args, true);
+    G.proc = proc_spawn(args, true);
     if (!G.proc) {
         set_finished(-1, "", SDL_GetError());
         return;
@@ -710,7 +716,7 @@ static int SDLCALL merge_reader(void *) {
         merge_line(line);
     }
     int code = -1;
-    SDL_WaitProcess(G.mproc, true, &code);
+    proc_wait(G.mproc, true, &code);
     SDL_DestroyProcess(G.mproc);
     G.mproc = nullptr;
     int ok = code == 0;
@@ -749,7 +755,7 @@ void mods_merge_start(const char *exe_dir) {
     const char *args[] = {python, "-I", script, "--game", cfg_game_dir(), "--romfs", romfs,
                           "--enable", mods, "--choices", choices, nullptr};
     rt_log("mods: merge %s", mods);
-    G.mproc = SDL_CreateProcess(args, true);
+    G.mproc = proc_spawn(args, true);
     if (!G.mproc) {
         merge_finished(-1, "", SDL_GetError());
         return;
@@ -809,12 +815,17 @@ static void conflicts_load(void) {
         if (!json_string(&q, "archive", c->archive, sizeof c->archive)) break;
         if (!json_string(&q, "inner", c->inner, sizeof c->inner)) break;
         if (!json_string(&q, "winner", c->winner, sizeof c->winner)) break;
-        c->resolved = strstr(q, "\"resolved\": true") != NULL;
+        const char *end = strchr(q, '}');
+        if (!end) break;
+        const char *resolved = strstr(q, "\"resolved\": true");
+        const char *original = strstr(q, "\"has_original\": true");
+        c->resolved = resolved && resolved < end;
+        c->has_original = original && original < end;
         // the mods array of this object: names until the closing bracket
         const char *m = strstr(p, "\"mods\"");
-        if (!m) break;
+        if (!m || m >= end) break;
         m = strchr(m, '[');
-        if (!m) break;
+        if (!m || m >= end) break;
         m++;
         char name[MOD_NAME_MAX];
         while (c->nmods < 8) {
@@ -830,7 +841,7 @@ static void conflicts_load(void) {
             else break;
         }
         G.nconflicts++;
-        p = q;
+        p = end + 1;
     }
     rt_log("mods: conflicts file %s (%d bytes)", path, (int)n);
 }
@@ -894,7 +905,7 @@ void mods_conflict_pick(const char *archive, const char *inner) {
         while (k < c->nmods && strcmp(c->mods[k], c->winner)) k++;
         const char *win;
         if (k < c->nmods - 1) win = c->mods[k + 1];
-        else if (k == c->nmods - 1) win = "vanilla";
+        else if (k == c->nmods - 1 && c->has_original) win = "vanilla";
         else win = c->nmods ? c->mods[0] : "vanilla";
         rewrite_choices(archive, inner, win, nullptr);
         mods_merge_start(G.exe_dir);
@@ -931,13 +942,13 @@ void mods_merge_sync(const char *exe_dir) {
     const char *args[] = {python, "-I", script, "--game", cfg_game_dir(), "--romfs", romfs,
                           "--enable", mods, "--choices", choices, nullptr};
     rt_log("mods: merge at Play %s", mods);
-    SDL_Process *proc = SDL_CreateProcess(args, false);   // output inherits ours: the log shows it
+    SDL_Process *proc = proc_spawn(args, false);   // output inherits ours: the log shows it
     if (!proc) {
         rt_log("mods: merge at Play failed to start: %s", SDL_GetError());
         return;
     }
     int code = -1;
-    SDL_WaitProcess(proc, true, &code);
+    proc_wait(proc, true, &code);
     SDL_DestroyProcess(proc);
     rt_log("mods: merge at Play ended with code %d", code);
     mods_refresh(exe_dir);

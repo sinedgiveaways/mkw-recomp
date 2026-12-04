@@ -182,6 +182,13 @@ void rt_write_png(const char *path, const uint8_t *rgba, uint32_t w, uint32_t h)
     // A diagnostic picture (ctl shot, dump, replay) to a missing folder only loses that picture, not the run
     // (wi425c, 17/11/2026: a shot into a deleted folder ended a 2-minute run)
     FILE *f = fopen(path, "wb");
+    if (!f) {   // a shot into a folder that does not exist yet (MKW_SEQ_CTL shot build/run/NAME/...): it makes it
+        char dir[1024];
+        snprintf(dir, sizeof dir, "%s", path);
+        char *s = strrchr(dir, '/'), *bs = strrchr(dir, '\\');
+        if (bs > s) s = bs;
+        if (s && s != dir) *s = 0, plat_file_mkdir_p(dir), f = fopen(path, "wb");
+    }
     if (!f) {
         rt_log("png: cannot write %s", path);
         free(z), free(raw);
@@ -376,6 +383,7 @@ void rt_boot(void) {
     lock_profile();
     check_npdm();
     presence_start();   // core/presence: Discord Rich Presence, on a thread of its own
+    power_hold_start();   // power_hold.c: the "performance" power profile on Linux, on a thread of its own
     if (!rt_config()->shot) vk_pipeline_async_enable();   // a --shot image must not depend on build timing
     // Shaders and pipelines recorded in earlier runs are made ready while the modules load; the guest waits for them.
     PlatThread *warm = plat_thread_new(prewarm_main, NULL, "prewarm");
@@ -397,6 +405,10 @@ void rt_boot(void) {
     held = plat_now_ms() - held;
     rt_log("boot: guest starts %llu ms after process start (%llu ms of it waiting for the prewarm)",
            (unsigned long long)(plat_process_uptime_ns() / 1000000), (unsigned long long)held);
+    // The autosave from here, not from the first present (vk_backend.c): what the prewarm built is saved while the game
+    // loads. A start that ended before its first frame compiled it all again at the next (#1071, RX 6600 on Windows:
+    // 4262 pipelines in 120 s, then a mod's RomFS fatal, with no "cache saved" line).
+    vk_pipeline_autosave();
     gfx_window_early();
     rt_guest_start_ns = kern_now_ns();
     kern_run_on_guest_main(guest_main);

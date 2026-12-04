@@ -24,17 +24,21 @@
 #include "nvn_api.h"
 #include "nvn_hmap.h"
 #include "tex.h"
+#include "vk_temporal.h"
 #include "vk.h"
 #include "vk_draw_internal.h"
 #include "vk_exec.h"
+#include "vk_passhz.h"
 #include "vk_reuse.h"
+#include "vk_seg.h"
 #include "platform/platform.h"
 
 #define ONESHOT_WAIT_MS 30000u   // prepare_draw: how long a one-shot draw waits for its pipeline before it is skipped
 
 void warn_once(int key, const char *fmt, ...) {
     static volatile int32_t seen[W_COUNT];
-    if (__atomic_exchange_n(&seen[key], 1, __ATOMIC_RELAXED)) return;
+    // read first: called on every draw of some skipped states, the exchange alone wrote the shared line each time
+    if (__atomic_load_n(&seen[key], __ATOMIC_RELAXED) || __atomic_exchange_n(&seen[key], 1, __ATOMIC_RELAXED)) return;
     char msg[256];
     va_list ap;
     va_start(ap, fmt);
@@ -55,6 +59,7 @@ _Thread_local int pd_on;
 
 void vk_exec_draw_new_cb(void) {
     vk_exec_draw_thread();
+    ph_new_cb();
     memset(&B, 0, sizeof B);
 }
 
@@ -117,6 +122,9 @@ int find_stage(const prog_t *p, int nvn_stage, const uint8_t **ctl, const uint8_
             int st = nvn2_program_stage(c, data);
             if (st >= 0 && st < 8 && m->idx[st] < 0) m->idx[st] = (int8_t)i, m->len[st] = nvn2_program_length(c, data);
         }
+        uint32_t present = 0;
+        for (int s = 0; s < 8; s++) present |= (uint32_t)(m->idx[s] >= 0) << s;
+        nvn_progw_present(p->serial, present);   // MKW_EARLY_SUBMASK (nvn_subw.c)
     }
     int i = m->idx[nvn_stage];
     if (i < 0) return 0;
@@ -168,6 +176,7 @@ static const GfxShader *cached_shader(VkExec *ex, int st, const uint8_t *ctl, co
         }
     }
     const GfxShader *s = gfx_shader_get(ctl, code, &a);
+    if (serial) nvn_progw_stage(serial, st, s ? vk_exec_ssbo_wbits(s, st) : 0);   // MKW_EARLY_SUBMASK (nvn_subw.c)
     if (!s) warn_once(W_SHADER, "a stage %d shader of program %llu has no prepared SPIR-V: draws with it are skipped", st,
                       (unsigned long long)serial);
     // in front, the least recently used way drops out. A program without prepared SPIR-V is kept too (s NULL): each of
@@ -270,10 +279,10 @@ static const GfxShader *spec_pick(VkExec *ex, const GfxShader *s, int st) {
 // - VK_FEEDBACK_RESTART: the pass ends and restarts behind the full barrier (vk_exec_pass_begin).
 
 // The image and the levels [l0, l1) and layers [a0, a1) a texture's view covers.
-typedef struct { VkImage image; uint32_t l0, l1, a0, a1; } SubRange;
+typedef PhRange SubRange;   // vk_passhz.h
 
 static SubRange sub_of(const VkTexImage *img, const view_t *v, int hv) {
-    SubRange r = {img->image, 0, img->levels, 0, img->layers};
+    SubRange r = {img->image, 0, img->levels, 0, img->layers, img->bound};
     if (hv && v->set_levels) r.l0 = v->base_level, r.l1 = v->base_level + (v->nlevels ? v->nlevels : img->levels);
     if (hv && v->set_layers) r.a0 = v->min_layer, r.a1 = v->min_layer + (v->nlayers ? v->nlayers : img->layers);
     return r;
@@ -343,6 +352,54 @@ static uint32_t feedback_scan(VkExec *ex, const GfxShader *fs) {
         }
     ex->fb_fs = fs, ex->fb_serial = ex->tex_serial, ex->fb_pass = ex->pass_serial, ex->fb_sampled = m;
     return m;
+}
+
+// MKW_PASS_HAZARDS: 1 when a texture the draw's shader s (stage st) samples was rendered without a barrier since.
+static int ph_textures(VkExec *ex, const GfxShader *s, int st) {
+    const GfxShaderRes *res;
+    int n = gfx_shader_resources(s, GFX_RES_TEX, &res), hit = 0;
+    uint32_t gen = vk_texture_slots_gen();
+    for (int r = 0; r < n; r++)
+        for (int k = 0; k < (res[r].count ? res[r].count : 1); k++) {
+            int slot = res[r].slot + k;
+            uint64_t h = slot >= 0 && slot < 128 ? ex->tex[st][slot] : 0;
+            if (!h) continue;
+            typeof(FM[0]) *f = &FM[(h * 0x9E3779B97F4A7C15ull) >> 51];
+            SubRange sr;
+            if (td_mode() && f->h == h && slot_still(&f->gen, f->tok, h, gen)) sr = f->r;
+            else {
+                uint64_t tok = token_of(h);
+                sr = sampled_sub(h);
+                if (tok) *f = (typeof(*f)){.h = h, .tok = tok, .gen = gen, .r = sr};
+                else f->h = 0;
+            }
+            hit |= ph_sample(&sr);
+        }
+    if (gfx_shader_resources(s, GFX_RES_IMG, &res)) hit |= ph_stores();
+    n = gfx_shader_resources(s, GFX_RES_SSBO, &res);
+    for (int r = 0; r < n; r++)
+        if (res[r].flags & 1) hit |= ph_stores();
+    return hit;
+}
+
+// The draw against the open pass's missing barrier; memo: the same shaders and texture bindings as the last draw checked
+// in this pass.
+static void ph_draw(VkExec *ex, const GfxShader *vs, const GfxShader *fs, const GfxShader *msh) {
+    static _Thread_local struct { const GfxShader *vs, *fs, *msh; uint32_t serial, pass, gen; } m;
+    if (!ex->in_pass) return;
+    if (m.vs == vs && m.fs == fs && m.msh == msh && m.serial == ex->tex_serial && m.pass == ex->pass_serial &&
+        m.gen == ph_gen)
+        return;
+    for (int round = 0; round < 2; round++) {
+        int hit = vs ? ph_textures(ex, vs, NVN_STAGE_VS) : 0;
+        if (fs) hit |= ph_textures(ex, fs, NVN_STAGE_FS);
+        if (msh) hit |= ph_stores();   // its own stages' textures are not followed: a barrier before and after
+        if (!hit || !ph_conflict()) break;
+        vk_exec_pass_end(ex);
+        vk_exec_pass_begin(ex);   // behind the barrier; the textures are noted again after it
+    }
+    ph_drew();
+    m.vs = vs, m.fs = fs, m.msh = msh, m.serial = ex->tex_serial, m.pass = ex->pass_serial, m.gen = ph_gen;
 }
 
 // Before the pipeline lookup of a draw with fragment shader fs: learns and restarts as the mode says. Returns the
@@ -465,6 +522,123 @@ static int pipe_memo_on(void) {
     return PM.on;
 }
 
+// MKW_SHADOW_DRAWS (default 1; auto, 0: none, "ab"): draws into the cascaded shadow map (D16, 3 layers, no colour
+// target) skipped, which its clear leaves empty: no shadows. mp4_pdraws (Steam Deck, 4 players): 22 % of the ~11,000
+// draws of a frame went there, 17 % with 2. "auto": skipped when the previous frame drew the shadow map in
+// MKW_SHADOW_AUTO_RUNS (default 3) or more runs (one per player's view: 3-4 player split screen).
+// Each frame's runs (stretches of shadow-map draws between other draws) and distinct shadow maps are counted, and
+// logged every 600 frames with MKW_TRACE=perf: mp2_sa/mp4_sa (Steam Deck) exactly 2 runs and 2 maps a race frame with
+// 2 players, 4 and 4 with 4.
+// The census is written by the replay thread only, in op order: by the serial replay at each draw and, for a
+// submission in chunks, by the walk (vk_exec_par.c plan, vk_exec_shadow_walk); the chunk threads only read the decision
+// (sh_many, set at a frame's first draw, before any chunk is out). Counted by each chunk thread, a run split over two
+// chunks counted twice and the threads raced on these statics at every draw (#600).
+static int shadow_mode = -1, auto_runs = 3;
+static uint64_t sh_hist[10], sh_frames;
+static int sh_prev_maps;
+static int qo_few;            // same sticky view census for MKW_QUEUE_WAITS=auto
+static int sh_many, sh_few;   // auto: 3+ views seen (sticky), and frames since with 1 to auto_runs-1 runs
+// The players' views logged when their count holds 60 frames in a row: a report's log then says it was split screen
+// (#1094 had no line that told, and the bot could not send it to #600). Frames without the shadow map leave it as is.
+static int views_now, views_for, views_logged = 1;
+static VkExecShadow SH;       // this frame's census so far
+
+static void shadow_init(void) {
+    if (shadow_mode >= 0) return;
+    const char *e = cfg_get("MKW_SHADOW_DRAWS");
+    const char *r = cfg_get("MKW_SHADOW_AUTO_RUNS");
+    if (r && atoi(r) > 0) auto_runs = atoi(r);
+    int m = e && !strcmp(e, "auto") ? 3 : rt_knob("SHADOW_DRAWS", "1");
+    if (m != 1)
+        rt_log("vk_exec: draws into the shadow map %s (MKW_SHADOW_DRAWS)",
+               m == 3 ? "skipped with 3 or more views (auto)" : m == 2 ? "skipped in the A blocks" : "skipped");
+    shadow_mode = m;
+}
+
+static int shadow_is(const VkExec *ex) {
+    if (!ex->rt.depth || ex->rt.depth->d.format != 0x32 || ex->rt.depth->d.depth != 3) return 0;
+    for (int i = 0; i < ex->rt.n && i < 8; i++)
+        if (ex->rt.color[i]) return 0;
+    return 1;
+}
+
+// A new frame: the last one's counts decide this one.
+static void shadow_frame(void) {
+    if (vk_exec_presented == SH.frame) return;
+    if (SH.frame) {
+        int runs = SH.runs;
+        sh_prev_maps = SH.nmaps;
+        if (runs > 1) qo_few = 0, nvn_qorder_views(runs);
+        else if (runs == 1 && ++qo_few >= 60) {
+            qo_few = 60;
+            nvn_qorder_views(1);
+        }
+        // A frame with fewer runs (a camera cut, a frame that does not redraw the map) must not draw the shadows for
+        // one frame between frames without them: a flicker. Back to drawing them only after 60 frames in a row with 1
+        // or 2 runs; frames without any leave it as it is.
+        if (runs >= auto_runs) sh_many = 1, sh_few = 0;
+        else if (runs > 0 && sh_many && ++sh_few >= 60) sh_many = 0;
+        if (runs > 0) {
+            views_for = runs == views_now ? views_for + 1 : 1, views_now = runs;
+            if (views_for == 60 && runs != views_logged && runs <= 4) {
+                views_logged = runs;
+                if (runs > 1) rt_log("race: split screen with %d player views (shadow-map runs, 60 frames in a row)", runs);
+                else rt_log("race: one player view (shadow-map runs, 60 frames in a row)");
+            }
+        }
+        sh_hist[runs < 9 ? runs : 9]++;
+        if (++sh_frames % 600 == 0 && (rt_trace & RT_TRACE_PERF)) {
+            rt_log("vk_exec: shadow map runs per frame over 600 frames: 0:%llu 1:%llu 2:%llu 3:%llu 4:%llu 5:%llu 6:%llu "
+                   "7:%llu 8:%llu 9+:%llu; last frame %d distinct maps (MKW_SHADOW_DRAWS)",
+                   (unsigned long long)sh_hist[0], (unsigned long long)sh_hist[1], (unsigned long long)sh_hist[2],
+                   (unsigned long long)sh_hist[3], (unsigned long long)sh_hist[4], (unsigned long long)sh_hist[5],
+                   (unsigned long long)sh_hist[6], (unsigned long long)sh_hist[7], (unsigned long long)sh_hist[8],
+                   (unsigned long long)sh_hist[9], sh_prev_maps);
+            memset(sh_hist, 0, sizeof sh_hist);
+        }
+    }
+    memset(&SH, 0, sizeof SH);
+    SH.frame = vk_exec_presented;
+}
+
+// A draw counted into census c; a second view published as soon as observed, before the next present.
+static void shadow_count(VkExecShadow *c, const VkExec *ex, int is_shadow, int publish) {
+    if (is_shadow) {
+        if (!c->was && ++c->runs > 1 && publish) qo_few = 0, nvn_qorder_views(c->runs);
+        int k = 0;
+        while (k < c->nmaps && c->maps[k] != (const void *)ex->rt.depth) k++;
+        if (k == c->nmaps && c->nmaps < 8) c->maps[c->nmaps++] = ex->rt.depth;
+    }
+    c->was = is_shadow;
+}
+
+// The walk of a submission in chunks (vk_exec_par.c plan): VK_SHADOW_BEGIN takes the census so far into *c (the frame
+// turned over first), VK_SHADOW_DRAW counts a draw of state w into it, VK_SHADOW_COMMIT makes it the census once the
+// submission does go in chunks (left serial, its replay counts each draw itself).
+void vk_exec_shadow_walk(VkExecShadow *c, const VkExec *w, int what) {
+    if (what == VK_SHADOW_BEGIN) {
+        shadow_init();
+        shadow_frame();
+        *c = SH;
+    } else if (what == VK_SHADOW_DRAW) {
+        shadow_count(c, w, shadow_is(w), 0);
+    } else if (c->frame == SH.frame) {
+        if (c->runs > 1 && c->runs != SH.runs) qo_few = 0, nvn_qorder_views(c->runs);
+        SH = *c;
+    }
+}
+
+// The census of a draw on the replay thread (a chunk thread only reads the decision). 1: the draw is skipped.
+static int shadow_note(VkExec *ex) {
+    shadow_init();
+    int is_shadow = shadow_is(ex);
+    if (!vk_exec_in_chunk()) {
+        shadow_frame();
+        shadow_count(&SH, ex, is_shadow, 1);
+    }
+    return is_shadow && shadow_mode != 1 && !(shadow_mode == 2 && rt_ab()) && !(shadow_mode == 3 && !sh_many);
+}
+
 // Pass, shaders, pipeline, fixed state and resources for a draw. 0: the draw is skipped.
 // mesh: a DrawMeshTasks draw, whose stages are the task (NVN 6, optional) and mesh (7) programs instead of the vertex
 // shader; VkPipeState.vs holds the first of them and .mesh the mesh program behind a task program.
@@ -487,6 +661,7 @@ int prepare_draw_ex(VkExec *ex, int prim, int32_t count, int restart, int mesh) 
         }
         return vk_exec_frame.skip[VK_SKIP_OFF]++, 0;
     }
+    if (shadow_note(ex)) return vk_exec_frame.skip[VK_SKIP_OFF]++, 0;
     cb_res(ex);
     dummies_init();
     if (ex->pass_noatt) {   // no attachment: the pass covers this draw's viewport or scissor, reopened when it needs more
@@ -527,14 +702,17 @@ int prepare_draw_ex(VkExec *ex, int prim, int32_t count, int restart, int mesh) 
     // draw into per-frame targets is skipped until it is ready and comes back next frame.
     int oneshot = -1, skip = pipe_skip_mode();   // -1: not looked up
     if (!vs || (has_fs && !fs)) return vk_exec_frame.skip[VK_SKIP_SHADER_MISSING]++, 0;
+    if (!vk_tmp_draw(ex, vs, has_fs ? fs : NULL)) return 0;   // the scene's camera and jitter; DLAA in SMAA's place
     if (SP.n && skip_listed(vs, has_fs ? fs : NULL)) return 0;
     PD_MARK(PD_SHADER);
+    if (ph_following()) ph_draw(ex, vs, has_fs ? fs : NULL, msh);
     uint32_t fbl = feedback_prepare(ex, fs);
     if (ru_cap) ru_note_fbl(fbl);
     PD_MARK(PD_FEEDBACK);
     VkPipeState s = ex->pipe;
     s.vs = vs, s.fs = fs, s.mesh = msh;
     if (mesh == 2) {   // task/mesh as compute: the draw of the vertices its passes wrote (op_draw_mesh_cs)
+        s.vstream[0].stride = gfx_shader_mesh_output(msh ? msh : vs).vertex_words * 4;
         if (!(s.vs = gfx_shader_mesh_cs_vs())) return 0;
         s.mesh = NULL;
     }
@@ -633,7 +811,37 @@ int prepare_draw_ex(VkExec *ex, int prim, int32_t count, int restart, int mesh) 
     vk_exec_oq_draw(ex);
     if (vk_pt_enabled() && vk_pt_draw_mode()) vk_pt_draw(ex->cb, s.vs, s.fs);
     if (vk_spec_census_on()) spec_census(ex, vs, NVN_STAGE_VS), spec_census(ex, fs, NVN_STAGE_FS);
+    if (seg_cap) seg_cap_draw(ex, info, p, vs, has_fs ? fs : NULL, fbl, feedback_wmask(ex, &s));   // MKW_SEG
     PD_MARK(PD_VB);
+    return 1;
+}
+
+// MKW_SEG (vk_exec_seg.c): what prepare_draw_ex and op_draw / op_draw_idx do for a draw of a segment replayed from its
+// secondary, which recorded everything else: the census and memos the draw feeds, the feedback state, its rows.
+int vk_exec_seg_fill(VkExec *ex, const SegDraw *d, uint32_t op, const void *payload, uint8_t *rows) {
+    if (op == OP_DRAW) {
+        const p_draw *p = payload;
+        c0_binst = (uint32_t)p->base_instance;
+        if (p->count <= 0) return 0;
+    } else {
+        const p_draw_idx *p = payload;
+        c0_binst = (uint32_t)p->base_instance;
+        if (p->count <= 0 || p->itype < 0 || p->itype > 2) return 0;
+    }
+    if (ex->render_disabled || !ex->in_pass || shadow_note(ex)) return 0;
+    if (__atomic_load_n(&d->info->pipeline, __ATOMIC_ACQUIRE) != d->pipe) return 0;
+    if (!vk_tmp_draw(ex, d->vs, d->fs)) return 0;
+    int mode = vk_ctx()->feedback;
+    if (mode != VK_FEEDBACK_OFF && d->fs) {   // feedback_prepare without its pass restart: a barrier or restart undoes
+        uint32_t m = feedback_scan(ex, d->fs);
+        if ((m & ex->fb_dirty) || (mode == VK_FEEDBACK_LAYOUT ? m & ex->fbl_mask : 0) != d->fbl) return 0;
+    }
+    uint8_t *dst[2] = {rows + 16u * d->row[0], rows + 16u * d->row[1]};
+    vk_tmp_hl_seen(VK_NULL_HANDLE);   // as vk_exec_op_draw before a draw; one sampling the HUD-less source undoes
+    if (!vk_exec_seg_rows(ex, d->info, dst, d->span) || vk_tmp_hl_pending()) return 0;
+    recent_note(d->vs, d->fs);
+    vk_exec_frame.draws++;
+    if (mode != VK_FEEDBACK_OFF) ex->fb_dirty |= d->wmask;
     return 1;
 }
 

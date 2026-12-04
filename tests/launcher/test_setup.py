@@ -7,7 +7,10 @@ Usage: uv run pytest tests
 
 import json
 import os
+import re
 import shutil
+import ssl
+import struct
 import subprocess
 import sys
 from collections.abc import Callable
@@ -39,7 +42,60 @@ def test_cc_survives_spaces(tmp_path: Path) -> None:
 
 def run_prepare(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, "-I", str(ROOT / "tools/prepare/prepare.py"), *args],
-                          capture_output=True, text=True, timeout=60)  # fmt: skip
+                          capture_output=True, text=True, encoding="utf-8", timeout=60)  # fmt: skip
+
+
+def test_recomplauncher_progress_accepts_runtime_unpack_counters() -> None:
+    progress = prepare.recomplauncher_progress()
+    assert progress("step", "romfs") == "progress 0.250000 Copying RomFS"
+    assert progress("progress", "25", "50") == "progress 0.312500 Copying RomFS"
+    assert progress("done") == "progress 1 Setup complete"
+
+
+def test_failed_recomplauncher_setup_invalidates_readiness(tmp_path: Path) -> None:
+    ready = tmp_path / "recomplauncher-ready"
+    ready.touch()
+    p = run_prepare("--game", str(tmp_path), "--romfs", "copy", "--recomplauncher")
+
+    assert p.returncode == 2
+    assert "no earlier setup" in p.stdout
+    assert not ready.exists()
+
+
+@pytest.mark.parametrize("name", ["Plain", "Café", "玩家"])
+def test_moved_source_event_uses_utf8(tmp_path: Path, name: str) -> None:
+    gone = tmp_path / name
+    state = {"version": 1, "done": {}, "source": str(gone), "romfs_mode": "link"}
+    (tmp_path / "setup-state.json").write_text(json.dumps(state), encoding="utf-8")
+    # The launcher uses -I, so model the Windows pipe's encoding inside the child.
+    driver = ("import runpy,sys; sys.stdout.reconfigure(encoding='cp1252'); "
+              "sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')")
+    p = subprocess.run([sys.executable, "-I", "-c", driver, str(ROOT / "tools/prepare/prepare.py"),
+                        "--game", str(tmp_path)], capture_output=True, timeout=60)  # fmt: skip
+    assert p.returncode == 1
+    assert p.stdout.decode("utf-8").splitlines() == [f"error moved {gone}"]
+    assert f"error moved {gone}" in (tmp_path / "logs/setup.log").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("state", [[], {"done": None}, {"done": {"exefs": 42}}])
+@pytest.mark.parametrize("location", ["live", "resume", "promote"])
+def test_malformed_setup_state(tmp_path: Path, state, location: str) -> None:
+    live = tmp_path / "mkwgame.dll"
+    live.write_bytes(b"played library")
+    staged = tmp_path / "setup-next"
+    staged.mkdir()
+    (staged / live.name).write_bytes(b"staged library")
+    if isinstance(state, dict):
+        state = dict(state, version=prepare.PREP_VERSION, ready=True, port="0.1.16")
+    folder = tmp_path if location == "live" else staged
+    (folder / "setup-state.json").write_text(json.dumps(state), encoding="utf-8")
+
+    args = ["--game", str(tmp_path), "--port", "0.1.16"]
+    if location == "resume":
+        args.append("--next")
+    p = run_prepare(*args)
+    assert live.read_bytes() == b"played library"
+    assert p.returncode == 2 and p.stdout.strip() == "error source no earlier setup in this folder", p.stdout + p.stderr
 
 
 @pytest.mark.parametrize("external", [False, True])
@@ -93,6 +149,21 @@ def test_keys_from_before_kept() -> None:
 def test_resume_without_earlier_setup(tmp_path: Path) -> None:
     p = run_prepare("--game", str(tmp_path / ODD))
     assert p.returncode == 2 and "error source" in p.stdout, p.stdout
+
+
+@pytest.mark.parametrize("failure", ["exit", "timeout"])
+def test_warm_failure_does_not_fail_the_setup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], failure: str
+) -> None:
+    # Until 17/11/2026 the prewarm ran the game for a minute and kept the keys of what its title drew.
+    def run(argv: list[str], **kwargs: object) -> SimpleNamespace:
+        if failure == "timeout":
+            raise subprocess.TimeoutExpired(argv, 1)
+        return SimpleNamespace(returncode=70)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    prepare.warm(tmp_path / "game", tmp_path / "setup-work")  # does not raise
+    assert "left to the game" in capsys.readouterr().err
 
 
 @pytest.mark.skipif(os.name == "nt", reason="creating directory symlinks requires Windows privileges")
@@ -180,6 +251,28 @@ def test_fetch_update_package(
             assert out.stat().st_mode & 0o777 == 0o755
 
 
+@pytest.mark.parametrize("os_name", ["linux", "windows"])
+@pytest.mark.parametrize("level", ["v2", None])
+def test_noavx2_package_updates_to_its_own_kind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, os_name: str, level: str | None
+) -> None:
+    """A -noavx2 package (setup/cpu-level = v2, release.py --cpu noavx2) takes the -noavx2 asset of the release, on
+    Linux too (discussion #833); without the marker, the normal one. The normal one would not start on its CPU."""
+    import contextlib
+    import io
+
+    script = tmp_path / "setup/src/prepare/update.py"   # update.py reads the marker at parents[3]: setup/cpu-level
+    if level:
+        (tmp_path / "cpu-level").write_text(level + "\n")
+    monkeypatch.setattr(update, "__file__", str(script))
+    names = [f"mkw-recomp-v9.8.7{s}" for s in (*update.ASSET_SUFFIX.values(), *update.NOAVX2_SUFFIX.values())]
+    release = {"tag_name": "v9.8.7", "assets": [{"name": n} for n in names]}
+    monkeypatch.setattr(update, "get", lambda url, timeout: contextlib.closing(io.BytesIO(json.dumps(release).encode())))
+    tag, asset = update.latest_asset(os_name)
+    want = (update.NOAVX2_SUFFIX if level else update.ASSET_SUFFIX)[os_name]
+    assert tag == "v9.8.7" and asset["name"] == "mkw-recomp-v9.8.7" + want
+
+
 @pytest.mark.parametrize("failure", ["incomplete", "reset"])
 def test_fetch_interrupted_download(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], failure: str,
@@ -229,13 +322,17 @@ def test_romfs_version_matches_main() -> None:
     # #315: 1.0.0's exefs/main with 1.8.0's RomFS passed the file count and crashed while warming up
     import versions
 
-    v100, v180 = versions.VERSIONS
+    v100, v180, v190 = versions.VERSIONS
     res = "System/Resource/ResourceSizeTable."
     r100 = [f"{res}Product.100.Nin_Ounce_NVN2.rsizetable.zs", f"{res}Pilot.100.Nin_Ounce_NVN2.rsizetable.zs"]
     r180 = [f"{res}Product.180.Nin_Ounce_NVN2.rsizetable.zs", "Layout/Title.sarc.zs"]
+    r190 = [f"{res}Product.190.Nin_Ounce_NVN2.rsizetable.zs", "Layout/Title.sarc.zs"]
     assert versions.romfs_mismatch(v100, r100) == "" and versions.romfs_mismatch(v180, r180) == ""
+    assert versions.romfs_mismatch(v190, r190) == ""
     assert versions.romfs_mismatch(v100, r180) == "RomFS 1.8.0, exefs/main 1.0.0"
     assert versions.romfs_mismatch(v180, r100) == "RomFS 1.0.0, exefs/main 1.8.0"
+    assert versions.romfs_mismatch(v180, r190) == "RomFS 1.9.0, exefs/main 1.8.0"
+    assert versions.romfs_mismatch(v190, r180) == "RomFS 1.8.0, exefs/main 1.9.0"
     assert versions.romfs_mismatch(v100, ["Layout/Title.sarc.zs"]) == ""  # no marker: the file count decides
 
 
@@ -323,7 +420,7 @@ def test_warm_uses_launcher_with_selected_installation(tmp_path: Path, monkeypat
         calls.append((argv, kwargs))
         return SimpleNamespace(returncode=0)
 
-    monkeypatch.setattr(prepare.subprocess, "run", start)
+    monkeypatch.setattr(subprocess, "run", start)
     prepare.warm(game, game / "setup-work", runtime)
     argv, kwargs = calls[0]
     assert argv == [str(runtime / ("mkw-together.exe" if os.name == "nt" else "mkw")), "--prewarm"]
@@ -344,14 +441,14 @@ def test_setup_preserves_short_alias_for_warmup(tmp_path: Path, monkeypatch: pyt
 
     def start(argv: list[str], **kwargs: object) -> SimpleNamespace:
         calls.append((argv, kwargs))
-        return SimpleNamespace(returncode=0)
+        return SimpleNamespace(returncode=0, stdout="")
 
     monkeypatch.setattr(prepare, "own_children", lambda: None)
     monkeypatch.setattr(prepare.update, "ca_file", lambda: None)
     monkeypatch.setattr(prepare, "STEPS", ("check", "warm"))
     monkeypatch.setattr(prepare, "check", lambda *args: (source / "exefs", source / "romfs",
                                                        SimpleNamespace(name="test")))
-    monkeypatch.setattr(prepare.subprocess, "run", start)
+    monkeypatch.setattr(subprocess, "run", start)
     monkeypatch.setattr(sys, "argv", ["prepare.py", "--game", str(alias), "--runtime", str(runtime),
                                       "--source", str(source)])
     # main opens its setup log on stderr. Restore pytest's capture stream after exercising the real argument path
@@ -363,9 +460,50 @@ def test_setup_preserves_short_alias_for_warmup(tmp_path: Path, monkeypatch: pyt
     finally:
         if sys.stderr is not original_stderr:
             sys.stderr.close()
-    argv, kwargs = calls[0]
-    assert argv == [str(runtime / "mkw"), "--prewarm"]
-    assert kwargs["env"]["MKW_GAME_DIR"] == str(alias)
+    assert [c[0][1] for c in calls] == ["--gpu-key", "--prewarm"]
+    for argv, kwargs in calls:  # both pick the GPU by the game folder's mkw.ini
+        assert argv[0] == str(runtime / "mkw")
+        assert kwargs["env"]["MKW_GAME_DIR"] == str(alias)
+
+
+GPU = "10de:2208:" + "ab" * 16
+
+
+@pytest.mark.parametrize("before", ["none", "version only", "other driver"])
+def test_warm_key_names_the_gpu(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, before: str) -> None:
+    # #1051: a driver update after the setup made the next start compile every pipeline before its window opened.
+    # The warm key ends in the GPU and driver (the start screen reads it there); a warm step done before the key had
+    # one is taken as done, so an update does not warm every player again.
+    game, runtime, source = tmp_path / "game", tmp_path / "launcher", tmp_path / "dump"
+    game.mkdir()
+    base = (f"{prepare.build.game_id()} test {prepare.translator_key()} pairs{prepare.PAIRS_VERSION} "
+            f"pack{prepare.PACK_VERSION}")  # fmt: skip
+    old = {"none": None, "version only": base, "other driver": f"{base} gpu 10de:2208:{'cd' * 16}"}[before]
+    if old:
+        prepare.save_state(game, {"done": {"warm": old}})
+    calls = []
+
+    def start(argv: list[str], **kwargs: object) -> SimpleNamespace:
+        calls.append(argv[1])
+        return SimpleNamespace(returncode=0, stdout=GPU + "\n" if argv[1] == "--gpu-key" else "")
+
+    monkeypatch.setattr(prepare, "own_children", lambda: None)
+    monkeypatch.setattr(prepare.update, "ca_file", lambda: None)
+    monkeypatch.setattr(prepare, "STEPS", ("check", "warm"))
+    monkeypatch.setattr(prepare, "check", lambda *args: (source / "exefs", source / "romfs",
+                                                       SimpleNamespace(name="test")))
+    monkeypatch.setattr(subprocess, "run", start)
+    monkeypatch.setattr(sys, "argv", ["prepare.py", "--game", str(game), "--runtime", str(runtime),
+                                      "--source", str(source)])
+    original_stderr = sys.stderr
+    try:
+        prepare.main()
+    finally:
+        if sys.stderr is not original_stderr:
+            sys.stderr.close()
+            sys.stderr = original_stderr
+    assert json.loads((game / "setup-state.json").read_text())["done"]["warm"] == f"{base} gpu {GPU}"
+    assert ("--prewarm" in calls) == (before != "version only")
 
 
 @pytest.mark.parametrize("driver", ["clang", "lld-link", "zig"])
@@ -413,6 +551,24 @@ def test_unpack_uses_launcher_not_installation(tmp_path: Path, monkeypatch: pyte
     assert gamesource.unpack(runtime, package, game, "exefs") == "unpack: 1 files, 64 bytes"
     assert calls == [[str(runtime / ("mkw-together.exe" if os.name == "nt" else "mkw")),
                       "--unpack", str(package), str(game), "exefs"]]
+
+
+@pytest.mark.parametrize("damaged", [0, 3])
+def test_verify_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damaged: int) -> None:
+    # a packed dump read back by mkw --verify: damaged files stop the setup with the first one named (#684, #404)
+    lines = [f"damaged: romfs/A/{k}.zs (cut short)\n" for k in range(damaged)]
+    lines += ["progress 10 10\n", f"verify: 5 files, 10 bytes, {damaged} damaged in 0.1 s\n"]
+    process = SimpleNamespace(stdout=lines, wait=lambda: 1 if damaged else 0)
+    monkeypatch.setattr(gamesource.subprocess, "Popen", lambda argv, **kwargs: process)
+    package = tmp_path / "g.nup"
+    package.write_bytes(b"NUP\x01")
+    if not damaged:
+        gamesource.verify_package(tmp_path, package)
+        return
+    with pytest.raises(gamesource.Failed, match=r"g\.nup is damaged: 3 files .* romfs/A/0\.zs \(cut short\)"):
+        gamesource.verify_package(tmp_path, package)
+    assert gamesource.package_key(package).startswith(f"{package} 4 ")
+    assert gamesource.package_key(tmp_path) is None
 
 
 def test_find_game_packages(tmp_path: Path) -> None:
@@ -463,6 +619,37 @@ def test_fetch_retries_damaged_downloads(tmp_path: Path, monkeypatch: pytest.Mon
         spec.fetch("x/pkg.zip", want, tmp_path)
 
 
+@pytest.mark.parametrize("cut", [8, 0x80 + 8, 0x80 + 0x30 + 0x40 + 3 * 24 + 16])
+def test_nup_cut_table_is_reported(tmp_path: Path, cut: int) -> None:
+    import nup
+
+    src = tmp_path / "source"
+    for name in ("exefs/main", "romfs/file"):
+        path = src / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"synthetic")
+    package = tmp_path / "cut.nup"
+    nup.pack(src, package, 0x0400C3F00006E000, 0)
+    data = package.read_bytes()
+    assert nup.Nup(package).files("romfs")
+    package.write_bytes(data[:cut])
+    with pytest.raises(ValueError, match="cut short"):
+        nup.Nup(package).files("romfs")
+
+
+def test_fastcc_falls_back_when_probe_line_is_incomplete(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import fastcc
+
+    clang = tmp_path / "clang" / ("clang.exe" if os.name == "nt" else "clang")
+    clang.parent.mkdir()
+    clang.touch()
+    monkeypatch.delenv("MKW_SETUP_CC", raising=False)
+    monkeypatch.setattr(fastcc, "version", lambda _: "clang version 22.1.8")
+    monkeypatch.setattr(fastcc.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(
+        returncode=0, stderr='"-cc1"\n'))
+    assert fastcc.setup([str(tmp_path / "zig"), "cc"], tmp_path, tmp_path, [["-O1"]]) is None
+
+
 def test_nup_pack_reads_back(tmp_path: Path) -> None:
     # a loose dump packed into one .nup (nup.py pack) reads back the same through the module the setup uses
     sys.path.insert(0, str(ROOT / "tools/prepare"))
@@ -479,6 +666,131 @@ def test_nup_pack_reads_back(tmp_path: Path) -> None:
     assert n.title_id == "0400C3F00006E000" and n.version == 0
     got = {f"{part}/{k}": n.read(e) for part in ("exefs", "romfs") for k, e in n.files(part).items()}
     assert got == files
+
+
+def layered_nup(path: Path, titles: list[tuple[int, int, dict[str, bytes]]]) -> None:
+    """A .nup of several titles, (title id, version, {"exefs/x" | "romfs/x": data}) each, laid out as nup.c documents
+    and Eglantine's --pack-nup writes it: one root/exefs/romfs dir tree per title, "z:" names stored as one zstd frame.
+    A title without exefs files gets no exefs dir (index past the table)."""
+    from compression import zstd
+
+    dirs: list[list] = []  # [name, children]; children ("d", i) or ("f", i)
+    files: list[tuple[str, bytes, bool]] = []
+    recs = []
+
+    def tree(name: str, entries: dict[str, bytes]) -> int:
+        d = len(dirs)
+        dirs.append([name, []])
+        subs: dict[str, dict[str, bytes]] = {}
+        for rel, data in entries.items():
+            head, _, rest = rel.partition("/")
+            if rest:
+                subs.setdefault(head, {})[rest] = data
+            else:
+                z = head.startswith("z:")
+                dirs[d][1].append(("f", len(files)))
+                files.append((head[2:] if z else head, data, z))
+        for sub, inner in sorted(subs.items()):
+            dirs[d][1].append(("d", tree(sub, inner)))
+        return d
+
+    for tid, version, content in titles:
+        parts: dict[str, dict[str, bytes]] = {"exefs": {}, "romfs": {}}
+        for k, v in content.items():
+            part, _, rel = k.partition("/")
+            parts[part][rel] = v
+        root = tree("", {})
+        ex = tree("exefs", parts["exefs"]) if parts["exefs"] else 0xFFFFFFFF
+        ro = tree("romfs", parts["romfs"])
+        dirs[root][1] = ([("d", ex)] if ex != 0xFFFFFFFF else []) + [("d", ro)]
+        recs.append(struct.pack("<QIIII", tid, root, ex, ro, version).ljust(0x40, b"\0"))
+    pool = bytearray()
+
+    def name(s: str) -> tuple[int, int]:
+        b = s.encode()
+        pool.extend(b)
+        return len(pool) - len(b), len(b)
+
+    nd, nf = len(dirs), len(files)
+    nchild = sum(len(d[1]) for d in dirs)
+    pool_off = 0x30 + 0x40 * len(titles) + nd * 24 + nf * 80 + nchild * 4
+    dir_names = [name(d[0]) for d in dirs]
+    file_names = [name(f[0]) for f in files]
+    data_at = (0x80 + pool_off + len(pool) + 0xFFF) & ~0xFFF
+    blobs = [zstd.compress(f[1]) if f[2] else f[1] for f in files]
+    toc = (b"TOC\x01" + struct.pack("<IQQQQ", len(titles), nd, nf, pool_off, len(pool))).ljust(0x30, b"\0")
+    toc += b"".join(recs)
+    first = 0
+    for (off, n), d in zip(dir_names, dirs, strict=True):
+        toc += struct.pack("<4I8x", off, n, first, len(d[1]))
+        first += len(d[1])
+    at, offsets = data_at, []
+    for (off, n), f, blob in zip(file_names, files, blobs, strict=True):
+        codec = bytes([1 if f[2] else 0])  # @0x40 after the 32-byte hash: 1 is one zstd frame
+        toc += struct.pack("<IIQQQ", off, n, len(f[1]), at, len(blob)) + bytes(32) + codec + bytes(15)
+        offsets.append(at)
+        at = (at + len(blob) + 15) & ~15
+    for d in dirs:
+        toc += b"".join(struct.pack("<I", i if kind == "d" else nd + i) for kind, i in d[1])
+    toc += pool
+    with open(path, "wb") as o:
+        o.write((b"NUP\x01" + struct.pack("<II", 0x10080, 0x80) + struct.pack("<Q", len(toc))).ljust(0x80, b"\0"))
+        o.write(toc)
+        for blob, off in zip(blobs, offsets, strict=True):
+            o.seek(off)
+            o.write(blob)
+
+
+def test_nup_titles_layered(tmp_path: Path) -> None:
+    # base game + an update holding only what it changes (Eglantine's --pack-nup): the RomFS read through every title,
+    # the newest file kept; the ExeFS the update's whole; a DLC (another title id) and a title's order in the table
+    # ignored, by version; one zstd frame read back
+    sys.path.insert(0, str(ROOT / "tools/prepare"))
+    import nup
+
+    mkw = 0x0400C3F00006E000
+    base = {"exefs/main": b"NSO0 1.0.0", "exefs/subsdk0": b"old", "romfs/a.bin": b"a100", "romfs/Sub/b": b"b100",
+            "romfs/gone": b"only in 1.0.0"}  # fmt: skip
+    update = {"exefs/main": b"NSO0 1.8.0", "exefs/subsdk0": b"movie", "exefs/subsdk1": b"old",
+              "romfs/a.bin": b"a180", "romfs/Sub/z:new": b"n" * 4000}  # fmt: skip
+    dlc = {"romfs/a.bin": b"dlc", "romfs/dlc": b"d"}
+    out = tmp_path / "layered.nup"
+    layered_nup(out, [(mkw, 917504, update), (mkw | 0x1001, 65536, dlc), (mkw, 0, base)])
+    n = nup.Nup(out)
+    assert (n.title_id, n.version) == ("0400C3F00006E000", 917504)
+    exefs = {k: n.read(e) for k, e in n.files("exefs").items()}
+    romfs = {k: n.read(e) for k, e in n.files("romfs").items()}
+    assert exefs == {"main": b"NSO0 1.8.0", "subsdk0": b"movie", "subsdk1": b"old"}
+    assert romfs == {"a.bin": b"a180", "Sub/b": b"b100", "Sub/new": b"n" * 4000, "gone": b"only in 1.0.0"}
+    assert list(n.files("romfs")) == sorted(romfs)
+    # an update without an ExeFS of its own: the base game's
+    layered_nup(out, [(mkw, 0, base), (mkw | 0x800, 917504, {"romfs/a.bin": b"a180"})])
+    n = nup.Nup(out)
+    assert n.version == 917504 and n.read(n.files("exefs")["main"]) == b"NSO0 1.0.0"
+    assert n.read(n.files("romfs")["a.bin"]) == b"a180" and set(n.files("romfs")) == {"a.bin", "Sub/b", "gone"}
+
+
+def test_nup_extract_checks_bytes_on_version_switch(tmp_path: Path) -> None:
+    # 1.9.0's .nup over a folder of 1.8.0: a file that changed with the same size stayed 1.8.0's (#1077); with
+    # verify_existing its bytes are compared, and a file with the right ones is not written again
+    sys.path.insert(0, str(ROOT / "tools/prepare"))
+    import nup
+
+    mkw = 0x0400C3F00006E000
+    out = tmp_path / "1.9.0.nup"
+    layered_nup(out, [(mkw, 0, {"exefs/main": b"NSO0 1.9.0", "romfs/Mals/MsgMain.msarc": b"msg190",
+                                "romfs/same": b"unchanged"})])  # fmt: skip
+    dst = tmp_path / ODD / "romfs"
+    (dst / "Mals").mkdir(parents=True)
+    (dst / "Mals/MsgMain.msarc").write_bytes(b"msg180")
+    (dst / "same").write_bytes(b"unchanged")
+    os.utime(dst / "same", (1, 1))
+    n = nup.Nup(out)
+    n.extract("romfs", dst)
+    assert (dst / "Mals/MsgMain.msarc").read_bytes() == b"msg180"  # by size alone: kept (a resume)
+    n.extract("romfs", dst, verify_existing=True)
+    assert (dst / "Mals/MsgMain.msarc").read_bytes() == b"msg190"
+    assert (dst / "same").stat().st_mtime == 1
 
 
 def test_copy_removes_other_versions_files(tmp_path: Path) -> None:
@@ -536,7 +848,7 @@ def test_copy_keeps_installed_files_when_source_scan_fails(
 @pytest.fixture
 def loose_romfs_setup(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-) -> tuple[Path, Callable[[str], None]]:
+) -> tuple[Path, Callable[..., None]]:
     game = tmp_path / "PC installation"
     game.mkdir()
     for version, data in (("1.0.0", b"old!"), ("1.8.0", b"new!")):
@@ -556,20 +868,35 @@ def loose_romfs_setup(
     monkeypatch.setattr(prepare, "hold_lock", lambda _game: None)
 
     def check(src: Path, *_: Path) -> tuple[Path, Path, SimpleNamespace]:
-        return src / "exefs", src / "romfs", SimpleNamespace(name=src.name, romfs_files=3)
+        romfs = src / "romfs"
+        version = "1.0.0" if (romfs / "1.0.0").is_file() else "1.8.0"
+        return src / "exefs", romfs, SimpleNamespace(name=version, romfs_files=3)
 
     monkeypatch.setattr(prepare, "check", check)
 
-    def run(version: str) -> None:
+    def run(version: str | None, *extra: str) -> None:
         log = game / "logs/setup.log"
         log.parent.mkdir(exist_ok=True)
         with log.open("w", encoding="utf-8") as log_stream, monkeypatch.context() as patch:
             patch.setattr(sys, "stderr", log_stream)
-            patch.setattr(sys, "argv", ["prepare.py", "--source", str(tmp_path / version), "--game", str(game),
-                                        "--romfs", "copy", "--jobs", "1"])
+            source = ["--source", str(tmp_path / version)] if version else []
+            patch.setattr(sys, "argv", ["prepare.py", *source, "--game", str(game), "--romfs", "copy", "--jobs", "1",
+                                        *extra])
+            patch.setattr(machine, "stdout_event", None)
             prepare.main()
 
     return game / "romfs", run
+
+
+def test_recomplauncher_rebuild_reuses_copied_romfs(loose_romfs_setup, capsys: pytest.CaptureFixture) -> None:
+    romfs, run = loose_romfs_setup
+    run("1.0.0", "--recomplauncher")
+    shutil.rmtree(romfs.parent.parent / "1.0.0")
+    run(None, "--recomplauncher")
+
+    assert (romfs / "shared.bin").read_bytes() == b"old!"
+    assert (romfs.parent / "recomplauncher-ready").is_file()
+    assert capsys.readouterr().out.splitlines()[-1] == "progress 1 Setup complete"
 
 
 def test_loose_romfs_replaces_same_size_files_when_switching_versions(loose_romfs_setup) -> None:
@@ -651,6 +978,20 @@ def test_lastrun_reads_how_the_last_game_ended() -> None:
     assert lastrun.verdict("spec.py ... args.cc.split()\n", "0.1.5", sigs) == "known 29"
     assert lastrun.verdict("[host] FATAL: SIGSEGV at host 0x1\n", "0.1.11", sigs) == "crash"
     assert lastrun.verdict("[host] frame 300\n", "0.1.11", sigs) == ""   # killed or power off: nothing to say
+    # a hang the player closed the window on is a crash; one that ended ("slow, not hung") before the close is clean
+    hang = "vk: the GPU has not finished submission 7 in 5.0 s and the driver reports no device loss\n"
+    ended = "vk: the GPU's wait for submission 7 ended after 6.2 s: slow, or the kernel reset the GPU\n"
+    slow = "vk: the GPU finished submission 9 after submission 7: it was slow, not hung\n"
+    closed = "[host] gfx: window closed; exiting\n"
+    assert lastrun.verdict(hang + closed, "0.1.11", sigs) == "crash"
+    assert lastrun.verdict(hang + ended + slow + closed, "0.1.11", sigs) == "clean"
+    # the wait ended because the kernel reset the GPU (#860): no later submission finishes, the device is lost
+    assert lastrun.verdict(hang + ended + "FATAL: vk: upload submit failed (-4)\n", "0.1.11", sigs) == "crash"
+    assert lastrun.verdict(hang + ended + closed, "0.1.11", sigs) == "crash"
+    assert lastrun.verdict(slow + hang + closed, "0.1.11", sigs) == "crash"
+    assert lastrun.verdict(closed + "[host] FATAL: SIGSEGV during shutdown\n", "0.1.11", sigs) == "crash"
+    assert lastrun.verdict(closed + "vk: device fault: Instruction pointer invalid\n", "0.1.11", sigs) == "known 22"
+    assert lastrun.verdict("[host] FATAL: earlier\n" + closed, "0.1.11", sigs) == "clean"
     assert (ROOT / "tools/github/signatures.toml").is_file()
 
 
@@ -702,6 +1043,24 @@ def test_ca_file_with_an_unreadable_windows_store(monkeypatch, tmp_path):
     assert prepare.update.ca_file() == str(pem)
 
 
+def test_ssl_context_adds_the_bundled_roots(monkeypatch, tmp_path):
+    """Issue #853: the Windows store had roots but not GitHub's issuer (Windows fetches it when a chain needs it, which
+    Python cannot ask for), and the update check failed with "unable to get local issuer certificate". The bundled
+    roots go in on top of the system's: here a store of one root, the bundle the rest of the system's."""
+    src = ssl.get_default_verify_paths().cafile
+    if not src or not Path(src).is_file():
+        pytest.skip("no CA bundle file on this system")
+    pems = re.findall(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----\n", Path(src).read_text(), re.S)
+    one, rest = tmp_path / "one.pem", tmp_path / "rest.pem"
+    one.write_text(pems[0])
+    rest.write_text("".join(pems[1:]))
+    monkeypatch.setenv("SSL_CERT_FILE", str(one))
+    monkeypatch.setenv("SSL_CERT_DIR", str(tmp_path / "none"))
+    monkeypatch.setattr(prepare.update, "bundled_ca", lambda: str(rest))
+    assert ssl.create_default_context().cert_store_stats()["x509_ca"] == 1
+    assert prepare.update.ssl_context().cert_store_stats()["x509_ca"] == len(pems)
+
+
 def test_redo_exefs_if_missing(tmp_path: Path) -> None:
     # #419: the exefs step was skipped by its key while game/exefs had no main, and generate stopped on the layout
     state = {"done": {"exefs": "k", "romfs": "r"}}
@@ -740,6 +1099,35 @@ def test_damaged_generated_c_raises_to_regenerate(tmp_path: Path) -> None:
     assert gamecode.compile_one(["cc"], [], src, out, stamp, "k").startswith("main_0203.c: ")
     src.write_text("int x = 1;\n")
     assert gamecode.compile_one(["cc"], [], src, out, stamp, "k") == "" and stamp.read_text() == "k"
+
+
+def test_nul_report_says_where_the_bytes_are(tmp_path: Path) -> None:
+    src = tmp_path / "main_0203.c"
+    src.write_bytes(b"typedef uint6\0_t x;\n")
+    assert "1 NUL in 20 bytes, the first at 13" in gamecode.nul_report(src)
+
+
+def test_gen_refuses_text_with_a_nul_and_reads_back_what_it_wrote(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # #434: the NUL is told apart by where it appears: in the text before the write, or in the file after it
+    import gen
+
+    with pytest.raises(gen.CorruptText, match="NUL byte at 5"):
+        gen.write_if_changed(tmp_path / "a.c", "uint6\0_t")
+    assert not (tmp_path / "a.c").exists()
+
+    orig, flips = Path.read_bytes, []
+
+    def flaky(self: Path) -> bytes:  # the first read back of the temporary file has a zeroed byte
+        data = orig(self)
+        if self.name.startswith(".") and not flips:
+            flips.append(1)
+            return data[:3] + b"\0" + data[4:]
+        return data
+
+    monkeypatch.setattr(Path, "read_bytes", flaky)
+    assert gen.write_if_changed(tmp_path / "b.c", "int x = 1;\n") is True
+    assert flips and (tmp_path / "b.c").read_bytes() == b"int x = 1;\n"
+    assert gen.write_if_changed(tmp_path / "b.c", "int x = 1;\n") is False  # unchanged: not rewritten
 
 
 def test_space_checked_before_copying(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

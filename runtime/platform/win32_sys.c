@@ -18,11 +18,25 @@
 
 #include "platform.h"
 
+#include "renhdrum_host.h"
+#include "wheel.h"
 #include "win32_int.h"
 
 // ---- process
 
+// A game code build with --pgo gen (tools/build/build.py) carries clang's profile runtime, whose counts are written
+// here: ExitProcess runs no atexit handler that would. COFF has no weak undefined symbol to test for, as linux_sys.c
+// does, so build.py defines MKW_PGO_GEN for that build alone.
+#ifdef MKW_PGO_GEN
+extern int __llvm_profile_write_file(void);
+#endif
+
 void plat_exit(int code) {
+    renhdrum_shutdown();   // RenHDrum's worker and the DualSense's haptics stream must stop before ExitProcess (no atexit runs)
+    wheel_ffb_shutdown();  // and a racing wheel's forces: a wheel left under force pulls on after the game (wheel_ffb.c)
+#ifdef MKW_PGO_GEN
+    __llvm_profile_write_file();
+#endif
     fflush(stdout);
     fflush(stderr);
     ExitProcess((UINT)code);
@@ -208,6 +222,9 @@ PlatFile *plat_file_open_unbuffered(const char *path) {
 void plat_file_close(PlatFile *f) {
     if (f) CloseHandle((HANDLE)f);
 }
+
+PlatFile *plat_file_scratch(const char *dir) { return (void)dir, NULL; }   // memory_spill.c is Linux only for now
+int64_t plat_file_fs_free(PlatFile *f) { return (void)f, -1; }
 
 int64_t plat_file_pread(PlatFile *f, void *buf, uint32_t n, uint64_t off) {
     static __thread HANDLE ev;
@@ -695,6 +712,17 @@ int plat_open_folder(const char *path) {
     return 1;
 }
 
+int plat_open_url(const char *url) {
+    if (strncmp(url, "http://", 7) && strncmp(url, "https://", 8) && strncmp(url, "steam://", 8)) return 0;
+    int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, url, -1, NULL, 0);
+    wchar_t *w = n > 0 ? malloc((size_t)n * sizeof *w) : NULL;
+    if (!w || !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, url, -1, w, n)) return free(w), 0;
+    HANDLE t = CreateThread(NULL, 0, open_folder_main, w, 0, NULL);   // the same "open", and as slow to answer
+    if (!t) return free(w), 0;
+    CloseHandle(t);
+    return 1;
+}
+
 // ---- dynamic libraries
 
 void *plat_lib_open(const char *name) {
@@ -709,4 +737,13 @@ void *plat_lib_sym(void *lib, const char *name) { return lib ? (void *)GetProcAd
 // platform.h: the vectored handlers (win32_mem.c) run before any unhandled-exception filter a library sets.
 PlatHandlers *plat_handlers_save(void) { return NULL; }
 int plat_handlers_restore(PlatHandlers *h) { (void)h; return 0; }
+
+// No documented call holds the system's power mode for a process and drops it when the process ends; changing the
+// mode by hand would outlive a crash. The process opts out of power throttling (EcoQoS) instead (win32.c).
+int plat_power_hold(const char *profile, const char *reason, const char *app, char *why, size_t n) {
+    (void)profile, (void)reason, (void)app;
+    snprintf(why, n, "not on Windows: the process opts out of power throttling instead");
+    return 0;
+}
+void plat_power_release(void) {}
 

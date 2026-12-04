@@ -58,6 +58,7 @@ PINS = {  # tool: (package path under REDIST, sha256), from NVIDIA's redistrib_1
     },
 }  # fmt: skip
 TRIES = 8  # rejected captures: 0 of 8 on Linux without ASLR, 3 of 8 on Windows (09/11/2026)
+MARK = re.compile(rb"<0x[0-9a-f]+ 0x[0-9a-f]+ \d+>")  # intercept.c's mark before each copied buffer
 PTX = """.version 8.7
 .target sm_86
 .address_size 64
@@ -81,7 +82,17 @@ def https_context() -> ssl.SSLContext:
     unreadable to this Python), explicitly: on Windows the default context reads the system store whatever the variable
     says, and a certificate in it Python cannot parse stops every download (issue #456)."""
     ca = os.environ.get("SSL_CERT_FILE")
-    return ssl.create_default_context(cafile=ca) if ca else ssl.create_default_context()
+    if ca:
+        return ssl.create_default_context(cafile=ca)
+    ctx = ssl.create_default_context()
+    # Windows keeps few roots and fetches the others when a chain needs them, which Python's ssl cannot ask for, so a
+    # store with roots can still miss the issuer (issue #853): pip's bundled roots go in too, as in update.py.
+    for pat in ("lib*/python3*/site-packages/pip/_vendor/certifi/cacert.pem",
+                "Lib/site-packages/pip/_vendor/certifi/cacert.pem"):  # fmt: skip
+        for pem in Path(sys.prefix).glob(pat):
+            ctx.load_verify_locations(cafile=str(pem))
+            return ctx
+    return ctx
 
 
 def download(url: str, part: Path) -> str:
@@ -144,6 +155,29 @@ def tool(name: str, cache: Path) -> Path:
     return exe
 
 
+RECORD = re.compile(rb"\n<0x([0-9a-f]+) 0x([0-9a-f]+) (\d+)>\n")
+
+
+def clear_stray(data: bytes) -> bytes:
+    """The capture with the instruction text's stray bytes zeroed. nvdisasm hands that text over in 9989-byte copies
+    from one buffer, each 9988 bytes of text and one byte that is not (a pointer's byte, so it changes with ASLR):
+    when it is printable, strings() keeps it and funnel.py glues it into a name ("R_CUDA_IMNSTRUCTION64",
+    "BITS}_8_71_64_Rc"), and the parser rejects the capture. On Windows 5 of 6 captures (03/12/2026), 8 of 8 in a
+    setup. With the byte zeroed, a rejected capture and an accepted one give the same text (same sha256)."""
+    out = bytearray(data)
+    records = []  # (src, offset of the record's last byte), walked by the logged sizes: the bytes may hold anything
+    pos = 0
+    while m := RECORD.search(data, pos):
+        size = int(m.group(3))
+        records.append((m.group(2), m.end() + size - 1, data[m.end() : m.end() + size]))
+        pos = m.end() + size
+    text = next((src for src, _, body in records if b"ARCHITECTURE" in body), None)
+    for src, last, body in records:
+        if src == text and body and last < len(out):
+            out[last] = 0
+    return bytes(out)
+
+
 def strings(data: bytes) -> str:
     """`strings -n 1` of the capture. Windows' nvdisasm.exe copies the first piece of each text funnel.py looks for
     (ARCHITECTURE, OPERATION SETS) with blank lines in front, and funnel.py wants the word right after its
@@ -154,10 +188,12 @@ def strings(data: bytes) -> str:
 
 def no_aslr() -> None:
     """nvdisasm with fixed addresses (setarch -R): the captured buffers hold pointers, and with random ones the cut text
-    came out garbled in 5 of ~17 tries, against 0 of 6 without (09/11/2026)."""
+    came out garbled in 5 of ~17 tries, against 0 of 6 without (09/11/2026). Docker's default seccomp profile refuses
+    this flag: nvdisasm then runs with ASLR, as on Windows, and the retries cover it; the child's stderr says so."""
     import ctypes
 
-    ctypes.CDLL(None).personality(0x0040000)  # ADDR_NO_RANDOMIZE
+    if ctypes.CDLL(None, use_errno=True).personality(0x0040000) == -1:  # ADDR_NO_RANDOMIZE
+        os.write(2, f"cannot turn ASLR off (personality: errno {ctypes.get_errno()})\n".encode())
 
 
 def intercept_lib(cc: list[str], work: Path, crt: Path | None) -> Path:
@@ -167,10 +203,15 @@ def intercept_lib(cc: list[str], work: Path, crt: Path | None) -> Path:
             subprocess.run([*cc, "-O2", "-shared", "-o", str(dll), str(HERE / "intercept_win.c")], check=True)
             return dll
         sys.path.insert(0, str(ROOT / "tools/prepare"))
+        import fastcc
         from machine import lld_link
 
         obj = work / "intercept_win.o"
-        subprocess.run([*cc, "-O2", "-c", "-o", str(obj), str(HERE / "intercept_win.c")], check=True)
+        # zig cc, or under Wine (where zig cannot use its cache) the package's clang on zig's line; crt is the package's
+        # setup/lib/crt/link.json
+        sys.stderr.flush()
+        fastcc.compile_c(cc, crt.resolve().parents[2], work, ["-O2"], HERE / "intercept_win.c", obj)
+        sys.stderr.flush()
         subprocess.run(lld_link(cc[0], crt, dll, [str(obj)], f"-IMPLIB:{work / 'intercept.lib'}"), check=True)
         return dll
     so = work / "intercept.so"
@@ -222,9 +263,21 @@ def inject(proc: subprocess.Popen, dll: Path) -> None:
 
 def run_nvdisasm(nvdisasm: Path, lib: Path, cubin: Path) -> bytes:
     if not WINDOWS:
-        env = dict(os.environ, LD_PRELOAD=str(lib), OMP_NUM_THREADS="1", OMP_THREAD_LIMIT="1")
-        return subprocess.run([str(nvdisasm), str(cubin)], env=env, capture_output=True, check=True,
-                              preexec_fn=no_aslr).stdout  # fmt: skip
+        # ld.so splits LD_PRELOAD at spaces and colons, so a folder like "Recomp Library" cut the path in two and the
+        # library never loaded (issue #904, fix by QguAr71): nvdisasm runs in the library's folder and LD_PRELOAD names
+        # it relative to it ("./": a bare name would be searched in the library path, not the working folder).
+        env = dict(os.environ, LD_PRELOAD="./" + lib.name, OMP_NUM_THREADS="1", OMP_THREAD_LIMIT="1")
+        p = subprocess.run([str(nvdisasm.resolve()), str(cubin.resolve())], env=env, capture_output=True, check=True,
+                           preexec_fn=no_aslr, cwd=lib.parent)  # fmt: skip
+        if not MARK.search(p.stdout):
+            # ld.so skips a library it cannot map ("cannot be preloaded"), and nvdisasm then prints plain SASS
+            raise OSError(
+                f"nothing was captured: the interception library did not load into nvdisasm "
+                f"({p.stderr.decode(errors='replace').strip()[-500:] or 'nvdisasm said nothing'})"
+            )
+        if p.stderr:
+            print(p.stderr.decode(errors="replace").strip(), file=sys.stderr)
+        return p.stdout
     dump = cubin.with_suffix(".capture")
     with open(dump, "wb") as f:
         p = subprocess.Popen([str(nvdisasm), str(cubin)], stdout=f, stderr=subprocess.DEVNULL, creationflags=0x4)
@@ -245,9 +298,11 @@ def capture(nvdisasm: Path, lib: Path, work: Path, out: Path) -> str:
     broken instructions.json in out/ that every later setup reused, since the shaders step only checks that it exists
     (issue #325)."""
     dump = run_nvdisasm(nvdisasm, lib, work / "sm_86.cubin")
-    (work / "sm_86_intercept.txt").write_text(strings(dump), encoding="ascii")
-    p = subprocess.run([sys.executable, str(HERE / "funnel.py"), str(work / "sm_86_intercept.txt")],
-                       capture_output=True, text=True)  # fmt: skip
+    (work / "sm_86_intercept.txt").write_text(strings(clear_stray(dump)), encoding="ascii")
+    # funnel.py is kept as DocumentSASS has it: its "\d" strings warn on Python 3.12+, and that warning hid the real
+    # error in the report's first line (issue #810)
+    p = subprocess.run([sys.executable, "-W", "ignore::SyntaxWarning", str(HERE / "funnel.py"),
+                        str(work / "sm_86_intercept.txt")], capture_output=True, text=True)  # fmt: skip
     if p.returncode:
         return f"funnel.py: {p.stderr[-2000:]}"
     stage = work / "spec"
@@ -277,19 +332,21 @@ def capture(nvdisasm: Path, lib: Path, work: Path, out: Path) -> str:
 def build(out: Path, cache: Path, cc: list[str], crt: Path | None) -> None:
     cache.mkdir(parents=True, exist_ok=True)
     nvdisasm, ptxas = tool("nvdisasm", cache), tool("ptxas", cache)
-    with tempfile.TemporaryDirectory() as tmp:
+    # The work folder in the cache, where ptxas and nvdisasm already run: /tmp may be mounted noexec (containers), and
+    # ld.so then ignores the interception library and every capture comes out empty (issue #810).
+    with tempfile.TemporaryDirectory(dir=cache) as tmp:
         work = Path(tmp)
         (work / "k.ptx").write_text(PTX)
         subprocess.run([str(ptxas), "-arch=sm_86", str(work / "k.ptx"), "-o", str(work / "sm_86.cubin")], check=True)
         lib = intercept_lib(cc, work, crt)
-        # A garbled capture is still possible (see no_aslr; Windows keeps ASLR) and the parser has caught every one: a
-        # few tries, ~3 s each.
+        # A garbled capture is still possible (see no_aslr; Windows keeps ASLR; clear_stray mends the one known
+        # cause) and the parser has caught every one: a few tries, ~3 s each.
         for attempt in range(1, TRIES + 1):
             err = capture(nvdisasm, lib, work, out)
             if not err:
                 print(f"wrote {out / 'instructions.json'}")
                 return
-            print(f"capture {attempt} of {TRIES} rejected: {err.splitlines()[0]}", file=sys.stderr)
+            print(f"capture {attempt} of {TRIES} rejected: {err.strip().splitlines()[-1]}", file=sys.stderr)
     sys.exit(err)
 
 

@@ -84,7 +84,7 @@ def test_log_wanted_only_from_bug_reports():
     assert classify.has_log(LAUNCHER)
     assert classify.has_log(FORM.format(ver="v0.1.7", log=LOG))
     assert classify.wants_log("black screen", FORM.format(ver="v0.1.7", log="There are no logs"), {"bug"})
-    assert not classify.wants_log("perf: stutter", "slow", set())
+    assert not classify.wants_log("perf: stutter", "slow", set())  # a bare title, not the performance form
     assert not classify.wants_log("ultrawide", "please", {"enhancement"})
     # #257: a request without the form and without a failure in it
     assert not classify.wants_log("A community space outside GitHub", "Could you open a Matrix room?", set())
@@ -102,6 +102,29 @@ def test_known_errors_and_regressions():
     assert classify.known_error(92, ipi, "v0.1.7", SIGS).issue == 22
     assert classify.known_error(22, ipi, "v0.1.7", SIGS) is None
     assert classify.known_error(94, LAUNCHER, "v0.1.7", SIGS) is None
+
+
+def test_a_slow_split_screen_is_600_only_in_a_performance_report():
+    log = "[host] race: split screen with 2 player views (shadow-map runs, 60 frames in a row)"
+    assert classify.known_error(1094, f"perf: Bad Performance in split screen\n{log}", "v0.1.23", SIGS).issue == 600
+    assert classify.known_error(1094, f"crash: GPU hang\n{log}", "v0.1.23", SIGS) is None  # a crash is its own cause
+    assert classify.known_error(1094, "perf: slow race\n[host] race: one player view", "v0.1.23", SIGS) is None
+
+
+def test_a_missing_libvpx_is_a_duplicate_of_its_issue_until_the_release_that_fixes_it():
+    # #825, #839 and #840: RecompLauncher's crash report, one line of the loader's error in its fence (no log to ask for)
+    report = (
+        "Crash: closed with code 127 after 0 s\n"
+        "/run/media/Games/mkw-recomp/mkw: error while loading shared libraries: libvpx.so.6: "
+        "cannot open shared object file: No such file or directory"
+    )
+    assert classify.known_error(839, report, "v0.1.17", SIGS).issue == 825
+    assert classify.known_error(839, report, "v0.1.18", SIGS).issue == 825
+    assert classify.known_error(825, report, "v0.1.17", SIGS) is None  # the tracking issue is not its own duplicate
+    # on the release that carries the -rpath fix, the same text is a regression and stays open for a person
+    assert classify.known_error(839, report, "v0.1.19", SIGS) is None
+    # another library the loader cannot find is not this one
+    assert classify.known_error(839, report.replace("libvpx.so.6", "libSDL3.so.0"), "v0.1.17", SIGS) is None
 
 
 def test_every_signature_links_its_wiki_section():
@@ -143,7 +166,7 @@ def test_modified_build_from_the_log_line():
     log = "[host] cfg: read mkw.ini\n[host] log: C:/mkw/logs/mkw.log (MKW Recomp 0.1.8-3-gabc1234-dirty)\n"
     assert classify.modified_build(log) == "0.1.8-3-gabc1234-dirty"
     assert classify.modified_build(log.replace("-dirty", "")) is None
-    assert classify.modified_build("[host] log: C:/mkw/logs/mkw.log\n") is None   # up to 0.1.8: no version
+    assert classify.modified_build("[host] log: C:/mkw/logs/mkw.log\n") is None  # up to 0.1.8: no version
 
 
 def test_mods_from_the_log_line():
@@ -152,13 +175,48 @@ def test_mods_from_the_log_line():
     assert classify.mods_enabled("[host] cfg: read mkw.ini\n") is None
 
 
-def test_behind_the_newest_two():
-    rel = {"v0.1.8", "v0.1.9", "v0.1.10"}
-    assert classify.behind("v0.1.8", rel)
-    assert not classify.behind("v0.1.9", rel)
-    assert not classify.behind("v0.1.10", rel)
+PERF = """### Version
+
+v0.1.13
+
+### Frame time
+
+{ft}
+
+### Log
+
+{log}
+
+### Notes
+
+{notes}"""
+
+
+def test_performance_form_needs_its_log_and_a_plain_measurement_is_data():
+    ok = PERF.format(ft="typical 16.7 ms, worst 24 ms", log=LOG, notes="Runs great")
+    assert classify.perf_is_data("perf: RTX 3050", ok)
+    # a time that needs work, a complaint in the notes or in the title stay open as bugs
+    assert not classify.perf_is_data("perf: x", PERF.format(ft="typical 35 ms", log=LOG, notes="_No response_"))
+    assert not classify.perf_is_data(
+        "perf: x", PERF.format(ft="typical 16 ms", log=LOG, notes="stutters in split screen")
+    )
+    assert not classify.perf_is_data("perf: fps drops after a while", ok)
+    # no time in ms: left to a person; a bare title is not the form
+    assert not classify.perf_is_data("perf: x", PERF.format(ft="60 fps", log=LOG, notes="fine"))
+    assert not classify.perf_is_data("perf: x", "typical 16 ms")
+    # the log is what its row is made from: asked for, except from a source build
+    assert classify.wants_log("perf: x", PERF.format(ft="16 ms", log="_No response_", notes=""), {"performance"})
+    assert not classify.wants_log("perf: x", ok, {"performance"})
+    assert not classify.wants_log("perf: x", PERF.format(ft="16 ms", log="", notes=""), {"from-source"})
+
+
+def test_behind_the_newest_four():
+    rel = {f"v0.1.{i}" for i in range(5, 16)}
+    assert classify.behind("v0.1.10", rel)
+    assert not classify.behind("v0.1.12", rel)
+    assert not classify.behind("v0.1.15", rel)
     # labels that are not a published release never count as old
-    assert not classify.behind("v0.1.11", rel)
+    assert not classify.behind("v0.1.16", rel)
     assert not classify.behind("unknown-version", rel)
     assert not classify.behind("from-source", rel)
 
@@ -179,3 +237,13 @@ def test_newest_log_and_the_setup_warm_up():
     assert newest == [("mkw.1.log", ipi)]
     # renamed copies ("teste.geral.mkw.log") count as mkw.log
     assert classify.log_age("teste.geral.mkw.log") == 0 and classify.log_age("mkw.3.log") == 3
+
+
+def test_a_prerelease_or_named_tag_does_not_stop_the_release_order():
+    """moderate.py reads every published release (only drafts are left out): max(..., key=vkey) raised ValueError on
+    "v0.1.18-rc1" or "nightly" and the bot stopped on every issue."""
+    rel = {"v0.1.15", "v0.1.16", "v0.1.17", "v0.1.18-rc1", "nightly"}
+    assert classify.vkey("v0.1.18-rc1") == (0, 1, 18)
+    assert classify.vkey("nightly") == ()
+    assert max(rel, key=classify.vkey) == "v0.1.18-rc1"
+    assert not classify.behind("v0.1.17", rel)

@@ -53,7 +53,7 @@ typedef struct Mixer {
     uint64_t *sink_address; uint32_t *sink_size, *sink_offset, *sink_old, *sink_written;
     unsigned reported;                             // one-time reports
     float voice_scratch[6][MAX_FRAME], filter_scratch[MAX_FRAME], output_scratch[MAX_FRAME * 6];
-    double level_sum, level_peak; uint64_t level_count, level_frames; int first_sound_logged;
+    double level_sum, level_peak, level_ch[6]; uint64_t level_count, level_frames; int first_sound_logged;
     int prefill;                                   // render blocks
     int device_frames;                             // the device's period as SDL reports it (0: unknown)
     uint64_t underruns_logged, blocks_since_log;   // underrun line without MKW_TRACE (render thread)
@@ -67,7 +67,7 @@ typedef struct Mixer {
 static _Atomic float device_volume = 1.0f;
 
 // MKW_VOLUME: the player's volume in percent (0..100) on top of the game's own; a live setting (the
-// menu), parsed again when cfg_version changes. Render thread only.
+// menu), parsed again when cfg_version changes; MKW_MUTE=1 (the Sound tab, the Mute Toggle key) makes it 0. Render thread only.
 static float host_volume(void) {
     static float v = 1.0f;
     static unsigned seen = ~0u;
@@ -75,7 +75,7 @@ static float host_volume(void) {
     if (ver == seen) return v;
     seen = ver;
     double pct = cfg_double("MKW_VOLUME");
-    v = (float)((pct < 0 ? 0 : pct > 100 ? 100 : pct) / 100);
+    v = cfg_int("MKW_MUTE") ? 0.0f : (float)((pct < 0 ? 0 : pct > 100 ? 100 : pct) / 100);
     return v;
 }
 // MKW_BACKGROUND_MUTE=1: silent while the window is not in front (gfx_present.c's focus, what the game hears as
@@ -88,6 +88,7 @@ static float background_gain(void) {
         seen = ver;
         on = cfg_int("MKW_BACKGROUND_MUTE") != 0;
     }
+    if (gfx_window_focus_held()) return 0.0f;   // a plugin's overlay covers the game (MkwPluginApi.focus_set)
     return on && !gfx_window_focused() ? 0.0f : 1.0f;
 }
 static unsigned audio_revision(const AudioRenderer *r) { unsigned byte = r->revision >> 24; return byte >= '0' ? byte - '0' : 0; }
@@ -359,6 +360,7 @@ static void level_note(AudioRenderer *r, Mixer *m, const float *lr, int n) {   /
         m->level_sum += x * x;
         if (fabs(x) > m->level_peak) m->level_peak = fabs(x);
         if (x != 0) sound = 1;
+        if (m->ch <= 6) m->level_ch[k % m->ch] += x * x;
     }
     m->level_count += (uint64_t)n;
     m->level_frames += (uint64_t)frames;
@@ -375,6 +377,13 @@ static void level_note(AudioRenderer *r, Mixer *m, const float *lr, int n) {   /
                (unsigned long long)atomic_load(&m->callback_frames),
                (unsigned long long)atomic_load(&m->callback_nonzero),
                (unsigned long long)(atomic_load(&m->wr) - atomic_load(&m->rd)), m->ratio);
+        if (m->ch == 6) {   // whether the game's 5.1 mix reaches each speaker (#1021: "only stereo" on Linux)
+            double f = m->level_frames ? 1.0 / (double)m->level_frames : 0;
+            rt_log("audio: 5.1 rms per speaker FL %.4f FR %.4f FC %.4f LFE %.4f BL %.4f BR %.4f", sqrt(m->level_ch[0] * f),
+                   sqrt(m->level_ch[1] * f), sqrt(m->level_ch[2] * f), sqrt(m->level_ch[3] * f),
+                   sqrt(m->level_ch[4] * f), sqrt(m->level_ch[5] * f));
+        }
+        memset(m->level_ch, 0, sizeof m->level_ch);
         if (m->dry_runs) {
             int worst = 0;
             for (int k = 1; k < 256; k++) if (m->dry_count[k] > m->dry_count[worst]) worst = k;

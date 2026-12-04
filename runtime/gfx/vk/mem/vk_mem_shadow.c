@@ -20,8 +20,13 @@
 //   queried for written pages; pages stamped after a pool's sgen are copied in by the CPU.
 // - GPU -> guest: the GPU's writes stay pending from record time to their fence (vk_mem_wback.c); the CPU copies skip
 //   them meanwhile, or merge them by bytes where the range has a base (vk_mem_merge.c).
-// MKW_SHADOW=1/0 forces the mode on or off; the default is on for Linux.
+// MKW_SHADOW=1/0 forces the mode on or off; the default is on for Linux, except NVIDIA's driver on a discrete GPU
+// (vk_mem_log.c).
 int shadow_on;                                    // shadow mode: imported pools get shadow storage (vk_mem_class_log)
+// The syncs, write-backs and touches run for shadowed pools: on with shadow_on, and set once a pool in import mode
+// (Windows) takes a shadow because its import failed (import_pool). Read without a lock: a pool's first shadow is
+// made under pool_lock before any address in it resolves, so the replay sees it set before recording a use.
+int shadow_live;
 PlatMutex shadow_lock = PLAT_MUTEX_INIT;          // after pool_lock; before gen_lock
 // Pools resolved since the last sync, under a lock of their own: the recording threads add to it while the early
 // syncs below hold shadow_lock. stouch: touched while recording a submission (the early thread takes them);
@@ -72,7 +77,7 @@ int shadow_pool(VkCtx *c, PoolRec *r, uint64_t addr, uint64_t size) {
         rt_log("vk: pool %#llx+%#llx: shadow allocation failed (%d)", (unsigned long long)addr, (unsigned long long)size,
                (int)res);
         static int reported;
-        if (reported++ < 3) vram_log(0);   // what holds the memory
+        if (reported++ < 3) vram_log_later();   // what holds the memory (lazy_back holds pool_lock here)
         r->buf = VK_NULL_HANDLE, r->salloc = NULL;
         return 0;
     }
@@ -82,6 +87,7 @@ int shadow_pool(VkCtx *c, PoolRec *r, uint64_t addr, uint64_t size) {
     r->sgen = gen_now;   // the copy below holds every write stamped so far; later stamps are copied again
     plat_mutex_unlock(&gen_lock);
     memcpy(r->smap, (const void *)(uintptr_t)r->import_lo, n);
+    vk_pool_diag_note(r->flags, 0, n);
     shadow_flush(r, r->import_lo, r->import_hi);
     plat_mutex_lock(&shadow_lock);
     s_live_n++, s_live_bytes += (int64_t)n;
@@ -454,7 +460,7 @@ static void early_main(void *arg) {
 }
 
 void vk_mem_shadow_sync(uint64_t fence) {
-    if (!shadow_on) return;
+    if (!__atomic_load_n(&shadow_live, __ATOMIC_ACQUIRE)) return;
     uint64_t t0 = qpc();
     __atomic_add_fetch(&sync_wants, 1, __ATOMIC_ACQ_REL);
     plat_mutex_lock(&shadow_lock);
@@ -526,7 +532,7 @@ void vk_mem_shadow_sync(uint64_t fence) {
 int vk_mem_shadow_on(void) { return shadow_on; }
 
 void shadow_log(uint64_t frame) {
-    if (!shadow_on) return;
+    if (!shadow_live) return;
     uint64_t tn, tp, tf, to;
     mem_trap_stats(&tn, &tp, &tf, &to);
     plat_mutex_lock(&shadow_lock);

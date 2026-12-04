@@ -14,8 +14,10 @@ Usage: import.py --game EXEDIR --romfs ROMFS [--exefs DIR] [--build-id HEX] (--z
   --zip: a mod archive, .zip, .rar or .7z (rar and 7z through tar, which is bsdtar on Windows 10 and later)
   --folder: an extracted mod folder
   --variant: when the archive holds several mods (options), the one to take, as "error variants" listed it
+  An archive downloaded by the Get Mods page has <archive>.gamebanana.json beside it (gamebanana.py): its details and
+  picture go into the mod's .gamebanana/ folder (keep_gamebanana), which only the Mods page reads.
   Prints "done <name>" with the mod's file counts, or "error <code> <detail>"; exit 0 done, 1 failed,
-  2 bad command line. Codes: layout (no romfs/, exefs/ or plugin/ inside), variants (several; the detail lists them,
+  2 bad command line. Codes: layout (no romfs/, exefs/, plugin/ or theme inside), variants (several; the detail lists them,
   tab-separated), name (nothing usable), io (a copy or hash failed), big (over the unpacking limits),
   unpack (a rar or 7z with no tar that reads it). An exefs .ips that names another build id is kept and
   listed as incompatible.
@@ -29,6 +31,7 @@ import shutil
 import sys
 import subprocess
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -50,17 +53,26 @@ def fail(code, detail):
 
 
 def sha256_file(path):
-    h = hashlib.sha256()
     with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def game_build_id(exefs_main):
     with open(exefs_main, "rb") as f:
         f.seek(BUILD_ID_OFF)
         return f.read(BUILD_ID_LEN).hex()
+
+
+def tar_tool():
+    """bsdtar (libarchive), which reads rar and 7z: Windows ships it as System32/tar.exe, Linux distributions as bsdtar.
+    Not the first "tar" on PATH on Windows: Git's or MSYS2's usr/bin there is GNU tar, which takes "C:\\..." for a
+    remote host ("Cannot connect to C: resolve failed") and reads no rar or 7z."""
+    if found := shutil.which("bsdtar"):
+        return found
+    system = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe"
+    if os.name == "nt" and system.is_file():
+        return str(system)
+    return shutil.which("tar")
 
 
 def unpack(archive, dst):
@@ -76,8 +88,7 @@ def unpack(archive, dst):
                     return "layout", f"unsafe name {i.filename}"
             z.extractall(dst)
         return None
-    # rar and 7z: bsdtar (libarchive) reads both; Windows ships it as tar.exe, Linux distributions as bsdtar
-    tar = shutil.which("bsdtar") or shutil.which("tar")
+    tar = tar_tool()
     if not tar:
         return "unpack", "no tar to read this archive"
     listing = subprocess.run([tar, "-tf", archive], capture_output=True, text=True, errors="replace")
@@ -90,18 +101,21 @@ def unpack(archive, dst):
         return "layout", "unsafe names"
     if subprocess.run([tar, "-xf", archive, "-C", dst], capture_output=True).returncode:
         return "unpack", "tar could not unpack it"
+    if any(p.is_symlink() for p in Path(dst).rglob("*")):
+        return "layout", "the archive holds links"
     if sum(p.stat().st_size for p in Path(dst).rglob("*") if p.is_file() and not p.is_symlink()) > MAX_BYTES:
         return "big", "over the size limit"
     return None
 
 
 def mod_roots(top):
-    """The folders under top that hold romfs/, exefs/ or plugin/ (any letter case), shallowest first; macOS' __MACOSX
-    and dot folders skipped. One per mod: an archive with options (several romfs/) gives several."""
+    """The folders under top that hold romfs/, exefs/ or plugin/ (any letter case) or a theme (THEMES), shallowest
+    first; macOS' __MACOSX and dot folders skipped. One per mod: an archive with options (several romfs/) gives
+    several."""
     roots = []
-    for here, dirs, _ in os.walk(top):
+    for here, dirs, files in os.walk(top):
         dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d != "__MACOSX")
-        if {d.lower() for d in dirs} & set(PARTS):
+        if {d.lower() for d in dirs} & set(PARTS) or {f.lower() for f in files} & set(THEMES):
             roots.append(here)
             dirs[:] = []   # a mod's own romfs/ may hold folders named like these: do not look inside
     return roots
@@ -110,6 +124,8 @@ def mod_roots(top):
 # a mod's parts: romfs/ overlays the game's files, exefs/ patches its code, plugin/ holds native libraries the runtime
 # loads with the mod on (runtime/plugin/mkw_plugin.h)
 PARTS = ("romfs", "exefs", "plugin")
+# a theme of the new interface (runtime/ui/shell/host/shell_themes.h): ours, or a Base16 scheme; a mod may be only that
+THEMES = ("theme.ini", "theme.yaml")
 
 
 def part_dir(root, part):
@@ -126,6 +142,43 @@ def original_sha(romfs, rel):
         return hashlib.sha256(romfs_read(Path(romfs), rel)).hexdigest()
     except (KeyError, OSError):
         return "-"
+
+
+# what of gamebanana.py's <archive>.gamebanana.json goes into the mod (mods_meta.h reads it): flat, short values only
+META_TEXT = {"source", "name", "author", "version", "category", "license", "url", "text", "file_name"}
+META_NUMBER = {"id", "file_id", "file_size", "likes", "downloads", "views", "date_added", "date_updated", "downloaded"}
+META_PICTURES = (".jpg", ".jpeg", ".png")
+
+
+def keep_gamebanana(archive, dest):
+    """A mod downloaded from GameBanana (the Get Mods page): what gamebanana.py wrote beside the archive, its details
+    and first picture, into dest/.gamebanana/ (info.json, thumb.<ext>), with the date it was installed. A dot folder:
+    the mods' scan, merge.py and the game read none of it. Nothing beside the archive: nothing is written."""
+    side = archive + ".gamebanana.json"
+    try:
+        if os.path.getsize(side) > 1 << 20:
+            return
+        with open(side, encoding="utf-8") as f:
+            given = json.load(f)
+    except (OSError, ValueError):
+        return
+    if not isinstance(given, dict) or given.get("source") != "gamebanana":
+        return
+    meta = {k: v[:8000] for k, v in given.items() if k in META_TEXT and isinstance(v, str)}
+    meta |= {k: v for k, v in given.items() if k in META_NUMBER and isinstance(v, int) and not isinstance(v, bool)}
+    meta["installed"] = int(time.time())
+    out = os.path.join(dest, ".gamebanana")
+    os.makedirs(out, exist_ok=True)
+    thumb = given.get("thumb")
+    if isinstance(thumb, str) and os.path.basename(thumb) == thumb and thumb.startswith(os.path.basename(archive)):
+        ext = os.path.splitext(thumb)[1].lower()
+        pic = os.path.join(os.path.dirname(archive), thumb)
+        if ext in META_PICTURES and os.path.isfile(pic) and os.path.getsize(pic) <= 4 << 20:
+            shutil.copyfile(pic, os.path.join(out, "thumb" + ext))
+            meta["thumb"] = "thumb" + ext
+    with open(os.path.join(out, "info.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+        f.write("\n")
 
 
 def clean_name(name):
@@ -181,7 +234,7 @@ def main():
         if args.variant:
             roots = [r for r in roots if os.path.relpath(r, top).replace(os.sep, "/") == args.variant]
         if not roots:
-            return fail("layout", "no romfs/, exefs/ or plugin/ inside")
+            return fail("layout", "no romfs/, exefs/, plugin/ or theme inside")
         if len(roots) > 1:
             return fail("variants", "\t".join(os.path.relpath(r, top).replace(os.sep, "/") for r in roots))
         src = roots[0]
@@ -225,6 +278,14 @@ def main():
         if os.path.lexists(dest):
             return fail("name", f"{name} already imported")
         shutil.copytree(src, dest, symlinks=False)
+        for fn in os.listdir(dest):   # Theme.INI and the like: under the name the runtime reads
+            if fn.lower() in THEMES and fn != fn.lower():
+                os.rename(os.path.join(dest, fn), os.path.join(dest, fn.lower()))
+        if args.zip_path:
+            try:
+                keep_gamebanana(args.zip_path, dest)
+            except OSError:
+                pass   # the mod is imported; its details are not
 
         builds, matching = [], False
         if has_exefs:

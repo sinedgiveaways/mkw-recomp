@@ -16,14 +16,21 @@ import hud_layouts  # noqa: E402
 
 def anchors():
     source = (ROOT / "runtime/core/boot/patches.c").read_text()
-    block = source[source.index("static const HudAnchor hud_anchors[] = {") : source.index("// The canvas offset of an anchor")]
-    return [(layout, pane, parent, ax, ay, kind) for layout, pane, parent, _depth, ax, ay, kind in
-            re.findall(r'\{"(\w+)", "(\w+)", "(\w+)", (\d+), (-?\d), (-?\d), (HUD_\w+)\}', block)]
+    block = source[
+        source.index("static const HudAnchor hud_anchors[] = {") : source.index("// The canvas offset of an anchor")
+    ]
+    return [
+        (layout, pane, parent, ax, ay, kind)
+        for layout, pane, parent, _depth, ax, ay, kind in re.findall(
+            r'\{"(\w+)", "(\w+)", "(\w+)", (\d+), (-?\d), (-?\d), (HUD_\w+)\}', block
+        )
+    ]
 
 
-def test_every_1_8_0_layout_has_exactly_one_known_class():
+def test_every_layout_has_exactly_one_known_class():
     rows = hud_layouts.table()  # raises on an unclassified layout, a duplicate or an unknown class
-    assert len(rows) == 248
+    assert len({name for name, *_ in rows}) == 248 + 6  # 1.8.0's layouts (1.0.0's are all among them), 1.9.0's 6 new
+    assert len(rows) == 248 + 36 + 7  # the 36 1.0.0 layouts whose pane tree differs, and 1.9.0's 6 new and 1 changed
     assert {cls for *_, cls in rows} <= set(hud_layouts.CLASS_SET)
 
 

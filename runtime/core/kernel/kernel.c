@@ -8,7 +8,6 @@
 // Cpu. The SDK's nn::os runs as lifted code; only the kernel under it is the host. Every wait hangs on one global lock
 // G with one condition variable per thread; wake order is the kernel's: lower priority value first, then first come.
 // Semantics follow the public Horizon kernel (KConditionVariable, KAddressArbiter, KSynchronization).
-#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +15,7 @@
 #include "cfg.h"
 #include "kernel_int.h"
 #include "platform/platform.h"
+#include "prof.h"
 
 const char *const s_name[S_N] = {"off", "run", "core", "host", "sleep", "sync", "cv", "lock", "addr"};
 PlatMutex G = PLAT_MUTEX_INIT;
@@ -87,6 +87,7 @@ void wake_in(RtThread **list, RtThread *t, uint32_t res) {
     t->waker = tcur ? tcur->handle : 0;
     if (rt_trace & RT_TRACE_SCHED) t->wake_at = kern_now_ns();
     if (g_crit_on) crit_add(CRIT_WAKE, t->handle, t->waker, 0, 0, t->wake_at);
+    simtrace("gwk", t->handle, t->waker, 0);   // MKW_SIMTRACE: the waker's thread wakes guest thread a
     plat_cond_signal(&t->cv);
 }
 
@@ -120,6 +121,7 @@ static uint32_t wait_woken(RtThread *t, int64_t ns, PlatMutex *m, RtThread **lis
     uint64_t now = kern_now_ns();
     int forever = ns < 0 || (uint64_t)ns > UINT64_MAX - now;
     uint64_t deadline = forever ? 0 : now + (uint64_t)ns;
+    if (!t->woke) simtrace("gwb", t->handle, 0, 0);   // MKW_SIMTRACE: guest thread a blocks on a guest object
     while (!t->woke) {
         if (forever) {
             plat_cond_wait(&t->cv, m);
@@ -129,6 +131,7 @@ static uint32_t wait_woken(RtThread *t, int64_t ns, PlatMutex *m, RtThread **lis
         if (now >= deadline) {
             wait_unlink(list, t);
             t->wkind = W_NONE;
+            simtrace("gwe", t->handle, 0, 1);   // MKW_SIMTRACE: c=1, the wait timed out
             return R_TIMEOUT;
         }
         if (g_wait_ns < 0) g_wait_ns = rt_knob("WAIT_NS", "0");
@@ -136,6 +139,7 @@ static uint32_t wait_woken(RtThread *t, int64_t ns, PlatMutex *m, RtThread **lis
         if (!RT_KNOB_ON(g_wait_ns)) left = (left + 999999) / 1000000 * 1000000;
         plat_cond_wait_ns(&t->cv, m, left);
     }
+    simtrace("gwe", t->handle, t->waker, 0);   // MKW_SIMTRACE: woken by guest thread b (after a gwk for a)
     if (t->wake_at) {
         uint64_t d = kern_now_ns() - t->wake_at;
         t->lw_ns += d;
@@ -296,10 +300,15 @@ static void thread_finish(RtThread *t) {
     unlock();
 }
 
-// ExitThread: back to the thread start with a non-unwinding longjmp; no SEH unwinding through lifted frames.
+// ExitThread: back to the thread start with a non-unwinding jump (plat_jmp.h); no SEH unwinding through lifted frames.
 // (__builtin_setjmp is not usable: on Win64 LLVM saves the frame address, which is not rbp when the frame register
 // is offset, and the landing code then reads its locals through the wrong base.)
-__attribute__((noreturn)) void exit_now(RtThread *t) { longjmp(t->exit_jmp, 1); }
+// The first few exits are logged: a Windows fast fail in ucrtbase's longjmp (0.1.17 and older) left nothing else.
+__attribute__((noreturn)) void exit_now(RtThread *t) {
+    static int logged;
+    if (__atomic_fetch_add(&logged, 1, __ATOMIC_RELAXED) < 3) rt_log("kernel: a guest thread exits (longjmp to its start)");
+    plat_longjmp(t->exit_jmp, 1);
+}
 
 // The calling host thread, for ap_try (MKW_ASYNC_PREEMPT) and dg_sample (MKW_CORE_DIAG).
 static PlatIntr *ap_open_self(void) {
@@ -321,7 +330,7 @@ void thread_main(void *p) {
     unlock();
     Cpu *c = t->cpu;
     c->sp = t->stack_top & ~15ull;
-    if (!setjmp(t->exit_jmp)) {
+    if (!plat_setjmp(t->exit_jmp)) {
         rt_call(c, t->entry, 1, t->arg);
         char d[128];
         rt_fatal("guest thread %#x: entry %s returned (Horizon threads end with ExitThread)", t->handle,
@@ -381,15 +390,20 @@ static void guest_main(void *p) {
     void (*fn)(Cpu *) = (void (*)(Cpu *))p;
     Cpu *c;
     kern_main_thread(&c);
-    if (!setjmp(tcur->exit_jmp)) fn(c);
+    if (!plat_setjmp(tcur->exit_jmp)) fn(c);
     thread_finish(tcur);
     return;
 }
 
+static PlatThread *guest_main_handle;
+PlatThread *kern_guest_main_thread(void) { return __atomic_load_n(&guest_main_handle, __ATOMIC_ACQUIRE); }
+
 void kern_run_on_guest_main(void (*fn)(Cpu *c)) {
     PlatThread *h = plat_thread_new_ex(guest_main, (void *)fn, "guest main", HOST_STACK);
     if (!h) rt_fatal("kernel: cannot start the guest main thread");
+    __atomic_store_n(&guest_main_handle, h, __ATOMIC_RELEASE);
     plat_thread_join(h);
+    __atomic_store_n(&guest_main_handle, NULL, __ATOMIC_RELEASE);
 }
 
 // The OS timer ends a wait late by up to PLAT_WAIT_LATE_NS (Windows' high-resolution waitable timer: 0.3-0.5 ms; the

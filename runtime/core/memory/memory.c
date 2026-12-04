@@ -5,9 +5,11 @@
 // QueryMemory, physical memory in the alias region, GetInfo memory ids, and the kernel-region allocator.
 //
 // Every region is a plain reservation; pages are committed and decommitted at 4 KiB granularity. Decommitted pages
-// come back zeroed, so no stale-page bookkeeping is needed. The stack and heap block and the alias region are
-// reserved write-watched (platform.h plat_mem_reserve): mem_written_pages reports the pages the CPU wrote, which
-// the Vulkan back end uploads again.
+// come back zeroed, so no stale-page bookkeeping is needed. On a host with larger pages (Linux on Apple silicon: 16 KiB)
+// the platform gives each host page the most permissive protection its guest pages ask for (platform.h
+// plat_page_size): nothing here changes but the read traps, which need one guest page to fault alone (mem_trap_init).
+// The stack and heap block and the alias region are reserved write-watched (platform.h plat_mem_reserve):
+// mem_written_pages reports the pages the CPU wrote, which the Vulkan back end uploads again.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,9 +69,10 @@ static int reserve_at(uint64_t at, uint64_t size, int watch) { return plat_mem_r
 // A 2 MiB region of the watched reservations that nothing wrote for a while can be made read-only (mem_freeze), so the
 // back end's write-watch queries skip it: no page of a frozen region changes before a thaw. The first write faults and
 // thaw_handler makes the region writable again before the write retries. A kernel write into guest memory (a file
-// read) fails on a read-only page instead of faulting, so file reads thaw their buffer first (mem_thaw), and so does
-// every commit, decommit and protection change here. A region stays thawed for FRZ_HOLD_MS after a mem_thaw: a file
-// read still in flight writes its buffer later. frz_lock is a leaf lock: nothing writes guest memory under it.
+// read, a socket receive, an eventfd read, Linux's random bytes) fails on a read-only page instead of faulting, so
+// those thaw their buffer first (mem_io_begin), and so does every commit, decommit and protection change here. A
+// region stays thawed for FRZ_HOLD_MS after a mem_thaw: a file read still in flight writes its buffer later. frz_lock
+// is a leaf lock: nothing writes guest memory under it.
 #define FRZ_SHIFT 21
 #define FRZ_SIZE (1ull << FRZ_SHIFT)
 #define FRZ_HOLD_MS 5000u
@@ -177,7 +180,8 @@ void mem_freeze_stats(uint64_t *frozen, uint64_t *freezes, uint64_t *fault_thaws
 // and frozen regions never hold one: freeze_locked refuses a region with an inaccessible page. Under frz_lock.
 typedef struct { uint64_t lo, hi; const uint8_t *src; } TrapSrc;
 uint8_t *trapped;                     // one byte per guest page, mapped lazily; frz_lock for writes; 1 a read trap,
-                                      // 2 MKW_EARLY_READ's watch (memory_early.c)
+                                      // 2 MKW_EARLY_READ's watch (memory_early.c); NULL where traps cannot work
+                                      // (mem_trap_init: Windows)
 static TrapSrc *tsrc;                 // frz_lock: where trapped pages take their bytes from
 static int ntsrc, ctsrc;
 static int64_t ntrapped;              // frz_lock: pages trapped now
@@ -199,23 +203,65 @@ static void fill_locked(uint64_t a, int why) {
 }
 
 static void untrap_range_locked(uint64_t a, uint64_t n) {
-    if (!ntrapped && !mem_early_pages && !mem_base_pages()) return;
+    if (!ntrapped && !mem_early_pages && !mem_base_pages() && !mem_spill_pages()) return;
     uint64_t end = a + n < RT_ADDRESS_LIMIT ? a + n : RT_ADDRESS_LIMIT;
-    for (uint64_t p = a & ~(PAGE - 1); p < end && (ntrapped || mem_early_pages || mem_base_pages()); p += PAGE)
+    for (uint64_t p = a & ~(PAGE - 1);
+         p < end && (ntrapped || mem_early_pages || mem_base_pages() || mem_spill_pages()); p += PAGE)
         if (trapped[p / PAGE] == 2) mem_early_release_locked(p, 0);
         else if (trapped[p / PAGE] == 3) mem_base_fill_locked(p);
+        else if (trapped[p / PAGE] == 4) mem_spill_fill_locked(p, 2);
         else if (trapped[p / PAGE]) fill_locked(p, 2);
 }
 
 int mem_trap_init(void) {   // memory_int.h
     if (trap_ok < 0) {
         uint8_t probe;
-        trapped = plat_mem_alloc(RT_ADDRESS_LIMIT / PAGE);
-        trap_ok = trapped && plat_mem_poke((uint64_t)(uintptr_t)&probe, &probe, 1);
-        rt_log("mem: read traps %s", trap_ok ? "on: GPU writes reach guest memory when the game touches them"
-                                             : "unavailable: GPU writes are copied back at the fence");
+        // The map only where traps work. It is one byte per page of the guest range (128 MiB): Linux maps it lazily,
+        // Windows commits it whole (plat_mem_alloc), and there plat_mem_poke cannot write through a protection, so it
+        // was 128 MiB of commit charge never set, only read as zeros by the thaw faults (census of a 1.8.0 Grand Prix
+        // on Windows, 22/11/2026: 128 MiB committed, under 1 MiB resident; the same title-screen boot with and without
+        // it, 23/11/2026: the allocation gone, private commit less the guest's 11061 -> 10933 MiB). Every reader checks
+        // trap_ok, a count of trapped pages or trapped itself.
+        // A host page larger than the guest's holds guest pages that are not trapped: an access to one of them would not
+        // fault where the trap needs it to, and one to the trapped page would only if the host page could be made
+        // inaccessible as a whole. Off there, with what builds on the map (MKW_EARLY_READ, base traps, spilled pages):
+        // the GPU's bytes are copied back at the fence, as on Windows.
+        int big = plat_page_size() != PAGE;
+        if (!big && plat_mem_poke((uint64_t)(uintptr_t)&probe, &probe, 1))
+            trapped = plat_mem_alloc(RT_ADDRESS_LIMIT / PAGE);
+        trap_ok = trapped != NULL;
+        if (big)
+            rt_log("mem: read traps off: host pages of %llu KiB (they need 4 KiB); GPU writes are copied back at the "
+                   "fence, and MKW_EARLY_READ, base traps and spilled pages are off with them",
+                   (unsigned long long)(plat_page_size() >> 10));
+        else
+            rt_log("mem: read traps %s", trap_ok ? "on: GPU writes reach guest memory when the game touches them"
+                                                 : "unavailable: GPU writes are copied back at the fence");
     }
     return trap_ok > 0;
+}
+
+// The map for MKW_EARLY_READ's watches only (trapped 2): a watch makes a page no-access and gives its protection back
+// at the first touch, which needs no write through a protection (plat_mem_poke). Where read traps work it is their
+// map; on Windows (no plat_mem_poke) the map is allocated for the watches alone, lazily committed (plat_mem_alloc_lazy:
+// 128 MiB for the whole guest range, of which a few MiB are touched), and read traps, base traps and spilled pages stay
+// off (mem_trap_init answers 0 there). The game running a frame ahead of the recording (MKW_FENCE_EARLY) needs the
+// watches: on Windows the frame was game, recording and GPU in a row, 18-19 ms in a 24-kart Grand Prix (tl-gp-1080,
+// 27/11/2026), with the GPU idle half of it.
+static int watch_ok = -1;
+
+int mem_watch_init(void) {   // memory_int.h
+    if (watch_ok < 0) {
+        if (mem_trap_init()) watch_ok = 1;   // (first: it decides trap_ok while the map is still unallocated)
+        else {
+#ifdef _WIN32
+            if (plat_page_size() == PAGE) trapped = plat_mem_alloc_lazy(RT_ADDRESS_LIMIT / PAGE);
+#endif
+            watch_ok = trapped != NULL;
+            if (watch_ok) rt_log("mem: early-read watches on without read traps (no-access pages, faults routed back)");
+        }
+    }
+    return watch_ok > 0;
 }
 
 int mem_trap(uint64_t a, uint64_t n, const void *src) {
@@ -230,10 +276,12 @@ int mem_trap(uint64_t a, uint64_t n, const void *src) {
     for (uint64_t r = a >> FRZ_SHIFT; r <= (a + n - 1) >> FRZ_SHIFT; r++) thaw_locked(r, 2);
     // A page MKW_EARLY_READ watches gets its own protection back first: the trap below then takes the GPU's bytes.
     // A base-trapped one gives its bytes to its base first: the pokes below write through its protection.
-    if (mem_early_pages || mem_base_pages())
+    // A spilled one gets its bytes back from the file first.
+    if (mem_early_pages || mem_base_pages() || mem_spill_pages())
         for (uint64_t q = a & ~(PAGE - 1); q < a + n; q += PAGE) {
             if (trapped[q / PAGE] == 2) mem_early_release_locked(q, 0);
             else if (trapped[q / PAGE] == 3) mem_base_fill_locked(q);
+            else if (trapped[q / PAGE] == 4) mem_spill_fill_locked(q, 2);
         }
     // The partial pages at the ends hold guest bytes besides the GPU's: copied now.
     int ok = 1;
@@ -295,6 +343,71 @@ void mem_untrap(uint64_t a, uint64_t n) {
     plat_mutex_unlock(&frz_lock);
 }
 
+// ---- pages the GPU shares (MKW_UDMABUF, gfx/vk/mem/vk_mem_zc.c)
+// A file read in flight writes its buffer from the kernel, at any time until it returns: a range it covers is not
+// swapped for another mapping meanwhile, its bytes would go to the pages that left. Under frz_lock.
+#define IO_N 64
+static struct { uint64_t lo, hi; } io[IO_N];
+static int io_lost;   // reads in flight past IO_N: no range is swapped while there are any
+
+void mem_io_begin(uint64_t a, uint64_t n) {
+    mem_commit_range(a, n);
+    plat_mutex_lock(&frz_lock);
+    thaw_range_locked(a, n, 2);
+    int i = 0;
+    while (i < IO_N && io[i].hi) i++;
+    if (i < IO_N) io[i].lo = a, io[i].hi = a + n;
+    else io_lost++;
+    plat_mutex_unlock(&frz_lock);
+}
+
+void mem_io_end(uint64_t a, uint64_t n) {
+    plat_mutex_lock(&frz_lock);
+    int i = 0;
+    while (i < IO_N && !(io[i].lo == a && io[i].hi == a + n)) i++;
+    if (i < IO_N) io[i].lo = io[i].hi = 0;
+    else io_lost--;
+    plat_mutex_unlock(&frz_lock);
+}
+
+// Before the kernel reads guest memory (a file write, a socket send, setsockopt): a trapped page (a read trap, an
+// MKW_EARLY_READ watch, a base trap or a spilled page) is no-access, and the kernel does not fault into the handler
+// on it: Windows' WriteFile and send fail with ERROR_NOACCESS / WSAEFAULT and Linux's with EFAULT (fs_host.c then
+// stops the run: "host save write failure"). Each such page is touched here first, from user mode, so the fault does
+// what the game's own read would: a watch waits for its writer as MKW_EARLY_READ says and gives the page back, a
+// trap fills it. Outside frz_lock (the fault takes it); the map is read without it: a page trapped after this look is
+// one a submit made after the buffer was handed over, as when the game reads it itself.
+void mem_io_read(uint64_t a, uint64_t n) {
+    mem_commit_range(a, n);
+    if (!n || !trapped || a >= RT_ADDRESS_LIMIT) return;
+    uint64_t end = a + n < RT_ADDRESS_LIMIT ? a + n : RT_ADDRESS_LIMIT;
+    for (uint64_t p = a & ~(PAGE - 1); p < end; p += PAGE)
+        if (__atomic_load_n(&trapped[p / PAGE], __ATOMIC_RELAXED))
+            (void)*(volatile const uint8_t *)(uintptr_t)(p < a ? a : p);
+}
+
+int mem_share(uint64_t lo, uint64_t hi, const PlatShared *s, uint64_t off) {
+    if (!watched(lo, hi - lo)) return 0;
+    int ok = 0;
+    plat_mutex_lock(&frz_lock);
+    for (int i = 0; i < IO_N; i++)
+        if (io_lost || (io[i].hi > lo && io[i].lo < hi)) goto out;
+    thaw_range_locked(lo, hi - lo, 2);
+    uint64_t end;
+    if (plat_mem_state(lo, hi, &end) != PLAT_PROT_RW || end < hi) goto out;   // a hole or a guest protection
+    // Read-only while the bytes are copied: a write waits in thaw_fault on frz_lock, finds the page read-write and retries.
+    if (!plat_mem_protect(lo, hi - lo, PLAT_PROT_READ)) goto out;
+    memcpy(s->map + off, (const void *)(uintptr_t)lo, hi - lo);
+    ok = plat_mem_share(lo, hi - lo, s, off);
+    if (ok < 0) rt_fatal("memory: sharing %#llx+%#llx with the GPU lost the range", (unsigned long long)lo,
+                         (unsigned long long)(hi - lo));
+    if (!ok && !plat_mem_protect(lo, hi - lo, PLAT_PROT_RW))
+        rt_fatal("memory: %#llx+%#llx kept read-only", (unsigned long long)lo, (unsigned long long)(hi - lo));
+out:
+    plat_mutex_unlock(&frz_lock);
+    return ok;
+}
+
 void mem_hold_layout(void) { plat_mutex_lock(&frz_lock); }
 void mem_release_layout(void) { plat_mutex_unlock(&frz_lock); }
 
@@ -317,6 +430,7 @@ static int thaw_fault(uint64_t a) {
         plat_mutex_lock(&frz_lock);
         if (trapped[a / PAGE] == 2) wait = mem_early_release_locked(a, 1);   // the byte touched
         else if (trapped[a / PAGE] == 3) mem_base_fill_locked(a);            // a write into a base's page
+        else if (trapped[a / PAGE] == 4) mem_spill_fill_locked(a, 1);        // a spilled page: its bytes from the file
         else if (trapped[a / PAGE]) fill_locked(a, 1);
         plat_mutex_unlock(&frz_lock);
         if (wait) mem_early_wait(wait);
@@ -329,9 +443,28 @@ static int thaw_fault(uint64_t a) {
     if (was) return 1;
     uint64_t end;
     int st = plat_mem_state(a & ~(PAGE - 1), (a & ~(PAGE - 1)) + PAGE, &end);
-    if (st != PLAT_PROT_RW && trap_ok > 0)   // the crash report follows: say whether a trap was involved
-        rt_log("memory: fault at %#llx: page state %d, not trapped (%lld trapped now)", (unsigned long long)a, st,
-               (long long)ntrapped);
+    // Trapped again since the check above: the trap was released (the page read-write, trapped 0) and set anew (an
+    // early-read watch of the next submit: trapped 2, inaccessible) between the fault and that unlocked check. Retried,
+    // the access faults again and the trap takes it. 4 players, Steam Machine: "page state 0, not trapped", the
+    // page's last protections mem_early_release_locked then mem_early_watch, both 0.1 ms before (s179, 01/12/2026).
+    if (st != PLAT_PROT_RW && trapped && __atomic_load_n(&trapped[a / PAGE], __ATOMIC_ACQUIRE)) {
+        static volatile int32_t retried;
+        if (plat_inc32(&retried) <= 4) rt_log("memory: fault at %#llx raced a trap set again: retried", (unsigned long long)a);
+        return 1;
+    }
+    // The crash report follows: say whether a trap was involved, and who touched the page. A fault outside our
+    // executable and the game library (libc's memcpy, a driver) gets no report into the log, only a line on stderr
+    // (#1068: four logs ending at "page state -1" in the alias region, the page unmapped), so the faulting code and
+    // its caller go here as module+offset (tools/run/sym.py).
+    if (st != PLAT_PROT_RW && trap_ok > 0) {
+        char pm[64] = "?", rm[64] = "?";
+        uintptr_t pb = 0, rb = 0, pc = (uintptr_t)plat_fault_pc, ret = (uintptr_t)plat_fault_ret;
+        plat_module_of(pc, pm, sizeof pm, &pb);
+        plat_module_of(ret, rm, sizeof rm, &rb);
+        rt_log("memory: fault at %#llx: page state %d, not trapped (%lld trapped now); %s at %s+%#llx, stack top %s+%#llx",
+               (unsigned long long)a, st, (long long)ntrapped, plat_fault_write ? "write" : "read", pm,
+               (unsigned long long)(pc - pb), rm, (unsigned long long)(ret - rb));
+    }
     return st == PLAT_PROT_RW;
 }
 
@@ -341,7 +474,9 @@ static void commit(uint64_t a, uint64_t n, const char *what) {
     thaw_range_locked(a, n, 3);
     int ok = !n || plat_mem_commit(a, n);
     plat_mutex_unlock(&frz_lock);
-    if (!ok) rt_fatal("memory: commit %s %#llx+%#llx failed", what, (unsigned long long)a, (unsigned long long)n);
+    if (!ok)   // Windows: RAM plus the page file used up (#467); the wiki's Troubleshooting says what to turn on
+        rt_fatal("memory: commit %s %#llx+%#llx failed (the system is out of memory: turn on the Windows page file or close "
+                 "other programs)", what, (unsigned long long)a, (unsigned long long)n);
 }
 
 // Windows (#198): the game sets an 8 GiB heap at boot and maps physical memory it touches later, and Windows charges
@@ -353,9 +488,10 @@ static void commit(uint64_t a, uint64_t n, const char *what) {
 // mem_commit_range). MKW_LAZY_COMMIT=0 commits as before.
 #define LAZY_CHUNK (2ull << 20)
 static int lazy;
+static uint64_t runtime_top;   // lock: the lowest of the runtime's own regions (mem_runtime_alloc), 0 before the first
 
 // lock held: commits the still-reserved pages of [a, a+n) that the game owns (its heap below heap_size, the mapped
-// pages of the alias region).
+// pages of the alias region) or the runtime gave it (its own regions, up to the heap block's cap).
 static void owned_commit_locked(uint64_t a, uint64_t n) {
     uint64_t e = a + n, lo, hi, end;
     lo = a > L.heap.base ? a : L.heap.base, hi = e < L.heap.base + heap_size ? e : L.heap.base + heap_size;
@@ -370,18 +506,27 @@ static void owned_commit_locked(uint64_t a, uint64_t n) {
             if (plat_mem_state(x, q, &end) == PLAT_MEM_RESERVED) commit(x, end - x, "physical memory");
         p = q;
     }
+    if (!runtime_top) return;
+    lo = a > runtime_top ? a : runtime_top, hi = e < L.heap.base + HEAP_CAP ? e : L.heap.base + HEAP_CAP;
+    for (uint64_t x = lo; x < hi; x = end)
+        if (plat_mem_state(x, hi, &end) == PLAT_MEM_RESERVED) commit(x, end - x, "the runtime's region");
 }
 
-// The platform's lazy hook (plat_mem_lazy_hook), for reads and writes: 1 when the page at a was owned and is now
-// committed, so the access is retried.
-static int lazy_fault(uint64_t a) {
+// The platform's lazy hook (plat_mem_lazy_hook), for reads and writes (write: 1 for a write): 1 when the page at a was
+// owned and is now committed, so the access is retried.
+static int lazy_fault(uint64_t a, int write) {
     if (!lazy || !watched(a, 1)) return 0;
     uint64_t end, p = a & ~(PAGE - 1);
-    // only a page still reserved: a committed one faulted for another reason (a frozen region's write, a guard)
-    if (plat_mem_state(p, p + PAGE, &end) != PLAT_MEM_RESERVED) return 0;
+    // A committed page: another thread that touched the same 2 MiB may have committed it after this access faulted,
+    // and the back end may have frozen it again since (a commit's thaw holds nothing). A read retries on a readable
+    // page here, before the fault hook (win32_mem.c fault_veh sends reads on to it too, for MKW_EARLY_READ's watches)
+    // would take it for a watch. A write goes on to thaw_fault, which retries a read-write page and thaws a frozen one;
+    // any other fault (a guard or a watch) goes on.
+    int st = plat_mem_state(p, p + PAGE, &end);
+    if (st != PLAT_MEM_RESERVED) return !write && st >= PLAT_PROT_READ;
     plat_mutex_lock(&lock);
     owned_commit_locked(a & ~(LAZY_CHUNK - 1), LAZY_CHUNK);
-    int st = plat_mem_state(p, p + PAGE, &end);
+    st = plat_mem_state(p, p + PAGE, &end);
     plat_mutex_unlock(&lock);
     return st >= PLAT_PROT_NONE;   // not the game's page: still reserved, the fault goes on to the crash handler
 }
@@ -396,11 +541,12 @@ void mem_commit_range(uint64_t a, uint64_t n) {
 // ---- the runtime's own regions (mem_runtime_alloc)
 // Memory the runtime gives the game beyond what the game sized itself (the render-buffer pool for larger targets,
 // patches.c): at the top of the heap block, above the application pool the game's heap can reach (SetHeapSize refuses
-// more), inside the same watched reservation, so the back end's write-watch works there as on the heap. Committed
-// now, also on Windows: the lazy commit only serves the game's own pages (owned_commit_locked). QueryMemory reports
-// it free: the game never asks there.
-static uint64_t runtime_top;
-
+// more), inside the same watched reservation, so the back end's write-watch works there as on the heap. With the lazy
+// commit (Windows) it stays reserved and is committed 2 MiB at a time on first access, as the game's own pages
+// (owned_commit_locked): 1.8.0's render-buffer pool is 184 MiB at 1440 lines, a margin for photo mode's targets, and
+// about 0.6 GB at 2160, where part of it holds the scene's own; its render targets are the GPU's (memwatch --regions at
+// the title, 1440 lines, 23/11/2026: 184 MiB committed and none of it resident, 4 MiB committed with this). Elsewhere
+// it is committed now. QueryMemory reports it free: the game never asks there.
 uint64_t mem_runtime_alloc(uint64_t size, const char *what) {
     size = align_up(size, LAZY_CHUNK);
     plat_mutex_lock(&lock);
@@ -411,7 +557,10 @@ uint64_t mem_runtime_alloc(uint64_t size, const char *what) {
         rt_log("mem: no room above the game's heap for %s (%#llx bytes)", what, (unsigned long long)size);
         return 0;
     }
-    commit(a, size, what);
+    if (!lazy) commit(a, size, what);
+    char name[64];
+    snprintf(name, sizeof name, "mkw rt %s", what);
+    plat_mem_name((void *)(uintptr_t)a, size, name);
     runtime_top = a;
     plat_mutex_unlock(&lock);
     rt_log("mem: %s: %#llx bytes of the runtime's own at %#llx, above the game's heap", what,
@@ -447,6 +596,19 @@ static void reexec_or_fail(const char *what) {
     plat_reexec();
 }
 
+// A replay whose layout differs from its capture's (cap_replay.c): the process starts over asking for the capture's
+// bases (MKW_MEM_AT, mem_init above). The offsets stay here: the caller knows heap and alias bases only. 0: the
+// re-exec budget is spent (or the bases make no sense) and the caller reports the mismatch as before.
+int mem_relayout_reexec(uint64_t heap_base, uint64_t alias_base) {
+    const char *e = cfg_get("MKW_REEXEC");
+    if ((e ? atoi(e) : 0) >= REEXEC_LIMIT || heap_base < HEAP_OFF || !alias_base) return 0;
+    char buf[48];
+    snprintf(buf, sizeof buf, "%llx,%llx", (unsigned long long)(heap_base - HEAP_OFF), (unsigned long long)alias_base);
+    plat_setenv("MKW_MEM_AT", buf);
+    reexec_or_fail("the capture's guest layout");
+    return 1;   // not reached: reexec_or_fail re-executes or fails
+}
+
 void mem_init(void) {
     if (L.pool) return;
     // Fixed window: modules, kernel region, host-function addresses.
@@ -460,7 +622,21 @@ void mem_init(void) {
     if (!reserve_at(RT_HOSTFN_BASE, RT_HOSTFN_SIZE, 0)) reexec_or_fail("the host-function window");
 
     // Stack and heap block, then the alias region above it, both searched below the module window.
+    // MKW_MEM_AT=<low>,<alias> (hex; mem_relayout_reexec, cap_replay.c): the bases the capture's run found, tried
+    // first so a replay's layout matches the capture's; a taken or malformed value warns and the search goes on as
+    // before (storm2, 30/11/2026: on Windows a game run and a replay run land the low block apart every time).
     uint64_t low = 0, alias = 0;
+    const char *at_env = cfg_get("MKW_MEM_AT");   // before cfg_init: the environment only, as MKW_REEXEC above
+    if (at_env && *at_env) {
+        unsigned long long l = 0, a = 0;
+        if (sscanf(at_env, "%llx,%llx", &l, &a) == 2 && l && a) {
+            if (reserve_at(l, LOW_SIZE, 1)) low = l;
+            if (low && reserve_at(a, ALIAS_SIZE, 1)) alias = a;
+            if (!low || !alias) rt_log("mem: MKW_MEM_AT %s is taken here: the usual search", at_env);
+        } else {
+            rt_log("mem: MKW_MEM_AT '%s' is not <low>,<alias> in hex: ignored", at_env);
+        }
+    }
     for (uint64_t at = LOW_SEARCH_FROM; at + LOW_SIZE <= mods_lo && !low; at += GiB)
         if (reserve_at(at, LOW_SIZE, 1)) low = at;
     if (!low) reexec_or_fail("a 6 GiB stack and heap block below 2^39");
@@ -469,6 +645,10 @@ void mem_init(void) {
     if (!alias) reexec_or_fail("a 64 GiB alias region below 2^39");
 
     plat_mem_fault_hook(thaw_fault);   // before the crash handler
+    if (plat_page_size() != PAGE)
+        rt_log("mem: host pages of %llu KiB, guest pages of 4: each host page gets the most permissive protection of its "
+               "guest pages (the data permission lines count those left more accessible than asked)",
+               (unsigned long long)(plat_page_size() >> 10));
     alias_pages = calloc(ALIAS_PAGES, 1);
     if (!alias_pages) rt_fatal("memory: cannot allocate the alias page map");
     // mkw.ini is read here, once the address space is claimed and before the first setting: the pool size below
@@ -485,6 +665,14 @@ void mem_init(void) {
         .pool = pool ? strtoull(pool, NULL, 0) : DEFAULT_POOL,
     };
     if (!L.pool) rt_fatal("memory: MKW_APP_POOL is 0");
+    // Labels for the memory census (plat_mem_name): the block first, its stack and heap over it.
+    static const char *const names[] = {"modules", "kernel", "hostfn", "other", "stack", "heap", "alias"};
+    const RtRange where[] = {{mods_lo, mods_hi - mods_lo}, L.kernel, L.hostfn, {low, LOW_SIZE}, L.stack, L.heap, L.alias};
+    for (int i = 0; i < 7; i++) {
+        char name[32];
+        snprintf(name, sizeof name, "mkw guest %s", names[i]);
+        plat_mem_name((void *)(uintptr_t)where[i].base, where[i].size, name);
+    }
 #ifdef _WIN32
     const char *lz = cfg_get("MKW_LAZY_COMMIT");
     lazy = !lz || atoi(lz) != 0;
@@ -586,8 +774,14 @@ uint32_t mem_set_permission(uint64_t a, uint64_t n, uint32_t perm) {
     memset(t, (int)perm, n / PAGE);
     protect(a, n, perm == PERM_RW ? PLAT_PROT_RW : perm == PERM_R ? PLAT_PROT_READ : PLAT_PROT_NONE, "module data");
     plat_mutex_unlock(&lock);
-    rt_log("%s data permission +%#llx size %#llx perm %u", m->name, (unsigned long long)(a - m->base),
-           (unsigned long long)n, perm);
+    // A host page larger than 4 KiB shared with a more accessible neighbour keeps that access (plat_page_size)
+    uint64_t loose = plat_mem_loose_pages(a, n);
+    char more[96] = "";
+    if (loose)
+        snprintf(more, sizeof more, " (%llu host page%s of %llu KiB more accessible than asked)", (unsigned long long)loose,
+                 loose == 1 ? "" : "s", (unsigned long long)(plat_page_size() >> 10));
+    rt_log("%s data permission +%#llx size %#llx perm %u%s", m->name, (unsigned long long)(a - m->base),
+           (unsigned long long)n, perm, more);
     return R_OK;
 }
 
@@ -830,6 +1024,41 @@ uint32_t mem_query(uint64_t a, RtMemoryInfo *out) {
     if (out) *out = r;
     return R_OK;
 }
+
+// For the runtime's own reads through a pointer it does not trust (patches.c's UI hooks): 1 when every byte of
+// [a, a+n) is in the game's heap below its size or in mapped pages of the alias region, in no moved stack's source and
+// on no trapped page, from this file's books, with no system call. Those pages are committed, or committed by
+// lazy_fault on a first read (Windows), as for the game's own reads. A moved stack's source has no access and no fault
+// gives it back (stack_move). A trapped page (Linux) stays with the platform's test, as before: it refuses the
+// no-access ones (read traps, early reads' watches, spilled pages), where a read would fill the page or wait for the
+// GPU, and accepts a base's read-only page. Only the pages of the range are looked at: mem_query also measures the
+// whole run around a, which in the alias region means scanning its map. 0 means these books cannot vouch for the
+// range (the kernel region, a module, the host's memory, a trap): ask the platform there (plat_mem_readable).
+static int guest_readable(uint64_t a, uint64_t n, int alias) {
+    if (!n) n = 1;
+    int ok = 0;
+    plat_mutex_lock_shared(&lock);
+    if (inside(a, n, (RtRange){L.heap.base, heap_size})) {
+        ok = 1;
+    } else if (alias && inside(a, n, L.alias)) {
+        ok = 1;
+        for (uint64_t p = (a - L.alias.base) / PAGE, e = (a + n - 1 - L.alias.base) / PAGE; ok && p <= e; p++)
+            ok = alias_pages[p] != 0;
+    }
+    for (unsigned i = 0; ok && i < nstack_maps; i++) ok = !overlaps(a, n, stack_maps[i].src, stack_maps[i].size);
+    plat_mutex_unlock_shared(&lock);
+    // the trap map changes under frz_lock: a page trapped after this look faults on the read and is filled, as when the
+    // platform's test came before a trap (the heap and the alias region are below RT_ADDRESS_LIMIT, the map's end)
+    for (uint64_t p = a / PAGE, e = (a + n - 1) / PAGE; ok && trapped && p <= e; p++)
+        ok = !__atomic_load_n(&trapped[p], __ATOMIC_RELAXED);
+    return ok;
+}
+
+int mem_guest_readable(uint64_t a, uint64_t n) { return guest_readable(a, n, 1); }
+
+// The heap's part only: an alias page can be unmapped by the game while another thread reads it, a heap page cannot
+// (vk_tex_prefetch.c reads registered textures' storage unsynchronized with the game)
+int mem_guest_heap_readable(uint64_t a, uint64_t n) { return guest_readable(a, n, 0); }
 
 // ---- GetInfo memory ids
 int mem_info(uint32_t id, uint64_t *out) {

@@ -6,7 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ui/launcher/launcher_proc.h"
 #include "ui/launcher/launcher_setup.h"
+#include "vk_gpu_check.h"
 
 extern "C" {
 #include "platform/platform.h"
@@ -113,7 +115,7 @@ static int SDLCALL reader(void *) {
         on_line(line);
     }
     int code = -1;
-    SDL_WaitProcess(g_proc, true, &code);
+    proc_wait(g_proc, true, &code);
     SDL_DestroyProcess(g_proc);
     g_proc = nullptr;
     SetupState s = setup_state();
@@ -145,7 +147,7 @@ void setup_start(const char *exe_dir, const char *game_dir, const char *source, 
     if (link_romfs < 0) args[11] = nullptr;
     rt_log("setup: %s %s --game %s --runtime %s --source %s --romfs %s", python, script, game_dir, exe_dir, source ? source : "(last)",
            link_romfs < 0 ? "(last)" : link_romfs ? "link" : "copy");
-    g_proc = SDL_CreateProcess(args, true);
+    g_proc = proc_spawn(args, true);
     if (!g_proc) {
         set_finished(-1, "", SDL_GetError());
         return;
@@ -168,4 +170,29 @@ SetupState setup_state(void) {
     SetupState s = g_state;
     SDL_UnlockMutex(g_lock);
     return s;
+}
+
+int setup_gpu_changed(const char *game_dir) {
+    char path[PLAT_PATH_MAX * 3];
+    snprintf(path, sizeof path, "%s/setup-state.json", game_dir);
+    uint64_t size = 0;
+    uint8_t *data = plat_file_read(path, &size);
+    if (!data) return 0;
+    char buf[16384];
+    size_t n = size < sizeof buf - 1 ? (size_t)size : sizeof buf - 1;
+    memcpy(buf, data, n);
+    buf[n] = 0;
+    free(data);
+    const char *warm = strstr(buf, "\"warm\": \"");   // "<build id> <version> ... gpu <key>"
+    const char *end = warm ? strchr(warm + 9, '"') : nullptr;
+    const char *gpu = warm ? strstr(warm, " gpu ") : nullptr;
+    if (!gpu || !end || gpu > end) return 0;
+    gpu += 5;
+    char now[VK_GPU_CACHE_KEY_MAX];
+    if (!vk_gpu_cache_key(now, sizeof now)) return 0;   // no usable device: the main page says so
+    size_t len = strlen(now);
+    if ((size_t)(end - gpu) == len && !memcmp(gpu, now, len)) return 0;
+    rt_log("launcher: the warm step was for %.*s, the game would run on %s: warming its pipelines again",
+           (int)(end - gpu), gpu, now);
+    return 1;
 }

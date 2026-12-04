@@ -20,6 +20,7 @@ import finddumps  # noqa: E402
 
 MKW = 0x0400C3F00006E000
 BUILD_180 = bytes.fromhex("d00e4f399e411d06")
+BUILD_190 = bytes.fromhex("f5d2aabbe31e639e")
 
 
 def nup(path: Path, titles: list[tuple[int, int]]) -> Path:
@@ -51,8 +52,27 @@ def test_nup_versions_and_titles(tmp_path: Path) -> None:
     nup(tmp_path / "Downloads/MKW 1.8.0.nup", [(MKW, 0), (MKW, 917504)])  # base game then update: the newest counts
     nup(tmp_path / "Downloads/other.nup", [(0x0100000000010000, 0)])
     nup(tmp_path / "Games/MKW new.NUP", [(MKW, 1 << 20)])
+    # the newest of the game's titles by version, wherever it sits; a DLC (another id) last does not hide the game
+    nup(tmp_path / "Games/MKW eglantine.nup", [(MKW, 917504), (MKW | 0x800, 0), (MKW | 0x1001, 1 << 16)])
     (tmp_path / "Games/broken.nup").write_bytes(b"NUP\x01")
-    assert found([tmp_path]) == {("nup", "1.8.0", "MKW 1.8.0.nup"), ("nup", "?", "MKW new.NUP")}
+    assert found([tmp_path]) == {
+        ("nup", "1.8.0", "MKW 1.8.0.nup"),
+        ("nup", "?", "MKW new.NUP"),
+        ("nup", "1.8.0", "MKW eglantine.nup"),
+    }
+
+
+def test_nup_version_from_its_main(tmp_path: Path) -> None:
+    # a dump packed as one title of version 0 (a 1.9.0 one, 03/12/2026) is told by its exefs/main's build id
+    sys.path.insert(0, str(ROOT / "tools/prepare"))
+    from nup import pack
+
+    (tmp_path / "Games").mkdir()
+    for name, build in (("MKW 190.nup", BUILD_190), ("MKW odd.nup", bytes(8))):
+        src = loose(tmp_path / f"src-{name}", build)
+        (src / "romfs/a.txt").write_bytes(b"x")
+        pack(src, tmp_path / "Games" / name, MKW, 0)
+    assert found([tmp_path / "Games"]) == {("nup", "1.9.0", "MKW 190.nup"), ("nup", "1.0.0", "MKW odd.nup")}
 
 
 def test_nx_and_loose_copies(tmp_path: Path) -> None:

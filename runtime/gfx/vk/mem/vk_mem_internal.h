@@ -45,13 +45,18 @@ typedef struct PoolRec {
     uint8_t untracked;                 // the last dirty scan found no write watch over it
     // VRAM mirror (POOL_IMPORT, "VRAM mirror" below). mstate and mbuf change on the replay thread only.
     uint8_t mstate;                    // MS_NONE until the first buffer use, then MS_ON or MS_REFUSED
+    VkDeviceMemory mheld;              // MS_ON in a texture pool block: the block vk_mem_prio_hold keeps used
     VkBuffer mbuf;                     // MS_ON: device-local copy of [import_lo, import_hi), same offsets as buf
     VmaAllocation malloc_;
     uint32_t acc_sub;                  // replay: the last submission that synced the mirror (mirror_sync)
+    uint32_t acc_prev;                 // replay: the one that synced it before acc_sub, 0 none (the pre-snap's period)
     uint32_t wb_sub;                   // replay: the last submission that wrote mirror bytes back to guest memory
     uint32_t mgen;                     // gen_lock: every page write stamped up to this generation is in the mirror
                                        // (or in a copy queued before its next use)
     uint64_t fl_lo, fl_hi;             // flush_lock: nvnMemoryPoolFlushMappedRange bytes not copied yet (fl_hi 0: none)
+    uint32_t mm_sub;                   // vk_mem_mmerge.c, mm_lock: the submission whose merge jobs mm_head lists
+    int mm_head, mm_hit;               // its newest job (each links the one before); the last that covered a note
+    int mm_idx;                        // its place in the merge sets' arrays (-1: copied whole)
     // Shadow storage (POOL_IMPORT in shadow mode, "shadow storage" below): buf is a host-visible copy of the guest pages.
     VmaAllocation salloc;
     uint8_t *smap;                     // its mapping; offsets as in buf (from import_lo)
@@ -67,7 +72,10 @@ typedef struct PoolRec {
     uint32_t cgen;                     // gen_lock: every page stamped up to this generation is captured
     uint8_t cap_on;                    // shadow_lock: on the capture list (vk_mem_capture.c)
     uint8_t placed;                    // POOL_IMPORT as driver memory mapped at the guest range (placed_pool): mem
+    int zc;                            // zero-copy pool (vk_mem_zc.c): its arena + 1, 0 none; zc_at: its first page there
+    uint32_t zc_at;
     uint8_t lazy;                      // POOL_IMPORT whose GPU storage is made at its first resolve (lazy_back)
+    uint32_t born_ms;                  // plat_now_ms at vk_pool_init (vk_mem_spill.c: how long it has been there)
 } PoolRec;
 
 // vk_memory.c: the pool index
@@ -90,6 +98,16 @@ int lazy_on(void);
 void lazy_back(PoolRec *r);
 void destroy_rec(VkCtx *c, PoolRec *r);
 
+// vk_mem_zc.c: zero-copy pools (MKW_UDMABUF)
+int zc_pool(VkCtx *c, PoolRec *r, uint64_t addr, uint64_t size);   // pool_lock exclusive; 0: not taken
+void zc_release(PoolRec *r);
+int zc_in_use(uint64_t lo, uint64_t hi);   // a pool record holds a page of [lo, hi): the GPU may be using it
+void zc_log(uint64_t frame);
+void zc_shutdown(VkCtx *c);
+
+// vk_mem_spill.c: MKW_MEM_SPILL's sweep thread, started at the first pool
+void vk_mem_spill_start(void);
+
 // vk_mem_gen.c: page write generations and write-watch snapshots
 #define GEN_CHUNK_SHIFT 28
 #define GEN_PAGE_SHIFT 12
@@ -107,7 +125,11 @@ extern uint32_t snap_at[SNAP_REGIONS];
 extern uint8_t snap_untracked[SNAP_REGIONS];
 extern uint64_t ww_bytes, ww_pages;
 extern int ww_peek, freeze_idle;
+extern int ww_vol_mode, ww_vol_run, ww_vol_reset;   // volatile regions (vk_mem_gen.c)
 extern uint32_t ww_ep;
+// The write-watch consumer making the next queries (gen_lock; vk_mem_gen.c ww_log splits the cost by it)
+enum { WW_CHANGED, WW_TEX, WW_MSYNC, WW_MPRE, WW_MCREATE, WW_STAMP, WW_FREEZE, WW_N };
+extern int ww_who;
 void gen_lock_x(void);
 void gen_lock_s(void);
 uint32_t *gen_slot(uint64_t page_addr, int create);
@@ -122,6 +144,7 @@ void dirty_frame(uint64_t frame);
 
 // vk_mem_shadow.c: shadow storage
 extern int shadow_on, read_traps, wb_defer;
+extern int shadow_live;   // the shadow machinery runs: shadow_on, or a pool that took a shadow when its import failed
 extern int64_t s_live_n, s_live_bytes;
 int shadow_pool(VkCtx *c, PoolRec *r, uint64_t addr, uint64_t size);
 void shadow_touch(PoolRec *r);
@@ -213,18 +236,32 @@ void watch_copy(const PoolRec *r, uint64_t a, uint64_t b, uint64_t sync);   // s
 void watch_event(const char *what, uint64_t lo, uint64_t hi, uint64_t fence, uint64_t bytes);
 
 // vk_mem_mirror.c: VRAM mirror of buffer-bound pools
-extern int mirror_verify, mirror_gap, mirror_cpu_gen, shadow_cpu_gen;
+extern int mirror_verify, mirror_gap, mirror_cpu_gen, shadow_cpu_gen, presnap_period_mode;
 extern volatile int64_t m_live_n, m_live_bytes;
 void mirror_forget(PoolRec *r);     // pool_lock exclusive: off the mirrored list
 void mirror_retiring(PoolRec *r);   // vk_pool_fini: kept until mirror_retire (or vk_mem_shutdown)
 void mirror_retire(void *arg);      // completion thread: destroys a finalized mirrored pool's record
 int retiring_count(void);
 void mirror_log(uint64_t frame);
+// vk_mem_mmerge.c: the mirror's write-back merged by bytes on the GPU (MKW_MIRROR_MERGE)
+extern int mmerge_mode, mmerge_all;   // MKW_MIRROR_MERGE, MKW_MIRROR_MERGE_ALL
+void mmerge_init(VkCtx *c);                                    // replay thread, at the first mirrored submission
+void mmerge_shutdown(VkCtx *c);
+int mmerge_ready(void);                                        // on for the submission starting ("ab" decides now)
+void mmerge_note(PoolRec *r, uint64_t off, uint64_t size);     // use_lock: the submission's GPU work writes it
+int mmerge_pending(void);                                      // base copies for the next prologue
+int mmerge_prologue(VkCommandBuffer cb, int after_uploads);    // records them; returns the commands
+int mmerge_end(VkCommandBuffer cb, uint64_t fence, uint64_t *bytes);   // the merges, at the submission's end
+void mmerge_log(char *out, size_t n, double frames);
+int mmerge_time_begin(VkCommandBuffer cb);                     // MKW_MIRROR_MERGE_TIME: -1 off
+void mmerge_time_end(VkCommandBuffer cb, int slot, uint64_t fence, int kind);   // 0 whole copy, 1 merge, 2 bases
 void mirror_reset(VkCtx *c);
 
 // vk_mem_log.c: census, VRAM summary and the memory mode
 void flag_names(uint32_t f, char *buf, size_t n);
 void vram_log(uint64_t frame);
+void vram_log_later(void);   // vram_log at the next present: for callers that hold pool_lock (it takes tex_lock)
+void vk_pool_census_log(void);   // vk_memory.c: the live pool records by state (a line after vram_log's)
 
 // vk_mem_upload.c: upload batches and deferred destruction
 void vk_mem_grow(void **arr, int *cap, size_t elem);

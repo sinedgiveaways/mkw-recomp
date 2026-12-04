@@ -92,6 +92,18 @@ static void cache_tmp_cleanup(void) {
     if (n) rt_log("vk_pipeline: deleted %d unfinished cache writes of ended runs", n);
 }
 
+// The size of the driver's cache when it was loaded or last written: a save that finds the same size writes nothing.
+// The autosave's trigger counts pipelines built, cache hits included, so every boot saved the cache its prewarm had
+// only read and every exit saved it again: 14 of 19 saves in six Windows runs wrote the same 415,172 KiB, each one a
+// 405 MiB malloc, 71-159 ms of copy under the driver's cache lock and 309-426 ms of write and flush (23/11/2026).
+// It takes an unchanged size for an unchanged cache. Vulkan only promises the size query a maximum, but a cache only
+// gains entries: Mesa's common cache (RADV, ANV, NVK, the Deck) counts the bytes it would write over objects it never
+// drops, and NVIDIA 616.56's grew by 56-349 KiB at every save that followed new builds; AMD's and Intel's Windows
+// drivers were not measured. A save skipped wrongly costs those pipelines' compiles at the next boot, whose prewarm
+// rebuilds them from the key file.
+// Set by cache_load before the autosave thread starts, then under save_lock.
+static size_t cache_written;
+
 // Cache data whose header names another device or driver is dropped before Vulkan sees it.
 static void cache_load(VkCtx *c) {
     cache_path_init();
@@ -122,6 +134,16 @@ static void cache_load(VkCtx *c) {
         if (vkCreatePipelineCache(c->device, &ci, NULL, &P.cache) != VK_SUCCESS) P.cache = VK_NULL_HANDLE;
     }
     free(data);
+    // what the driver would write now, not the file's size: it may keep the same entries in other bytes
+    if (P.cache && vkGetPipelineCacheData(c->device, P.cache, &cache_written, NULL) != VK_SUCCESS) cache_written = 0;
+}
+
+uint32_t vk_compute_shared_limit(void) {
+    const VkCtx *c = vk_ctx();
+    uint32_t limit = c ? c->props.limits.maxComputeSharedMemorySize : 16384;
+    const char *sl = cfg_get("MKW_VK_SHARED_LIMIT");
+    uint32_t requested = sl ? (uint32_t)atoi(sl) : 0;
+    return requested && requested < limit ? requested : limit;
 }
 
 int ensure_init(void) {
@@ -146,8 +168,7 @@ int ensure_init(void) {
     // MKW_VK_SHARED_LIMIT=<bytes>: less workgroup memory than the device has, to check spirv_clamp_shared's cut and
     // wrap on a desktop GPU as on Adreno 7xx's 32 KiB
     uint32_t sdev = p2.properties.limits.maxComputeSharedMemorySize;
-    const char *sl = cfg_get("MKW_VK_SHARED_LIMIT");
-    P.smem_limit = sl && *sl && (uint32_t)atoi(sl) && (uint32_t)atoi(sl) < sdev ? (uint32_t)atoi(sl) : sdev;
+    P.smem_limit = vk_compute_shared_limit();
     if (P.smem_limit != sdev)
         rt_log("vk_pipeline: workgroup memory limited to %u bytes (MKW_VK_SHARED_LIMIT; the device has %u)", P.smem_limit,
                sdev);
@@ -497,12 +518,13 @@ void vertex_input(const VkPipeState *s, VtxInput *v) {
     int zero = 0;
     memset(v, 0, sizeof *v);
     if (gfx_shader_is_mesh_cs_vs(s->vs)) {   // task/mesh as compute: the vertices its mesh pass wrote, one buffer
+        uint32_t stride = s->vstream[0].stride ? s->vstream[0].stride : MESH_CS_VWORDS * 4;
         for (uint32_t l = 0; l < MESH_CS_VWORDS / 4; l++)
             v->a[v->n_attr++] = (VkVertexInputAttributeDescription2EXT){
                 .sType = VK_STRUCTURE_TYPE_VERTEX_INPUT_ATTRIBUTE_DESCRIPTION_2_EXT, .location = l, .binding = 0,
-                .format = VK_FORMAT_R32G32B32A32_SFLOAT, .offset = 16 * l};
+                .format = VK_FORMAT_R32G32B32A32_SFLOAT, .offset = 16 * l < stride ? 16 * l : 0};
         v->b[v->n_bind++] = (VkVertexInputBindingDescription2EXT){
-            .sType = VK_STRUCTURE_TYPE_VERTEX_INPUT_BINDING_DESCRIPTION_2_EXT, .binding = 0, .stride = MESH_CS_VWORDS * 4,
+            .sType = VK_STRUCTURE_TYPE_VERTEX_INPUT_BINDING_DESCRIPTION_2_EXT, .binding = 0, .stride = stride,
             .inputRate = VK_VERTEX_INPUT_RATE_VERTEX, .divisor = 1};
         return;
     }
@@ -574,6 +596,26 @@ VkShaderModule make_module(const uint32_t *w, uint64_t words) {
     return r == VK_SUCCESS ? m : VK_NULL_HANDLE;
 }
 
+int depth_convert(int minus_w, const GfxShader *sh, const uint32_t **code, uint64_t *words, uint32_t **owned) {
+    if (!minus_w || vk_ctx()->has_depth_clip_control) return 0;
+    uint64_t n = 0;
+    uint32_t *d = spirv_depth_minus_w(*code, *words, &n);
+    if (!d) {
+        const uint8_t *id = gfx_shader_key(sh);
+        rt_log("vk_pipeline: shader %02x%02x%02x%02x%02x%02x%02x%02x: its -1..1 depth cannot be converted (no "
+               "VK_EXT_depth_clip_control): no pipeline", id ? id[0] : 0, id ? id[1] : 0, id ? id[2] : 0,
+               id ? id[3] : 0, id ? id[4] : 0, id ? id[5] : 0, id ? id[6] : 0, id ? id[7] : 0);
+        return -1;
+    }
+    free(*owned);
+    *owned = d, *code = d, *words = n;
+    return 1;
+}
+
+const void *depth_clip_next(const VkPipelineViewportDepthClipControlCreateInfoEXT *clip) {
+    return vk_ctx()->has_depth_clip_control ? clip : NULL;
+}
+
 // ---- pipeline cache table
 
 Pipe *pipe_find(const void *key, size_t size, uint64_t h) {
@@ -598,6 +640,8 @@ Pipe *pipe_add(const void *key, size_t size, uint64_t h, VkPipeline pipeline, co
     p->info.set_layout1 = l ? l->set1 : VK_NULL_HANDLE;
     p->info.push1 = l ? l->push1 : 0;
     p->info.n_sets = l && l->set1 ? 2 : 1;
+    p->info.pc_stages = l ? l->pc_stages : 0;
+    p->info.bl = l && B ? B->bl : 0;   // 1 banks and buffers by row, 2 textures by index too
     if (l) p->info.tpl[0] = l->tpl[0], p->info.tpl[1] = l->tpl[1];
     p->lay = l;
     Pipe **head = &pipes[h % PIPE_BUCKETS];
@@ -760,12 +804,15 @@ static VkPipeline create_mesh(const VkPipeState *s, const GKey *k, const Layout 
     const uint32_t offs[3] = {0, mesh_off, fs_off};
     for (int i = 0; i < 3; i++) {
         if (!sh[i]) continue;
-        uint64_t w;
-        const uint32_t *code = gfx_shader_spirv(sh[i], &w);
-        uint32_t *moved = offs[i] ? spirv_rebind(code, w, offs[i]) : NULL;
-        if (offs[i] && !moved) goto out;
-        mods[i] = make_module(moved ? moved : code, w);   // same length
-        free(moved);
+        uint64_t w, mw;
+        const uint32_t *code = gfx_shader_spirv(sh[i], &w), *mcode = code;   // mcode: converted for -1..1 depth
+        uint32_t *conv = NULL;
+        mw = w;
+        if (i == 1 && depth_convert(k->minus_w, sh[i], &mcode, &mw, &conv) < 0) goto out;
+        uint32_t *moved = offs[i] ? spirv_rebind(mcode, mw, offs[i]) : NULL;
+        if (offs[i] && !moved) { free(conv); goto out; }
+        mods[i] = make_module(moved ? moved : mcode, mw);   // same length
+        free(moved), free(conv);
         if (!mods[i]) goto out;
         st[n] = (VkPipelineShaderStageCreateInfo){.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
                                                   .stage = bits[i], .module = mods[i], .pName = "main"};
@@ -781,7 +828,8 @@ static VkPipeline create_mesh(const VkPipeState *s, const GKey *k, const Layout 
                 dyn[n_dyn++] = P.dyn[i];
     VkPipelineViewportDepthClipControlCreateInfoEXT clip = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_DEPTH_CLIP_CONTROL_CREATE_INFO_EXT,
                                                             .negativeOneToOne = k->minus_w};
-    VkPipelineViewportStateCreateInfo vp = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO, .pNext = &clip};
+    VkPipelineViewportStateCreateInfo vp = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+                                            .pNext = depth_clip_next(&clip)};
     VkPipelineRasterizationProvokingVertexStateCreateInfoEXT pvs = {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_PROVOKING_VERTEX_STATE_CREATE_INFO_EXT,
         .provokingVertexMode = VK_PROVOKING_VERTEX_MODE_LAST_VERTEX_EXT};
@@ -1009,7 +1057,8 @@ VkPipeline create_graphics(const VkPipeState *s, const GKey *k, const Layout *l,
         }
         if (fcode) fm = make_module(fcode, fw);
     }
-    vm = make_module(vcode, vw);
+    int no_depth = depth_convert(k->minus_w, s->vs, &vcode, &vw, &vpatched) < 0;
+    vm = no_depth ? VK_NULL_HANDLE : make_module(vcode, vw);
     free(vpatched), free(fpatched);
     VkPipeline pipe = VK_NULL_HANDLE;
     if (!vm || (s->fs && !fm)) goto out;
@@ -1040,7 +1089,8 @@ VkPipeline create_graphics(const VkPipeState *s, const GKey *k, const Layout *l,
                                                  .topology = class_base[k->topo_class]};
     VkPipelineViewportDepthClipControlCreateInfoEXT clip = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_DEPTH_CLIP_CONTROL_CREATE_INFO_EXT,
                                                             .negativeOneToOne = k->minus_w};
-    VkPipelineViewportStateCreateInfo vp = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO, .pNext = &clip};
+    VkPipelineViewportStateCreateInfo vp = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+                                            .pNext = depth_clip_next(&clip)};
     // NVN's default is the last vertex (SetProvokingVertexMode, nvn_ext.c); Vulkan's is the first.
     VkPipelineRasterizationProvokingVertexStateCreateInfoEXT pvs = {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_PROVOKING_VERTEX_STATE_CREATE_INFO_EXT,
@@ -1245,10 +1295,13 @@ void vk_pipeline_save(void) {
     size_t size = 0;
     void *data = NULL;
     uint64_t t0 = plat_now_ms();
-    if (vkGetPipelineCacheData(P.device, P.cache, &size, NULL) == VK_SUCCESS && size && (data = malloc(size)) &&
-        vkGetPipelineCacheData(P.device, P.cache, &size, data) == VK_SUCCESS) {
+    if (vkGetPipelineCacheData(P.device, P.cache, &size, NULL) == VK_SUCCESS && size && size == cache_written) {
+        rt_log("vk_pipeline: cache unchanged, %zu KB: not written (size asked in %llu ms)", size >> 10,
+               (unsigned long long)(plat_now_ms() - t0));
+    } else if (size && (data = malloc(size)) && vkGetPipelineCacheData(P.device, P.cache, &size, data) == VK_SUCCESS) {
         uint64_t t1 = plat_now_ms();
-        if (!plat_file_write_atomic(P.cache_path, data, size)) rt_log("vk_pipeline: cannot write %s", P.cache_path);
+        if (plat_file_write_atomic(P.cache_path, data, size)) cache_written = size;
+        else rt_log("vk_pipeline: cannot write %s", P.cache_path);
         // one line per save (every 20 s at most): when and how long, against the frame times (#533)
         rt_log("vk_pipeline: cache saved, %zu KB: copy %llu ms, write %llu ms%s", size >> 10,
                (unsigned long long)(t1 - t0), (unsigned long long)(plat_now_ms() - t1), race_scene_on() ? " (in a race)" : "");
@@ -1258,8 +1311,8 @@ void vk_pipeline_save(void) {
 }
 
 // The game never shuts the device down (boot.c and the window end the process), so the cache is saved while it
-// runs: at most every 20 s, outside races, and only after new pipelines were built. New pipeline keys are appended
-// every 2 s.
+// runs: at most every 20 s, outside races, and only after the count of pipelines built changed (cache hits included);
+// vk_pipeline_save then writes it only when its size changed (cache_written). New pipeline keys are appended every 2 s.
 static void autosave_once(void) {
     static uint64_t last_n, last_ms, last_keys;
     if (!P.ready) return;
@@ -1310,6 +1363,7 @@ void vk_pipeline_autosave(void) {
 }
 
 void vk_pipeline_shutdown(void) {
+    gfx_shader_spirv_release_wait();   // mkw --prewarm and the probes end next: not while that thread is in the C heap
     if (!P.ready) return;
     workers_drain();   // jobs point at layouts and Pipe entries freed below
     vk_pipeline_save();

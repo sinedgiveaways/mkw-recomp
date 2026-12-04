@@ -61,6 +61,10 @@ void launcher_player_dir(char *out, size_t cap) {
     player_active_dir(P.base, out, cap);
 }
 
+void launcher_profile_base(char *out, size_t cap) {
+    if (cap) snprintf(out, cap, "%s", P.base);
+}
+
 // The player the next start plays, as player_active_dir resolves it: MKW_PLAYER without a folder means the first one.
 static const Player *active(void) {
     if (!P.n) refresh();
@@ -86,8 +90,8 @@ static void remove_modal(void) {
     ImGui::TextUnformatted(text);
     ImGui::PopTextWrapPos();
     if (ImGui::Button(menu_text(UI_PLAYER_REMOVE))) {
-        if (!strcmp(active_id(), P.removing)) pick("");
         P.failed = !player_remove(P.base, P.removing);
+        if (!P.failed && !strcmp(active_id(), P.removing)) pick("");
         refresh();
         ImGui::CloseCurrentPopup();
     }
