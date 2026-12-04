@@ -10,6 +10,8 @@
 #include "ui/launcher/launcher_backdrop.h"
 #include "ui/launcher/launcher_look.h"
 #define STBI_NO_STDIO
+#define STBI_ONLY_JPEG
+#define STBI_ONLY_PNG
 #include "../../third_party/stb/stb_image.h"   // its implementation is in mods_browse.cpp
 
 extern "C" {

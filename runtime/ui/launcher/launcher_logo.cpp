@@ -1,44 +1,30 @@
 // The start screen's logo and motion (launcher_logo.h), split from launcher.cpp, which keeps the pages. MKW Together:
-// the logo is ui/branding/logo.jpg.
+// the logo is ui/branding/logo.jpg, loaded at runtime from beside the exe.
 #include <math.h>
-#include <stdio.h>
 
 #include <SDL3/SDL.h>
 #include <stdint.h>
 
+#include "ui/launcher/launcher_backdrop.h"
 #include "ui/launcher/launcher_logo.h"
 
-// Own static STB implementation: avoids conflicts with mods_browse.cpp's STB_IMAGE_IMPLEMENTATION
-#define STB_IMAGE_STATIC
-#define STB_IMAGE_IMPLEMENTATION
-#define STBI_ONLY_JPEG
-#define STBI_NO_STDIO
-#include "../../third_party/stb/stb_image.h"
-
-// MKW Together's logo — loaded from ui/branding/logo.jpg beside the exe at runtime,
-// falling back to the embedded data if the file is not found.
+// MKW Together's logo embedded — decoded by launcher_backdrop.cpp's stbi (same TU as STB_IMAGE_IMPLEMENTATION)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wc23-extensions"
-static const unsigned char logo_jpg_embedded[] = {
+static const unsigned char logo_jpg[] = {
 #embed "../branding/logo.jpg"
 };
 #pragma clang diagnostic pop
-static_assert(sizeof logo_jpg_embedded > 10000, "ui/branding/logo.jpg not embedded");
+static_assert(sizeof logo_jpg > 10000, "ui/branding/logo.jpg not embedded");
 
 static SDL_Texture *g_logo_tex;
 static int g_logo_px_w;
 
 void launcher_logo_load(SDL_Renderer *ren) {
-    int iw = 0, ih = 0, comp;
-    unsigned char *px = stbi_load_from_memory(logo_jpg_embedded, (int)sizeof logo_jpg_embedded, &iw, &ih, &comp, 4);
-    if (!px) return;
-    SDL_Surface *s = SDL_CreateSurfaceFrom(iw, ih, SDL_PIXELFORMAT_RGBA32, px, iw * 4);
-    if (s) {
-        g_logo_tex = SDL_CreateTextureFromSurface(ren, s);
-        g_logo_px_w = iw;
-        SDL_DestroySurface(s);
-    }
-    stbi_image_free(px);
+    int w = 0, h = 0;
+    // launcher_jpeg_texture is defined in launcher_backdrop.cpp which owns the STB_IMAGE_IMPLEMENTATION
+    g_logo_tex = launcher_jpeg_texture(ren, logo_jpg, sizeof logo_jpg, 0, &w, &h);
+    g_logo_px_w = w;
 }
 
 void launcher_logo_free(void) {
