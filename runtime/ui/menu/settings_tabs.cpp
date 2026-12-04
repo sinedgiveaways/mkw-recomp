@@ -654,14 +654,19 @@ static void tab_general(float scale) {
         opt_choice("MKW_UI_CONTRAST", UI_MENU_UI_CONTRAST, contrast, 4, UI_MENU_UI_CONTRAST_DESC);
     }
     opt_toggle("MKW_DISCORD", UI_MENU_DISCORD, UI_MENU_DISCORD_DESC);   // core/presence/presence.c
-    // Steam Remote Play Together (steam/steam_rpt.c): always shown; App ID row lets the player set it
+    // Steam Remote Play Together (steam/steam_rpt.c)
     {
         opt_group(UI_MENU_GROUP_RPT);
-        {
-            const char *appid = steam_rpt_app_id();
-            const char *display = appid && *appid ? appid : menu_text(UI_MENU_RPT_APPID_OFF);
-            opt_info("##rpt_appid", menu_text(UI_MENU_RPT_APPID), display, UI_MENU_RPT_APPID_DESC);
-        }
+        // App ID: off (empty) or auto — set via mkw.ini steam_appid = auto
+        static const char *const appid_vals[] = {"", "auto"};
+        static const char *const appid_names[] = {nullptr, nullptr};
+        (void)appid_names;
+        // Show as a two-choice toggle: Off / Automatic
+        static const UiTextId appid_ids[] = {UI_MENU_RPT_APPID_OFF, UI_MENU_RPT_APPID_AUTO};
+        opt_choice_list("MKW_STEAM_APPID", UI_MENU_RPT_APPID, appid_vals,
+                        (const char *const[]){menu_text(UI_MENU_RPT_APPID_OFF), menu_text(UI_MENU_RPT_APPID_AUTO)},
+                        2, UI_MENU_RPT_APPID_DESC, *cfg_value("MKW_STEAM_APPID") ? 1 : 0);
+        (void)appid_ids;
         if (*steam_rpt_app_id()) {
             int rpt = steam_rpt_state();
             if (rpt == STEAM_RPT_READY) {
@@ -678,8 +683,6 @@ static void tab_general(float scale) {
             } else {
                 opt_text(UI_MENU_RPT_NEED_APPID);
             }
-        } else {
-            opt_text(UI_MENU_RPT_NEED_APPID);
         }
     }
     // Browser stream (stream/stream_win.c) — Windows only; linux_stream.c returns 0 for webplay_available
