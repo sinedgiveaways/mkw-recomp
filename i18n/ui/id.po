@@ -4597,3 +4597,24 @@ msgstr ""
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr ""
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr "Multipemain lokal untuk %d pemain: %d kontroler terhubung. Main sekarang atau undang teman?"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "Main dengan kontroler yang terhubung"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "Pilih mode lagi untuk memulai balapan."
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr ""
+"Daftar undangan Steam terbuka: setelah temanmu bergabung, pilih mode lagi (dengan lebih banyak "
+"pemain untuk mereka)."

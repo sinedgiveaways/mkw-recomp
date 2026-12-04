@@ -16,7 +16,7 @@ Together (sinedgiveaways/Orbitals-Together @ 9294b3b), which adapted it from MTF
 How it flows:
 
 - Start (F1 > General) starts the stream, and so does **Friend in a browser (copy a link)** in the question local
-  multiplayer asks with too few controllers (`steam/steam_rpt.c` `steam_rpt_multiplayer`, Steam or not). When `cloudflared` prints its address, the link goes to the clipboard and a
+  multiplayer asks (with too few controllers, and in MKW Together with one for every player too) (`steam/steam_rpt.c` `steam_rpt_multiplayer`, Steam or not). When `cloudflared` prints its address, the link goes to the clipboard and a
   notice shows it.
 - The friend opens the link: the page connects back over a WebSocket; `input_remote_attach` gives them the first free
   player, or the notice says every player already has a controller. The host then picks local multiplayer: the

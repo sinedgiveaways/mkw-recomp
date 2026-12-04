@@ -4356,3 +4356,22 @@ msgstr "好友已連線"
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr "失敗（見記錄）"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr "%d 人本機多人遊戲：已連接 %d 個控制器。現在開始，還是邀請好友？"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "使用已連接的控制器遊玩"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "再次選擇模式即可開始比賽。"
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr "Steam 邀請清單已開啟：好友加入後，再次選擇模式（為他們增加玩家人數）。"

@@ -170,16 +170,20 @@ static void ov_controller_support(Cpu *c) {
     int have = 0;
     while (have < hi && (mask >> have & 1)) have++;   // players 1..have, without a gap
     int players = have >= lo ? have : 0;
+    // Remote Play Together (steam/steam_rpt.h): picking local multiplayer asks how the other players join, or opens the
+    // Steam invite list. It does not wait here for the answer or the guests: the game thread blocked in the applet
+    // would present no frame, so neither the menu, the overlay nor the guests' stream would move; the player picks the
+    // mode again afterwards. 2: asked with a controller for every player (MKW Together): the game goes back too.
+    int asked = steam_rpt_multiplayer(lo, have);
+    if (asked == 2) players = 0;
     plat_mutex_lock(&lock);
     if (players) multi = players > 1, disconnected = 0;
     uint32_t selected = pad_id();
     plat_mutex_unlock(&lock);
     rt_log("hid: controller applet asks for %d-%d players, %d with a controller: %d players%s", arg[0], arg[1], have,
-           players, players ? "" : " (connect more controllers: the game takes it as closed)");
-    // Remote Play Together (steam/steam_rpt.h): picking local multiplayer opens the Steam invite list. It does not wait
-    // here for the guests: the game thread blocked in the applet would present no frame, so neither the overlay nor
-    // the guests' stream would move; the player picks the mode again once the friends' controllers are in.
-    if (steam_rpt_multiplayer(lo, have)) {
+           players, asked == 2 ? " (asked how the others join: the game goes back)"
+                    : players ? "" : " (connect more controllers: the game takes it as closed)");
+    if (asked) {
     } else if (!players) {   // the game goes back to its title without a word (#106, #160): say why on screen
         char text[256];
         snprintf(text, sizeof text, menu_text(UI_NOTICE_PADS_MISSING), lo, have);

@@ -4638,3 +4638,25 @@ msgstr "amico connesso"
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr "non riuscito (vedi il log)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr ""
+"Multigiocatore locale per %d giocatori: %d controller collegati. Giocare ora o invitare amici?"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "Gioca con i controller collegati"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "Scegli di nuovo la modalità per avviare la gara."
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr ""
+"L'elenco inviti di Steam è aperto: quando i tuoi amici sono entrati, scegli di nuovo la modalità "
+"(con più giocatori per loro)."

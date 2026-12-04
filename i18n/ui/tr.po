@@ -4605,3 +4605,24 @@ msgstr "arkadaş bağlandı"
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr "başarısız (günlüğe bak)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr "%d oyunculu yerel çok oyunculu: %d kumanda bağlı. Şimdi oyna mı, arkadaş davet et mi?"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "Bağlı kumandalarla oyna"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "Yarışı başlatmak için modu yeniden seç."
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr ""
+"Steam davet listesi açık: arkadaşların katıldığında modu yeniden seç (onlar için daha fazla "
+"oyuncuyla)."

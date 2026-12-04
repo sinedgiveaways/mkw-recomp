@@ -4657,3 +4657,26 @@ msgstr "laguna konektatuta"
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr "huts egin du (ikusi erregistroa)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr ""
+"Tokiko jokalari anitz %d jokalarirentzat: %d kontrolagailu konektatuta. Orain jokatu ala lagunak "
+"gonbidatu?"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "Jokatu konektatutako kontrolagailuekin"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "Aukeratu berriro modua lasterketa hasteko."
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr ""
+"Steam-en gonbidapen zerrenda irekita dago: lagunak sartu direnean, aukeratu berriro modua "
+"(jokalari gehiagorekin haientzat)."

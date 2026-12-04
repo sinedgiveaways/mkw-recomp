@@ -130,8 +130,9 @@ join:
 
 B or Esc closes the question without choosing. Either way the game goes back to its menu first, as it does without
 Steam: the game does not wait inside its controller screen, because the picture (and with it the overlay and your
-friends' stream) would freeze meanwhile. With a controller for every player, the game starts at once, with no
-question. `steam_invite` in `mkw.ini` changes this: `ask` (the default) as above; `auto` opens the invite list without
+friends' stream) would freeze meanwhile. With a controller for every player, the same question comes, with
+**Play with the connected controllers** as its first answer: pick the mode again and the race starts (for 10 minutes
+after an answer, picking the mode with a controller for every player starts the game without asking again). `steam_invite` in `mkw.ini` changes this: `ask` (the default) as above; `auto` opens the invite list without
 asking while no friend has joined yet or controllers are missing; `always` opens it every time; `off` never asks nor
 opens it.
 

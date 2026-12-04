@@ -4601,3 +4601,24 @@ msgstr "друг підключений"
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr "помилка (див. журнал)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr "Локальна гра на %d гравців: під'єднано контролерів: %d. Грати зараз чи запросити друзів?"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "Грати з під'єднаними контролерами"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "Виберіть режим ще раз, щоб почати гонку."
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr ""
+"Список запрошень Steam відкрито: коли друзі приєднаються, виберіть режим ще раз (з більшою "
+"кількістю гравців для них)."

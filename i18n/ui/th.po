@@ -4535,3 +4535,24 @@ msgstr "เพื่อนเชื่อมต่อแล้ว"
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr "ล้มเหลว (ดูบันทึก)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr "เล่นหลายคนในเครื่องสำหรับ %d คน: เชื่อมต่อคอนโทรลเลอร์ %d ตัว เล่นเลยหรือเชิญเพื่อน?"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "เล่นด้วยคอนโทรลเลอร์ที่เชื่อมต่ออยู่"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "เลือกโหมดอีกครั้งเพื่อเริ่มการแข่ง"
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr ""
+"รายการเชิญของ Steam เปิดอยู่: เมื่อเพื่อนเข้าร่วมแล้ว ให้เลือกโหมดอีกครั้ง "
+"(เพิ่มจำนวนผู้เล่นสำหรับเพื่อน)"

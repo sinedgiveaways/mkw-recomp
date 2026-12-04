@@ -16,6 +16,9 @@ measurements and diagnostics, and what is off by default with the reason); the s
   targets in VRAM, faster 4-player split screen, DLSS and FSR 3.1, HDR, racing wheels, 2880p, saves backed up before an
   update, more languages and a package for CPUs without AVX2 (`-noavx2` zip). The Windows program is still
   `mkw-together.exe`. See the 0.1.16 to 0.1.23 sections below for each change.
+- **Local multiplayer asks how the others join even with a controller for every player**: Play with the connected
+  controllers, Steam Remote Play Together or a friend in a browser. The game goes back to its menu after the answer;
+  picking the mode again starts the race (without a second question for 10 minutes).
 - **Remote players follow the new input thread**: a Remote Play guest's keyboard or a browser's gamepad is read
   beside the gamepads that 0.1.22's input thread samples; a controller that Steam Input hides behind a virtual
   gamepad (0.1.23's #882) is no longer counted as a pad seen directly when telling a host's virtual gamepad from a

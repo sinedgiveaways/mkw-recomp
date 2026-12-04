@@ -4624,3 +4624,25 @@ msgstr "amic connectat"
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr "error (mira el registre)"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr ""
+"Multijugador local per a %d jugadors: %d comandaments connectats. Jugar ara o convidar amics?"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "Jugar amb els comandaments connectats"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "Torna a triar el mode per començar la cursa."
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr ""
+"La llista d'invitacions de Steam és oberta: quan els teus amics s'hi hagin unit, torna a triar el "
+"mode (amb més jugadors per a ells)."

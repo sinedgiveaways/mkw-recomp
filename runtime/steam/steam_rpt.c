@@ -165,14 +165,26 @@ void steam_rpt_request_link(void) {
 // The answer to steam_rpt_multiplayer's choice (present path, menu_choice): its button index, -1 none; choice_kind maps
 // each shown button to CHOICE_LOCAL, CHOICE_STEAM or CHOICE_BROWSER (MKW Together: Steam's button only while Steam is
 // ready). Either way the game went back to its menu; the notice says what to do before picking the mode again.
-enum { CHOICE_LOCAL, CHOICE_STEAM, CHOICE_BROWSER };
-static volatile int32_t choice_need, choice_have, choice_kind[3];
+// With a controller for every player (MKW Together), the same question is asked; the answer lets the next request
+// within ANSWER_SKIP_S start the game at once (answered_s), so picking the mode again plays.
+enum { CHOICE_LOCAL, CHOICE_STEAM, CHOICE_BROWSER, ANSWER_SKIP_S = 600 };
+static volatile int32_t choice_need, choice_have, choice_kind[3], answered_s;
+static int32_t now_s(void) { return (int32_t)(plat_now_ns() / 1000000000ull); }
 static void choice_done(int index, void *ctx) {
     (void)ctx;
     int need = plat_cas32(&choice_need, 0, 0), have = plat_cas32(&choice_have, 0, 0);
     int choice = index >= 0 && index < 3 ? plat_cas32(&choice_kind[index], 0, 0) : -1;
+    int ready = have >= need;   // every player had a controller: the question only offered friends
+    if (choice >= 0) plat_xchg32(&answered_s, now_s() | 1);   // never 0: 0 is "not answered"
     char text[256];
-    if (choice == CHOICE_BROWSER) {   // stream/stream_win.c: its notices give the link and say when the friend is in
+    if (ready && choice == CHOICE_LOCAL) {
+        rt_log("steam: local multiplayer: play with the connected controllers chosen");
+        menu_notice(menu_text(UI_NOTICE_RPT_AGAIN), 8);
+    } else if (ready && choice == CHOICE_STEAM) {
+        rt_log("steam: local multiplayer: Remote Play Together chosen (every player has a controller): invite list");
+        steam_rpt_invite();
+        menu_notice(menu_text(UI_NOTICE_RPT_INVITE_READY), 10);
+    } else if (choice == CHOICE_BROWSER) {   // stream/stream_win.c: its notices give the link and say when the friend is in
         rt_log("steam: local multiplayer: a friend in a browser chosen: starting the browser stream");
         webplay_start();
     } else if (choice == CHOICE_STEAM) {
@@ -194,23 +206,30 @@ int steam_rpt_multiplayer(int need, int have) {
     int browser = webplay_available();   // MKW Together: a friend in a browser (stream/stream.h), Steam or not
     if (!steam && !browser) return 0;
     int missing = have < need;
-    // ask (default; the only way without Steam): with too few controllers the player chooses how the others join,
-    // local controllers, Steam's invite list or a browser's link; with one each the game starts at once, local or with
-    // friends already in
+    // ask (default; the only way without Steam): the player chooses how the others join, local controllers, Steam's
+    // invite list or a browser's link. MKW Together asks with a controller for every player too (the game then goes
+    // back, returned 2), unless a question was answered in the last ANSWER_SKIP_S: that request starts the game
     if (!steam || !mode || !*mode || !strcmp(mode, "ask")) {
-        if (!missing) return 0;
+        if (!missing) {
+            int32_t was = plat_xchg32(&answered_s, 0);
+            if (was && now_s() - was <= ANSWER_SKIP_S) {
+                rt_log("steam: local multiplayer for %d players, all with a controller: answered before, the game starts", need);
+                return 0;
+            }
+        }
         plat_xchg32(&choice_need, need);
         plat_xchg32(&choice_have, have);
         char title[320];
-        snprintf(title, sizeof title, menu_text(UI_MENU_RPT_CHOICE), need, have);
+        snprintf(title, sizeof title, menu_text(missing ? UI_MENU_RPT_CHOICE : UI_MENU_RPT_CHOICE_READY), need, have);
         const char *labels[3];
         int n = 0;
-        plat_xchg32(&choice_kind[n], CHOICE_LOCAL), labels[n++] = menu_text(UI_MENU_RPT_CHOICE_LOCAL);
+        plat_xchg32(&choice_kind[n], CHOICE_LOCAL),
+            labels[n++] = menu_text(missing ? UI_MENU_RPT_CHOICE_LOCAL : UI_MENU_RPT_CHOICE_PLAY);
         if (steam) plat_xchg32(&choice_kind[n], CHOICE_STEAM), labels[n++] = menu_text(UI_MENU_RPT_CHOICE_STEAM);
         if (browser) plat_xchg32(&choice_kind[n], CHOICE_BROWSER), labels[n++] = menu_text(UI_MENU_RPT_CHOICE_BROWSER);
         int shown = menu_choice(title, labels, n, choice_done, NULL);
-        if (shown) return 1;   // shown, or one is up already: the answer's notice comes then
-        if (!steam) return 0;   // the caller's notice: connect more controllers
+        if (shown) return missing ? 1 : 2;   // shown, or one is up already: the answer's notice comes then
+        if (!missing || !steam) return 0;   // not asked: the game starts, or the caller's notice (connect controllers)
         rt_log("steam: local multiplayer: the menu cannot ask: as steam_invite = auto");
     }
     // auto: the invite list opens while no guest has joined yet or controllers are missing; once friends are in and

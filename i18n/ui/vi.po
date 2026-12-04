@@ -4578,3 +4578,23 @@ msgstr ""
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr ""
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr "Chơi nhiều người tại chỗ cho %d người: đã kết nối %d tay cầm. Chơi ngay hay mời bạn bè?"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "Chơi với các tay cầm đã kết nối"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "Chọn lại chế độ để bắt đầu cuộc đua."
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr ""
+"Danh sách mời của Steam đang mở: khi bạn bè đã vào, hãy chọn lại chế độ (thêm người chơi cho họ)."

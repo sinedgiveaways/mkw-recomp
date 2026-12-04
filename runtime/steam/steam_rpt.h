@@ -48,7 +48,9 @@ int steam_rpt_invite_failed(void);
 // overlay's invite list, the browser starts the stream and copies its link, each answer shows a notice saying what
 // to do next. auto opens the
 // invite list without asking (at most every 3 s) while no guest has joined or controllers are missing, always on every
-// such request, off never. Returns 1 when it asked or showed its notice (the caller shows none of its own). Any thread.
+// such request, off never. Returns 1 when it asked or showed its notice (the caller shows none of its own). MKW Together:
+// ask also asks when every player has a controller (play now, or invite friends) and then returns 2: the caller hands
+// out no players, so the game goes back and the next pick of the mode, after the answer, starts it. Any thread.
 int steam_rpt_multiplayer(int need, int have);
 
 // Steam Input's virtual gamepad (Valve's USB vendor id and the virtual pad's product id, as SDL's

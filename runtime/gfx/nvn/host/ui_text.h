@@ -412,7 +412,10 @@ typedef enum {
     // its rows in the General tab: the group, Start / copy the link with its state, Stop
     UI_MENU_GROUP_STREAM, UI_MENU_STREAM_START, UI_MENU_STREAM_START_DESC, UI_MENU_STREAM_STOP, UI_MENU_STREAM_STOP_DESC,
     UI_MENU_STREAM_OFF, UI_MENU_STREAM_STARTING, UI_MENU_STREAM_READY, UI_MENU_STREAM_PLAYING, UI_MENU_STREAM_FAILED,
-    UI_MENU_LAST_ID = UI_MENU_STREAM_FAILED,
+    // the same question with a controller for every player (MKW Together): READY "%d ... %d" (players, controllers),
+    // its first button that plays at once; the notices after that button and after Remote Play's
+    UI_MENU_RPT_CHOICE_READY, UI_MENU_RPT_CHOICE_PLAY, UI_NOTICE_RPT_AGAIN, UI_NOTICE_RPT_INVITE_READY,
+    UI_MENU_LAST_ID = UI_NOTICE_RPT_INVITE_READY,
     UI_TEXT_COUNT
 } UiTextId;
 

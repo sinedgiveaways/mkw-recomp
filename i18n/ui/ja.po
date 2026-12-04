@@ -4396,3 +4396,22 @@ msgstr "フレンド接続中"
 msgctxt "UI_MENU_STREAM_FAILED"
 msgid "failed (see the log)"
 msgstr "失敗（ログを参照）"
+
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_MENU_RPT_CHOICE_READY"
+msgid "Local multiplayer for %d players: %d controllers connected. Play now, or invite friends?"
+msgstr "%d人のローカル対戦：接続中のコントローラー %d台。今すぐ遊ぶ？それともフレンドを招待する？"
+
+msgctxt "UI_MENU_RPT_CHOICE_PLAY"
+msgid "Play with the connected controllers"
+msgstr "接続中のコントローラーで遊ぶ"
+
+msgctxt "UI_NOTICE_RPT_AGAIN"
+msgid "Pick the mode again to start the race."
+msgstr "もう一度モードを選ぶとレースが始まります。"
+
+msgctxt "UI_NOTICE_RPT_INVITE_READY"
+msgid ""
+"Steam's invite list is open: once your friends have joined, pick the mode again (with more "
+"players for them)."
+msgstr "Steamの招待リストを開きました。フレンドが参加したら、もう一度モードを選んでください（フレンドの分だけ人数を増やして）。"
