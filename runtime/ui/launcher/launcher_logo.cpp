@@ -8,14 +8,14 @@
 #include "ui/launcher/launcher_backdrop.h"
 #include "ui/launcher/launcher_logo.h"
 
-// MKW Together's logo embedded — decoded by launcher_backdrop.cpp's stbi (same TU as STB_IMAGE_IMPLEMENTATION)
+// MKW Together's logo embedded as PNG (lossless, stbi PNG decoder is simpler than JPEG)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wc23-extensions"
 static const unsigned char logo_jpg[] = {
-#embed "../branding/logo.jpg"
+#embed "../branding/logo.png"
 };
 #pragma clang diagnostic pop
-static_assert(sizeof logo_jpg > 10000, "ui/branding/logo.jpg not embedded");
+static_assert(sizeof logo_jpg > 10000, "ui/branding/logo.png not embedded");
 
 static SDL_Texture *g_logo_tex;
 static int g_logo_px_w;
