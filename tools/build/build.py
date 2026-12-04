@@ -390,6 +390,7 @@ def ninja_file(target: Target, gen: Path | None, out: Path, rt_extra: list[str],
         ),  # fmt: skip
         f"rule rc\n  command = {target.windres} -O coff -I {out / 'rt/platform'} $in -o $out\n  description = rc $in",
         f"rule icon\n  command = {sys.executable} $in $out\n  description = icon $out",
+        f"rule icon_copy\n  command = {sys.executable} -c \"import shutil,sys; shutil.copy(sys.argv[1],sys.argv[2])\" $in $out\n  description = icon_copy $out",
     ]
     libs = []
     for mod in () if runtime_only else gen_modules(gen):
@@ -413,9 +414,13 @@ def ninja_file(target: Target, gen: Path | None, out: Path, rt_extra: list[str],
         lines.append(f"build {obj}: {'rtcxx' if src.suffix == '.cpp' else 'rtcc'} {src}")
     if target.windres:  # windres writes no depfile: the manifest and the icon it embeds are listed by hand
         rc = RUNTIME / "platform/mkw.rc"
-        ico = out / "rt/platform/mkw.ico"  # drawn by tools/build/icon.py, never committed
+        ico = out / "rt/platform/mkw.ico"  # drawn by tools/build/icon.py, or branding/icon.ico if present
         rt_objs.append(str(out / "rt/platform/mkw_rc.o"))
-        lines.append(f"build {ico}: icon {ROOT / 'tools/build/icon.py'}")
+        branding_ico = RUNTIME / "ui/branding/icon.ico"
+        if branding_ico.exists():
+            lines.append(f"build {ico}: icon_copy {branding_ico}")
+        else:
+            lines.append(f"build {ico}: icon {ROOT / 'tools/build/icon.py'}")
         lines.append(f"build {rt_objs[-1]}: rc {rc} | {rc.with_suffix('.manifest')} {ico}")
     if not dist:
         lines.append(f"build {target.exe}: link {' '.join(rt_objs)} {' '.join(libs)}")
