@@ -20,25 +20,13 @@ void input_wheel_map(void);
 // script. Each other player is one more gamepad, in connection order, plus the script's "p<N>" lines; MKW_VIRTUAL_PADS=N
 // attaches N virtual gamepads at start to try it without controllers. Any thread.
 enum { INPUT_MAX_PLAYERS = 8 };
+// Players a and b (index 0-7) trade gamepads, live: either may have none. 0 and nothing done when neither has one, for a bad
+// index, and for player 1 with MKW_PAD_P2 (theirs is the keyboard). Until the game closes. Any thread.
+int input_pad_swap(int a, int b);
+// 1 when player p's gamepad could go to the player before (a row of the menu's Controls tab).
+int input_pad_can_move_up(int p);
 uint32_t input_player_mask(void);   // bit k: player k + 1 has a controller; bit 0 always (the keyboard)
 void input_poll_player(int player, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry);
-// Remote keyboards (steam/steam_rpt.c: a Steam Remote Play Together guest's keys): a player 2-8 fed by keys instead of
-// a gamepad, through the keyboard table of input_map.c. input_remote_attach takes the first player with neither a
-// gamepad nor a remote keyboard, -1 when none is free; input_remote_key holds or releases a key (input_map.h KEY_*);
-// input_remote_detach frees the player. Any thread.
-int input_remote_attach(void);
-// Players 2-8 on a Remote Play guest's gamepad: a Steam virtual gamepad, or one opened while a guest was connected
-// (steam_rpt.c gives a guest's keyboard a player only while there are more guests than these). Any thread.
-int input_guest_pads(void);
-void input_remote_detach(int player);
-void input_remote_key(int player, int key, int down);
-// A remote player's gamepad (stream/stream_win.c: the browser's): buttons in input_map.h's B_A..B_DOWN order and the
-// two sticks (-32767..32767, up positive), held until the next call; after 500 ms without one it reads as released
-// (a dropped connection leaves nothing held). Only for a player input_remote_attach gave. Any thread.
-void input_remote_pad(int player, uint32_t buttons, int lx, int ly, int rx, int ry);
-// The key id (input_map.h KEY_*) of a USB HID keyboard usage (page 7: SDL scancodes, Steam Remote Play's scancodes);
-// 0 for a usage without one. Any thread.
-int input_key_of_usb(int usage);
 // The in-game menu (ui/menu/menu.h): input_menu(1) when it opens (input_poll reports nothing, the cursor is released), (0) when
 // it closes (nothing until every button and stick direction is released). Independent of input_block.
 void input_menu(int open);
@@ -48,9 +36,19 @@ void input_menu(int open);
 // sticks are lx, ly, rx, ry. Returns 1 in the poll where the shortcut goes down (toggle the menu once).
 int input_menu_gate(int *held, int menu_open, uint64_t *buttons, int32_t sticks[4], int guide);
 int input_overlay_gate(int *held, uint64_t *buttons);   // L3+R3: 1 in the poll both go down
+// The hacks' pairs on the controller (MKW_HACK_PAD: Minus or L3 with ZR, ZL, R; input_map.c): consumed while latched,
+// on[HACK_KEY_*] the hacks that listen; returns the HACK_KEY_* bits down. input_pad_hack: that key on player 1's
+// controller now, read here when the game has stopped polling (frozen in its present).
+uint32_t input_hack_gate(int latch[3], uint64_t *buttons, const int on[3]);
+int input_pad_hack(int which);
 int input_script_inject(const char *line);   // MKW_CTL: "<ticks from now> <button> [hold]", 1 when queued
 void input_script_phase(const char *node);   // seqwatch.c: a phase started (script lines "<node>+<ticks> ...")
 int input_pad_read(uint64_t *buttons, int32_t *lx, int32_t *ly);
+// A plugin's overlay took (1) or gave back (0) the input (MkwPluginApi.overlay_capture): as input_menu, and the pad's
+// menu shortcuts are off meanwhile. input_pad_state: the gamepad alone for that overlay, both sticks (lx, ly, rx, ry)
+// and the Guide button; 0 without a connected gamepad.
+void input_plugin(int on);
+int input_pad_state(uint64_t *buttons, int32_t sticks[4], int *guide);
 // The device the player used last (a press, or a stick moved): the button icons follow it (ui/glyphs/glyphs.c). Before any
 // input, the gamepad when one is connected. Any thread.
 enum { INPUT_DEVICE_KEYBOARD = 1, INPUT_DEVICE_PAD = 2 };
@@ -77,8 +75,9 @@ int input_capture(int reset, int *id);
 uint32_t input_key_char(int key);
 // F8, the flight recorder's key (no KEY_ id), held while the game window is in front.
 int input_flight_key(void);
-// The hacks' keys (core/hacks/), held while the game window is in front: F2 turbo, F3 freeze, F4 one frame on.
-enum { HACK_KEY_TURBO, HACK_KEY_FREEZE, HACK_KEY_STEP };
+// The hacks' keys (core/hacks/), held while the game window is in front: F2 turbo, F3 freeze, F4 one frame on, F5
+// pause; or the pairs of the first three on player 1's controller (input_pad_hack).
+enum { HACK_KEY_TURBO, HACK_KEY_FREEZE, HACK_KEY_STEP, HACK_KEY_PAUSE };
 int input_hack_key(int which);
 
 // Mouse camera and cursor (input_sdl.c, window thread). input_cursor_suspend(1) releases the cursor around an F11
@@ -108,6 +107,12 @@ const char *input_power_text(const InputPower *p, char *out, int out_size);
 void input_power_start(void);
 // The game's gamepad input is up (SDL gamepads opened by input.c): not on the start screen, which reads SDL itself.
 int input_gamepads_running(void);
+// A gamepad arrived or left (SDL_EVENT_GAMEPAD_ADDED/REMOVED): the start screen calls this from its event loop so the
+// settings follow hotplug the same way; a no-op unless the gamepads are running (hotplug alone never starts them).
+void input_hotplug(void);
+// Before the start screen's SDL_Quit: the pads' thread (MKW_INPUT_THREAD) stopped and joined; the game's next poll
+// starts it again.
+void input_pads_stop(void);
 // input.c, for input_power.c: SDL's SDL_PowerState of the player's gamepad (-2 none), its name, joystick id and percent.
 int input_pad_power_sdl(int player, char *name, size_t name_size, uint32_t *id, int *percent);
 
@@ -142,3 +147,21 @@ MotionFusion *motion_player(int player);   // player 0-7's gamepad's, fed by inp
 void motion_feed(MotionFusion *m, const double acc_g[3], const double gyro_rad_s[3], uint64_t now_ns);
 int motion_read(MotionFusion *m, MotionState *out, int max, uint64_t now_ns);   // newest first; 0 = none in 200 ms
 void motion_restart(MotionFusion *m);   // angle and direction start over at the next sample
+
+// Remote keyboards (steam/steam_rpt.c: a Steam Remote Play Together guest's keys): a player 2-8 fed by keys instead of
+// a gamepad, through the keyboard table of input_map.c. input_remote_attach takes the first player with neither a
+// gamepad nor a remote keyboard, -1 when none is free; input_remote_key holds or releases a key (input_map.h KEY_*);
+// input_remote_detach frees the player. Any thread.
+int input_remote_attach(void);
+// Players 2-8 on a Remote Play guest's gamepad: a Steam virtual gamepad, or one opened while a guest was connected
+// (steam_rpt.c gives a guest's keyboard a player only while there are more guests than these). Any thread.
+int input_guest_pads(void);
+void input_remote_detach(int player);
+void input_remote_key(int player, int key, int down);
+// A remote player's gamepad (stream/stream_win.c: the browser's): buttons in input_map.h's B_A..B_DOWN order and the
+// two sticks (-32767..32767, up positive), held until the next call; after 500 ms without one it reads as released
+// (a dropped connection leaves nothing held). Only for a player input_remote_attach gave. Any thread.
+void input_remote_pad(int player, uint32_t buttons, int lx, int ly, int rx, int ry);
+// The key id (input_map.h KEY_*) of a USB HID keyboard usage (page 7: SDL scancodes, Steam Remote Play's scancodes);
+// 0 for a usage without one. Any thread.
+int input_key_of_usb(int usage);
