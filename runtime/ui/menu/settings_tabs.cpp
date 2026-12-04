@@ -683,7 +683,7 @@ static void tab_general(float scale) {
             }
             (void)note;
         } else if (ws == WEBPLAY_STARTING) {
-            opt_note(UI_MENU_STREAM_STARTING);
+            opt_text(UI_MENU_STREAM_STARTING);
         } else {
             char buf[64];
             int nc = webplay_clients();
