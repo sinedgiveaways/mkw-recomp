@@ -37,8 +37,9 @@ inline std::string repo() {
     const char *r = getenv("MKW_UPDATE_REPO");
     return r && *r ? r : "sinedgiveaways/mkw-remote-together";
 }
-// Where a new bug report goes, and whose issue bot numbers a known problem: the project's issues.
-inline const char *report_repo() { return "adriadam10/mkw-recomp"; }
+// Where a new bug report goes (MKW Together's, as launcher.cpp's), and whose issue bot numbers a known problem
+// (upstream's: lastrun.py's signatures are its issues).
+inline const char *report_repo() { return "sinedgiveaways/mkw-remote-together"; }
 inline const char *known_repo() { return "adriadam10/mkw-recomp"; }
 
 // plat_open_url, not SDL_OpenURL: from the AppImage the browser starts without the AppImage's libraries
