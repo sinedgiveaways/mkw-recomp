@@ -6,7 +6,13 @@ its issue, #N), `### Tested` (what was run from the packages before publishing) 
 From 0.1.19, `### Changes` has `#### For players` (what a player sees) and `#### For developers` (small optimisations,
 measurements and diagnostics, and what is off by default with the reason); the summary only says what matters most.
 
-## Unreleased
+## 0.10
+
+MKW Together 0.10: built on mkw-recomp 0.1.23 (was 0.1.15), with Mario Kart World 1.9.0, the Windows 11 crash at
+start and the 1.8.0 memory leak fixed, faster split screen and a package for CPUs without AVX2. Local multiplayer now
+offers Steam Remote Play Together and the browser even when every player has a controller, and the browser stream has
+quality settings (resolution, bit rate, 30 or 60 frames a second). Add to Steam is gone from the start screen. 0.9 offers
+the update on its start screen; it sets up again what the new version changed, which can take a while.
 
 ### Changes
 
@@ -15,7 +21,7 @@ measurements and diagnostics, and what is off by default with the reason); the s
   setup that no longer stops at `spec.py failed`, the AMD menu crash and slow start, small GPUs keeping their render
   targets in VRAM, faster 4-player split screen, DLSS and FSR 3.1, HDR, racing wheels, 2880p, saves backed up before an
   update, more languages and a package for CPUs without AVX2 (`-noavx2` zip). The Windows program is still
-  `mkw-together.exe`. See the 0.1.16 to 0.1.23 sections below for each change.
+  `mkw-together.exe`. Each change: [mkw-recomp's releases 0.1.16 to 0.1.23](https://github.com/adriadam10/mkw-recomp/releases).
 - **Local multiplayer asks how the others join even with a controller for every player**: Play with the connected
   controllers, Steam Remote Play Together or a friend in a browser. The game goes back to its menu after the answer;
   picking the mode again starts the race (without a second question for 10 minutes).
@@ -30,14 +36,14 @@ measurements and diagnostics, and what is off by default with the reason); the s
   gamepad (0.1.23's #882) is no longer counted as a pad seen directly when telling a host's virtual gamepad from a
   guest's.
 
-- **Steam Remote Play Together, off by default**: friends who are not in the room join local multiplayer through Steam,
-  which streams the window and the sound; each guest's controller, or keyboard when they have none, becomes the next
-  player. mkw runs under the App ID of a Steam game you own that supports Remote Play Together (RetroArch, 1118310, is
-  free): `steam_appid` in `mkw.ini`, or Settings > General, where an App ID can be typed and is kept in a list.
-  Picking local multiplayer with too few controllers asks whether the other players connect controllers or join over
-  Steam. Steam's library (`steam_api64.dll`, `libsteam_api.so`) is not in the release: [Get Steam's
-  library](docs/guides/remote-play.md#get-steams-library) says where to download it and where to put it. Set-up and the App
-  IDs tried: [docs/guides/remote-play.md](docs/guides/remote-play.md).
+### Tested
+
+- Played by the owner on Windows with the test builds 0.10-test1 to 0.10-test4 (04/12/2026): the setup of a 1.9.0
+  dump and a race; local multiplayer with two controllers and its question (play now, Steam Remote Play Together, a
+  friend in a browser); the browser stream at the new resolutions and bit rates; the start screen without Add to
+  Steam and with MKW Together's icon.
+- Checked from the packages: the update check asks sinedgiveaways/mkw-remote-together, 0.9 is offered 0.10, and a
+  `-noavx2` install is offered the `-noavx2` zip (simulated; the real update is seen once 0.10 is published).
 
 ## 0.9
 
