@@ -17,6 +17,8 @@
 #include "cfg.h"
 #include "host.h"
 #include "input.h"
+#include "wheel.h"
+#include "renhdrum_host.h"
 #include "ov.h"
 #include "platform/platform.h"
 #include "steam_rpt.h"
@@ -337,22 +339,35 @@ static float light_share(float f) { return f > 160 ? (f < 320 ? log2f(f / 160) :
 // motor. A side the game has not updated for 250 ms is silent. Each send lasts 250 ms and is renewed every 50 ms while
 // the game streams, so the pad stops by itself when the game stops sending (pause, freeze). Under vib_lock.
 static void rumble_update(int player, uint64_t now) {
-    float heavy = 0, light = 0;
+    float heavy = 0, light = 0, heavy_hz = 160, light_hz = 320;
     rumble_cfg();
-    for (int s = player * 2; s < player * 2 + 2 && vib_allowed; s++) {
+    // RenHDrum plays player 1's gamepad from the raw values (renhdrum_send): the motors stay silent while it does
+    int motors = vib_allowed && !(player == 0 && renhdrum_claims());
+    for (int s = player * 2; s < player * 2 + 2 && motors; s++) {
         if (!vib_at[s] || now - vib_at[s] > RUMBLE_STALE_NS) continue;
         const VibrationValue *v = &vib_last[s];
         float al = clamp01(v->amp_low), ah = clamp01(v->amp_high), sl = light_share(v->freq_low), sh = light_share(v->freq_high);
         float h = sqrtf(al * (1 - sl) * al * (1 - sl) + ah * (1 - sh) * ah * (1 - sh));
         float l = sqrtf(al * sl * al * sl + ah * sh * ah * sh);
-        if (h > heavy) heavy = h;
-        if (l > light) light = l;
+        // each motor's frequency for a racing wheel's periodic effects (wheel_vibration): its stronger band's
+        if (h > heavy) heavy = h, heavy_hz = al * (1 - sl) >= ah * (1 - sh) ? v->freq_low : v->freq_high;
+        if (l > light) light = l, light_hz = al * sl >= ah * sh ? v->freq_low : v->freq_high;
     }
+    if (vib_allowed) wheel_vibration(player, clamp01(heavy), clamp01(light), heavy_hz, light_hz);
     uint16_t lo = motor(clamp01(heavy)), hi = motor(clamp01(light));
     int changed = lo != sent_low[player] || hi != sent_high[player], on = lo || hi;
     if (changed ? on && now - sent_at[player] < RUMBLE_MIN_GAP_NS : !on || now - sent_at[player] < RUMBLE_REFRESH_NS) return;
     input_rumble(player, lo, hi, on ? RUMBLE_MS : 0);
     sent_low[player] = lo, sent_high[player] = hi, sent_at[player] = now;
+}
+
+// Player 1's value (side 0 or 1) to RenHDrum (MKW_RENHDRUM=1, renhdrum_host.h), as the game sent it: its own intensity
+// setting shapes it, not MKW_RUMBLE_CURVE. Neutral while vibration is not permitted or MKW_RUMBLE_STRENGTH is 0. Under vib_lock.
+static void renhdrum_send(int side, const VibrationValue *v) {
+    rumble_cfg();
+    if (!vib_allowed || rumble_strength <= 0) v = &vib_neutral;
+    const float raw[4] = {v->amp_low, v->freq_low, v->amp_high, v->freq_high};
+    renhdrum_vibration(side, raw);
 }
 
 static void play(int side, const VibrationValue *v) {
@@ -371,6 +386,7 @@ static void play(int side, const VibrationValue *v) {
     plat_mutex_lock(&vib_lock);
     vib_last[side] = c;
     vib_at[side] = now;
+    if (side < 2) renhdrum_send(side, &c);
     rumble_update(side / 2, now);
     plat_mutex_unlock(&vib_lock);
 }
@@ -445,6 +461,7 @@ static void ov_vib_permit(Cpu *c) {
     int on = (arg_x(c, 0) & 0xff) != 0;
     plat_mutex_lock(&vib_lock);
     vib_allowed = on;
+    renhdrum_permit(on);
     uint64_t now = kern_now_ns();
     for (int p = 0; p < INPUT_MAX_PLAYERS; p++) rumble_update(p, now);
     plat_mutex_unlock(&vib_lock);

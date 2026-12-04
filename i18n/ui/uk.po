@@ -31,6 +31,11 @@ msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "Екран"
 
+#. The settings tab with the game's and the menu's language, LAN play and the update check.
+msgctxt "UI_MENU_TAB_GENERAL"
+msgid "General"
+msgstr "Загальні"
+
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
 msgstr "Звук"
@@ -38,11 +43,6 @@ msgstr "Звук"
 msgctxt "UI_MENU_TAB_CONTROLS"
 msgid "Controls"
 msgstr "Керування"
-
-#. The settings tab with the game's and the menu's language, LAN play and the update check.
-msgctxt "UI_MENU_TAB_GENERAL"
-msgid "General"
-msgstr "Загальні"
 
 msgctxt "UI_MENU_TAB_ADVANCED"
 msgid "Advanced"
@@ -52,6 +52,250 @@ msgctxt "UI_MENU_TAB_GRAPHICS"
 msgid "Graphics"
 msgstr "Графіка"
 
+msgctxt "UI_MENU_TAB_HACKS"
+msgid "Hacks"
+msgstr "Хаки"
+
+msgctxt "UI_MENU_HACKS_WARNING"
+msgid ""
+"Experimental: shortcuts the console does not have, for playing and testing faster. They can "
+"change how the game behaves."
+msgstr ""
+"Експериментально: скорочення, яких немає на консолі, щоб грати й тестувати швидше. Вони можуть "
+"змінити поведінку гри."
+
+msgctxt "UI_MENU_HACKS_LOCKED"
+msgid "Off while a mod locks it."
+msgstr "Вимкнено, поки мод це блокує."
+
+msgctxt "UI_MENU_TURBO"
+msgid "Turbo"
+msgstr "Турбо"
+
+msgctxt "UI_MENU_TURBO_DESC"
+msgid ""
+"The whole game runs faster: menus, movies, loads and races. Hold or press F2. The screen shows at "
+"most 60 frames a second."
+msgstr ""
+"Уся гра працює швидше: меню, відео, завантаження та перегони. Утримуй або натисни F2. Екран "
+"показує щонайбільше 60 кадрів на секунду."
+
+msgctxt "UI_MENU_TURBO_HOLD"
+msgid "Hold F2"
+msgstr "Утримуй F2"
+
+msgctxt "UI_MENU_TURBO_TOGGLE"
+msgid "F2 on/off"
+msgstr "F2 вкл./викл."
+
+msgctxt "UI_MENU_TURBO_SPEED"
+msgid "Turbo speed"
+msgstr "Швидкість турбо"
+
+msgctxt "UI_MENU_TURBO_SPEED_DESC"
+msgid "How many times faster. A slow PC may not reach it."
+msgstr "У скільки разів швидше. Повільний ПК може її не досягти."
+
+msgctxt "UI_MENU_SKIP_MOVIES"
+msgid "Skip movies"
+msgstr "Пропускати відео"
+
+msgctxt "UI_MENU_SKIP_MOVIES_DESC"
+msgid "Skips the cup and course openings as soon as they start."
+msgstr "Пропускає вступи кубків і трас одразу, щойно вони починаються."
+
+msgctxt "UI_MENU_SEED"
+msgid "Same randomness every time"
+msgstr "Завжди однакова випадковість"
+
+msgctxt "UI_MENU_SEED_DESC"
+msgid ""
+"The game draws the same random numbers in every session: the same title course, the same items. "
+"For testing."
+msgstr ""
+"Гра витягує однакові випадкові числа в кожному сеансі: та сама траса на титульному екрані, ті "
+"самі предмети. Для тестування."
+
+msgctxt "UI_MENU_FREEZE_KEYS"
+msgid "Freeze keys"
+msgstr "Клавіші зупинки"
+
+msgctxt "UI_MENU_FREEZE_KEYS_DESC"
+msgid ""
+"F3 stops the game on the frame on screen and starts it again; F4 moves it on by one frame. To "
+"look at a moment closely."
+msgstr ""
+"F3 зупиняє гру на кадрі, що на екрані, і запускає знову; F4 зсуває її на один кадр. Щоб уважно "
+"роздивитися момент."
+
+msgctxt "UI_MENU_HACK_PAD"
+msgid "Controller shortcuts"
+msgstr "Поєднання на контролері"
+
+msgctxt "UI_MENU_HACK_PAD_DESC"
+msgid ""
+"Turbo and the freeze keys without a keyboard: hold this button and press ZR (RT) for turbo, ZL "
+"(LT) to freeze, R (RB) for one more frame. The game does not see the pair. Only while those hacks "
+"are on."
+msgstr ""
+"Турбо і клавіші зупинки без клавіатури: утримуйте цю кнопку й натисніть ZR (RT) для турбо, ZL "
+"(LT) для зупинки, R (RB) для наступного кадру. Гра не отримує цю пару. Працює, лише поки ці хаки "
+"ввімкнено."
+
+msgctxt "UI_MENU_HACK_PAD_MINUS"
+msgid "Select + ZR, ZL, R"
+msgstr "Select + ZR, ZL, R"
+
+msgctxt "UI_MENU_HACK_PAD_LSTICK"
+msgid "Left stick click + ZR, ZL, R"
+msgstr "Натискання лівого стіка + ZR, ZL, R"
+
+msgctxt "UI_MENU_UNLOCK_ALL"
+msgid "Unlock everything"
+msgstr "Розблокувати все"
+
+msgctxt "UI_MENU_UNLOCK_ALL_DESC"
+msgid ""
+"Every driver and outfit, vehicle and sticker, the Special Cup and Mirror. It goes into your save "
+"when the game saves: turning it off does not lock them again."
+msgstr ""
+"Усі гонщики й костюми, транспорт і наліпки, Особливий кубок і Дзеркало. Потрапляє у твій "
+"збережений прогрес, коли гра зберігається: вимкнення не блокує їх знову."
+
+msgctxt "UI_MENU_QUICK_RACE"
+msgid "Straight to"
+msgstr "Одразу до"
+
+msgctxt "UI_MENU_QUICK_RACE_DESC"
+msgid ""
+"Goes through the menus by itself at start. Time trial: Mario, standard kart and the course the "
+"game offers (always the same with «Same randomness every time»), no rivals. Free roam: the open "
+"world. The controller still works."
+msgstr ""
+"Сама проходить меню під час запуску. Заїзд на час: Маріо, стандартний карт і траса, яку пропонує "
+"гра (завжди та сама з «Завжди однакова випадковість»), без суперників. Вільна їзда: відкритий "
+"світ. Контролер усе одно працює."
+
+msgctxt "UI_MENU_QUICK_RACE_TT"
+msgid "Time trial"
+msgstr "Заїзд на час"
+
+msgctxt "UI_MENU_QUICK_RACE_GP"
+msgid "Grand Prix"
+msgstr "Гран-прі"
+
+msgctxt "UI_MENU_QUICK_RACE_FREE"
+msgid "Free roam"
+msgstr "Вільна їзда"
+
+msgctxt "UI_MENU_CLASSIC_GP"
+msgid "Classic Grand Prix"
+msgstr "Класичне Гран-прі"
+
+msgctxt "UI_MENU_CLASSIC_GP_DESC"
+msgid ""
+"Grand Prix races take place on each course instead of the road to it. Knockout Tour is unchanged. "
+"Changes take several seconds and affect races started afterward."
+msgstr ""
+"Перегони Гран-прі відбуваються на самих трасах, а не на дорозі до них. Knockout Tour не "
+"змінюється. Зміна триває кілька секунд і діє на перегони, розпочаті після неї."
+
+msgctxt "UI_MENU_CLASSIC_VS"
+msgid "Classic VS races"
+msgstr "Класичні перегони VS"
+
+msgctxt "UI_MENU_CLASSIC_VS_DESC"
+msgid ""
+"VS races after the first take place on the next course instead of the road to it, whatever the "
+"course rule. Changes take several seconds and affect races started afterward."
+msgstr ""
+"Перегони VS після першого відбуваються на наступній трасі, а не на дорозі до неї, незалежно від "
+"правила трас. Зміна триває кілька секунд і діє на перегони, розпочаті після неї."
+
+msgctxt "UI_MENU_ANISO"
+msgid "Texture filtering"
+msgstr "Фільтрація текстур"
+
+msgctxt "UI_MENU_ANISO_DESC"
+msgid ""
+"Sharpness of textures seen far away or at a low angle, such as the road ahead. Game uses what "
+"each texture asks for. Impact on frame rate: low."
+msgstr ""
+"Чіткість текстур, що видно здалеку або під малим кутом, як-от дорога попереду. Гра використовує "
+"те, чого просить кожна текстура. Вплив на частоту кадрів: низький."
+
+msgctxt "UI_MENU_ANISO_GAME"
+msgid "Game"
+msgstr "Гра"
+
+msgctxt "UI_MENU_TEX_QUALITY"
+msgid "Texture quality"
+msgstr "Якість текстур"
+
+msgctxt "UI_MENU_TEX_QUALITY_DESC"
+msgid ""
+"Detail of the game's own textures. Half and Quarter skip their finest levels: less memory traffic "
+"on the graphics card, blurrier surfaces up close. Impact on frame rate: low."
+msgstr ""
+"Деталізація власних текстур гри. Половина й Чверть пропускають їхні найдрібніші рівні: менше "
+"навантаження на пам'ять відеокарти, розмитіші поверхні зблизька. Вплив на частоту кадрів: низький."
+
+msgctxt "UI_MENU_TEX_QUALITY_FULL"
+msgid "Full"
+msgstr "Повна"
+
+msgctxt "UI_MENU_TEX_QUALITY_HALF"
+msgid "Half"
+msgstr "Половина"
+
+msgctxt "UI_MENU_TEX_QUALITY_QUARTER"
+msgid "Quarter"
+msgstr "Чверть"
+
+msgctxt "UI_MENU_DETAIL"
+msgid "Detail distance"
+msgstr "Дальність деталей"
+
+msgctxt "UI_MENU_DETAIL_DESC"
+msgid ""
+"How far objects keep their detailed models before switching to simpler ones. Console is the "
+"Switch 2's. Impact on frame rate: low."
+msgstr ""
+"Як далеко об'єкти зберігають докладні моделі, перш ніж їх замінять простішими. Консоль — значення "
+"Switch 2. Вплив на частоту кадрів: низький."
+
+msgctxt "UI_MENU_DETAIL_LOW"
+msgid "Low"
+msgstr "Низька"
+
+msgctxt "UI_MENU_DETAIL_MEDIUM"
+msgid "Medium"
+msgstr "Середня"
+
+msgctxt "UI_MENU_DETAIL_CONSOLE"
+msgid "Console"
+msgstr "Консоль"
+
+msgctxt "UI_MENU_DETAIL_HIGH"
+msgid "High"
+msgstr "Висока"
+
+msgctxt "UI_MENU_DETAIL_ULTRA"
+msgid "Very high"
+msgstr "Дуже висока"
+
+msgctxt "UI_MENU_SHADOW"
+msgid "Shadow quality"
+msgstr "Якість тіней"
+
+msgctxt "UI_MENU_SHADOW_DESC"
+msgid ""
+"Size of the map the game draws shadows from. Smaller is lighter for the graphics card, with "
+"blurrier shadow edges. Console is 3072 docked and 2048 handheld. Impact on frame rate: low."
+msgstr ""
+"Розмір карти, з якої гра малює тіні. Менша легша для відеокарти, але краї тіней розмитіші. На "
+"консолі це 3072 у док-станції та 2048 у портативному режимі. Вплив на частоту кадрів: низький."
+
 msgctxt "UI_MENU_CONTINUE"
 msgid "Continue"
 msgstr "Продовжити"
@@ -59,6 +303,12 @@ msgstr "Продовжити"
 msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "Вийти з гри"
+
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "Перезапустити гру"
 
 msgctxt "UI_MENU_ON"
 msgid "On"
@@ -108,6 +358,24 @@ msgstr "Розмір вікна"
 msgctxt "UI_MENU_WINDOW_SIZE_DESC"
 msgid "Size of the game window when not fullscreen."
 msgstr "Розмір вікна гри, коли не на повному екрані."
+
+msgctxt "UI_MENU_QUALITY"
+msgid "Quality"
+msgstr "Якість"
+
+msgctxt "UI_MENU_QUALITY_DESC"
+msgid ""
+"Sets the rows below at once. Console looks like the Switch 2; Low and Medium are lighter for the "
+"graphics card, High and Very high sharper. Changing a row makes it Custom. The internal "
+"resolution is what changes the frame rate most."
+msgstr ""
+"Налаштовує рядки нижче одразу. Консоль виглядає як Switch 2; Низька й Середня легші для "
+"відеокарти, Висока й Дуже висока чіткіші. Зміна рядка перемикає на Власну. Найбільше на частоту "
+"кадрів впливає внутрішня роздільність."
+
+msgctxt "UI_MENU_QUALITY_CUSTOM"
+msgid "Custom"
+msgstr "Власна"
 
 msgctxt "UI_MENU_RESOLUTION"
 msgid "Internal resolution"
@@ -160,24 +428,6 @@ msgstr "Область 16:9"
 msgctxt "UI_MENU_HUD_POSITION_EDGES"
 msgid "Screen edges"
 msgstr "Краї екрана"
-
-msgctxt "UI_MENU_QUALITY"
-msgid "Quality"
-msgstr "Якість"
-
-msgctxt "UI_MENU_QUALITY_DESC"
-msgid ""
-"Sets the rows below at once. Console looks like the Switch 2; Low and Medium are lighter for the "
-"graphics card, High and Very high sharper. Changing a row makes it Custom. The internal "
-"resolution is what changes the frame rate most."
-msgstr ""
-"Налаштовує рядки нижче одразу. Консоль виглядає як Switch 2; Низька й Середня легші для "
-"відеокарти, Висока й Дуже висока чіткіші. Зміна рядка перемикає на Власну. Найбільше на частоту "
-"кадрів впливає внутрішня роздільність."
-
-msgctxt "UI_MENU_QUALITY_CUSTOM"
-msgid "Custom"
-msgstr "Власна"
 
 msgctxt "UI_MENU_PRESENT"
 msgid "Presentation"
@@ -270,6 +520,24 @@ msgctxt "UI_MENU_FPS_AUTO"
 msgid "Automatic"
 msgstr "Автоматично"
 
+msgctxt "UI_MENU_FPS_LOCKED"
+msgid "Automatic while a mod locks it."
+msgstr "Автоматично, поки мод це блокує."
+
+msgctxt "UI_MENU_LOGIC_HZ"
+msgid "Logic rate"
+msgstr "Частота логіки"
+
+msgctxt "UI_MENU_LOGIC_HZ_DESC"
+msgid ""
+"How many times a second the game updates karts, physics and timers. 60 is the console's rate; "
+"120, 144 or 240 make movement smoother on a high refresh rate screen but need a faster PC. Time "
+"trials and LAN games always run at 60."
+msgstr ""
+"Скільки разів на секунду гра оновлює карти, фізику й таймери. 60 — як на консолі; 120, 144 або "
+"240 роблять рух плавнішим на екрані з високою частотою оновлення, але потребують швидшого ПК. "
+"Заїзди на час та ігри по LAN завжди йдуть на 60."
+
 msgctxt "UI_MENU_FRAMEGEN"
 msgid "Frame generation"
 msgstr "Генерація кадрів"
@@ -291,6 +559,14 @@ msgid ""
 msgstr ""
 "За поточної частоти кадрів гри цей множник не ділить частоту екрана на рівні частини: рух "
 "смикається. «Автоматично» цього уникає."
+
+msgctxt "UI_MENU_VRAM_FULL"
+msgid ""
+"Your graphics card's memory is full, so the game slows down. A lower internal resolution needs "
+"less."
+msgstr ""
+"Пам'ять відеокарти заповнена, тому гра сповільнюється. Нижчій внутрішній роздільності потрібно "
+"менше пам'яті."
 
 msgctxt "UI_MENU_VRR"
 msgid "Variable refresh screen"
@@ -316,6 +592,133 @@ msgstr ""
 "Запускає кожен кадр якомога пізніше, наскільки дозволяє комп'ютер, щоб натиснуте швидше "
 "з'являлося на екрані. Найбільше помітно при 20 або 15 fps і з генерацією кадрів. Вимкніть, якщо "
 "зображення смикається."
+
+msgctxt "UI_MENU_FG_ENGINE"
+msgid "Frame generation by"
+msgstr "Джерело генерації кадрів"
+
+msgctxt "UI_MENU_FG_ENGINE_DESC"
+msgid ""
+"Who makes the frames between the game's own. The port's own works everywhere. NVIDIA DLSS Frame "
+"Generation (RTX 40 and 50) and AMD FSR 3.1 use the scene's depth and motion and need DLSS or FSR "
+"3.1 upscaling on."
+msgstr ""
+"Хто створює кадри між кадрами гри. Власна генерація порту працює всюди. NVIDIA DLSS Frame "
+"Generation (RTX 40 і 50) та AMD FSR 3.1 використовують глибину й рух сцени і потребують "
+"увімкненого ШІ-масштабування DLSS або FSR 3.1."
+
+msgctxt "UI_MENU_REFLEX"
+msgid "NVIDIA Reflex"
+msgstr "NVIDIA Reflex"
+
+msgctxt "UI_MENU_REFLEX_DESC"
+msgid ""
+"Starts each frame as late as the GPU allows, so what you press reaches the screen sooner. Boost "
+"also keeps the GPU's clocks up. NVIDIA GPUs only."
+msgstr ""
+"Запускає кожен кадр якомога пізніше, наскільки дозволяє GPU, щоб натиснуте швидше з'являлося на "
+"екрані. Boost також тримає частоти GPU високими. Лише для GPU NVIDIA."
+
+msgctxt "UI_MENU_REFLEX_BOOST"
+msgid "On + Boost"
+msgstr "Вкл. + Boost"
+
+msgctxt "UI_MENU_TEMPORAL"
+msgid "AI upscaling"
+msgstr "ШІ-масштабування"
+
+msgctxt "UI_MENU_NOT_AVAILABLE"
+msgid "Not available on this PC: the game's own picture stays."
+msgstr "Недоступно на цьому ПК: залишається початкове зображення гри."
+
+msgctxt "UI_MENU_LIB_FETCHING"
+msgid "Downloading %s from its official source: %d %%"
+msgstr "Завантаження %s з офіційного джерела: %d %%"
+
+msgctxt "UI_MENU_LIB_FAILED"
+msgid "Could not download %s (%s). Pick it again to try once more."
+msgstr "Не вдалося завантажити %s (%s). Виберіть знову, щоб повторити."
+
+msgctxt "UI_MENU_LIB_READY"
+msgid "%s downloaded: it works after a restart."
+msgstr "%s завантажено: запрацює після перезапуску."
+
+msgctxt "UI_MENU_TEMPORAL_DESC"
+msgid ""
+"Renders the race at a lower resolution and rebuilds it from several frames: NVIDIA DLSS (RTX "
+"GPUs) or AMD FSR 3.1 (any GPU). Sharper and steadier edges than the game's own scaling; the HUD "
+"stays sharp."
+msgstr ""
+"Відмальовує гонку в нижчій роздільності й відновлює її з кількох кадрів: NVIDIA DLSS (GPU RTX) "
+"або AMD FSR 3.1 (будь-який GPU). Краї чіткіші й стабільніші, ніж із масштабуванням самої гри; HUD "
+"лишається чітким."
+
+msgctxt "UI_MENU_TEMPORAL_QUALITY"
+msgid "Upscaling quality"
+msgstr "Якість масштабування"
+
+msgctxt "UI_MENU_TEMPORAL_QUALITY_DESC"
+msgid ""
+"The share of the screen's resolution the race renders at: Native (DLAA) 100 %, Quality 67 %, "
+"Balanced 58 %, Performance 50 %, Ultra performance 33 %. Applies at the next start."
+msgstr ""
+"Частка роздільності екрана, у якій відмальовується гонка: Нативна (DLAA) 100 %, Якість 67 %, "
+"Баланс 58 %, Продуктивність 50 %, Ультрапродуктивність 33 %. Застосовується під час наступного "
+"запуску."
+
+msgctxt "UI_MENU_TQ_NATIVE"
+msgid "Native (DLAA)"
+msgstr "Нативна (DLAA)"
+
+msgctxt "UI_MENU_TQ_QUALITY"
+msgid "Quality"
+msgstr "Якість"
+
+msgctxt "UI_MENU_TQ_BALANCED"
+msgid "Balanced"
+msgstr "Баланс"
+
+msgctxt "UI_MENU_TQ_PERFORMANCE"
+msgid "Performance"
+msgstr "Продуктивність"
+
+msgctxt "UI_MENU_TQ_ULTRA"
+msgid "Ultra performance"
+msgstr "Ультрапродуктивність"
+
+msgctxt "UI_MENU_DLSS_PRESET"
+msgid "DLSS model"
+msgstr "Модель DLSS"
+
+msgctxt "UI_MENU_DLSS_PRESET_DESC"
+msgid ""
+"NVIDIA's model DLSS uses: the default of the DLSS version next to the game, or presets J, K, L, M."
+msgstr ""
+"Модель, яку використовує NVIDIA DLSS: типова для версії DLSS поруч із грою або пресети J, K, L, M."
+
+msgctxt "UI_MENU_DLSS_PRESET_DEFAULT"
+msgid "Default"
+msgstr "Типово"
+
+msgctxt "UI_MENU_CAS"
+msgid "CAS sharpening"
+msgstr "Різкість CAS"
+
+msgctxt "UI_MENU_CAS_DESC"
+msgid ""
+"AMD's contrast adaptive sharpening of the race after DLSS or FSR 3.1, before the HUD is drawn. "
+"Needs AI upscaling on."
+msgstr ""
+"Контрастно-адаптивне підвищення різкості від AMD, застосовується до гонки після DLSS або FSR 3.1, "
+"до відмальовування HUD. Потребує увімкненого ШІ-масштабування."
+
+msgctxt "UI_MENU_CAS_SHARPNESS"
+msgid "CAS strength"
+msgstr "Сила CAS"
+
+msgctxt "UI_MENU_CAS_SHARPNESS_DESC"
+msgid "How strongly CAS sharpens: 0 is the lightest touch, 100 the strongest."
+msgstr "Наскільки сильно CAS підвищує різкість: 0 — найлегше, 100 — найсильніше."
 
 msgctxt "UI_MENU_GRAPHICS"
 msgid "Picture"
@@ -375,6 +778,71 @@ msgstr ""
 "Дисплей > Використовувати HDR), як і консоль; його яскравість залежить від налаштувань HDR "
 "системи. Викл. завжди показує стандартне зображення. Застосовується одразу."
 
+msgctxt "UI_MENU_HDR_TONEMAP"
+msgid "HDR tone mapper"
+msgstr "Тональне відображення HDR"
+
+msgctxt "UI_MENU_HDR_TONEMAP_DESC"
+msgid ""
+"How the scene's brightness is fitted to the display in HDR. Vanilla is the game's own curve, "
+"which never goes above 1.5 times paper white. PsychoV35 is RenoDX's: the same mid-tones and "
+"colour grade, with highlights that roll off smoothly up to the display's peak. Applies after a "
+"restart, as do peak and paper white changes while it is on."
+msgstr ""
+"Як яскравість сцени підганяється під дисплей у HDR. Vanilla — власна крива гри, яка ніколи не "
+"перевищує 1,5 паперового білого. PsychoV35 — крива RenoDX: ті самі середні тони й "
+"кольорокорекція, а світла плавно доходять до піку дисплея. Застосовується після перезапуску, як і "
+"зміни піку та паперового білого, поки вона ввімкнена."
+
+msgctxt "UI_MENU_HDR_TONEMAP_VANILLA"
+msgid "Vanilla"
+msgstr "Vanilla"
+
+msgctxt "UI_MENU_HDR_TONEMAP_PSYCHOV"
+msgid "PsychoV35"
+msgstr "PsychoV35"
+
+msgctxt "UI_MENU_HDR_TONEMAP_MISSING"
+msgid "Its programs are made by the setup. Set the game up again (an update does it) to add them."
+msgstr ""
+"Його програми створює налаштування. Налаштуйте гру знову (це робить оновлення), щоб додати їх."
+
+msgctxt "UI_MENU_HDR_NEEDS_PSYCHOV"
+msgid "Only with the PsychoV35 tone mapper. Vanilla uses the display's own values, as the console."
+msgstr ""
+"Лише з тональним відображенням PsychoV35. Vanilla використовує значення самого дисплея, як "
+"консоль."
+
+msgctxt "UI_MENU_HDR_PEAK"
+msgid "HDR peak brightness"
+msgstr "Пікова яскравість HDR"
+
+msgctxt "UI_MENU_HDR_PEAK_DESC"
+msgid ""
+"The brightest the game draws. Automatic uses the display's peak as Windows reports it. Applies at "
+"once."
+msgstr ""
+"Найяскравіше, що малює гра. «Авто» бере пік дисплея, як його повідомляє Windows. Застосовується "
+"одразу."
+
+msgctxt "UI_MENU_HDR_WHITE"
+msgid "HDR paper white"
+msgstr "Паперовий білий HDR"
+
+msgctxt "UI_MENU_HDR_WHITE_DESC"
+msgid ""
+"How bright white menus and the scene's mid-tones are. Automatic uses Windows' SDR content "
+"brightness, which is often much brighter than a game wants; 203 nits is the HDR reference. Lower "
+"values leave the highlights more room. Applies at once."
+msgstr ""
+"Наскільки яскраві білий колір меню та середні тони сцени. «Авто» бере яскравість SDR-контенту "
+"Windows, яка часто значно вища, ніж потрібно грі; 203 ніти — еталон HDR. Менші значення залишають "
+"більше місця світлам. Застосовується одразу."
+
+msgctxt "UI_MENU_HDR_NITS"
+msgid "%s nits"
+msgstr "%s ніт"
+
 msgctxt "UI_MENU_SHARPNESS"
 msgid "FSR sharpness"
 msgstr "Різкість FSR"
@@ -421,220 +889,6 @@ msgstr "Скасувати найкращі налаштування"
 msgctxt "UI_MENU_AUTOSET_UNDO_DESC"
 msgid "Puts back the rows Best settings for this PC changed."
 msgstr "Повертає рядки, змінені «Найкращими налаштуваннями для цього ПК»."
-
-msgctxt "UI_MENU_ANISO"
-msgid "Texture filtering"
-msgstr "Фільтрація текстур"
-
-msgctxt "UI_MENU_ANISO_DESC"
-msgid ""
-"Sharpness of textures seen far away or at a low angle, such as the road ahead. Game uses what "
-"each texture asks for. Impact on frame rate: low."
-msgstr ""
-"Чіткість текстур, що видно здалеку або під малим кутом, як-от дорога попереду. Гра використовує "
-"те, чого просить кожна текстура. Вплив на частоту кадрів: низький."
-
-msgctxt "UI_MENU_ANISO_GAME"
-msgid "Game"
-msgstr "Гра"
-
-msgctxt "UI_MENU_TEX_QUALITY"
-msgid "Texture quality"
-msgstr "Якість текстур"
-
-msgctxt "UI_MENU_TEX_QUALITY_DESC"
-msgid ""
-"Detail of the game's own textures. Half and Quarter skip their finest levels: less memory traffic "
-"on the graphics card, blurrier surfaces up close. Impact on frame rate: low."
-msgstr ""
-"Деталізація власних текстур гри. Половина й Чверть пропускають їхні найдрібніші рівні: менше "
-"навантаження на пам'ять відеокарти, розмитіші поверхні зблизька. Вплив на частоту кадрів: низький."
-
-msgctxt "UI_MENU_TEX_QUALITY_FULL"
-msgid "Full"
-msgstr "Повна"
-
-msgctxt "UI_MENU_TEX_QUALITY_HALF"
-msgid "Half"
-msgstr "Половина"
-
-msgctxt "UI_MENU_TEX_QUALITY_QUARTER"
-msgid "Quarter"
-msgstr "Чверть"
-
-msgctxt "UI_MENU_DETAIL"
-msgid "Detail distance"
-msgstr "Дальність деталей"
-
-msgctxt "UI_MENU_DETAIL_DESC"
-msgid ""
-"How far objects keep their detailed models before switching to simpler ones. Console is the "
-"Switch 2's. Impact on frame rate: low."
-msgstr ""
-"Як далеко об'єкти зберігають докладні моделі, перш ніж їх замінять простішими. Консоль — значення "
-"Switch 2. Вплив на частоту кадрів: низький."
-
-msgctxt "UI_MENU_DETAIL_LOW"
-msgid "Low"
-msgstr "Низька"
-
-msgctxt "UI_MENU_DETAIL_MEDIUM"
-msgid "Medium"
-msgstr "Середня"
-
-msgctxt "UI_MENU_DETAIL_CONSOLE"
-msgid "Console"
-msgstr "Консоль"
-
-msgctxt "UI_MENU_DETAIL_HIGH"
-msgid "High"
-msgstr "Висока"
-
-msgctxt "UI_MENU_DETAIL_ULTRA"
-msgid "Very high"
-msgstr "Дуже висока"
-
-msgctxt "UI_MENU_SHADOW"
-msgid "Shadow quality"
-msgstr "Якість тіней"
-
-msgctxt "UI_MENU_SHADOW_DESC"
-msgid ""
-"Size of the map the game draws shadows from. Smaller is lighter for the graphics card, with "
-"blurrier shadow edges. Console is 3072 docked and 2048 handheld. Impact on frame rate: low."
-msgstr ""
-"Розмір карти, з якої гра малює тіні. Менша легша для відеокарти, але краї тіней розмитіші. На "
-"консолі це 3072 у док-станції та 2048 у портативному режимі. Вплив на частоту кадрів: низький."
-
-msgctxt "UI_MENU_TAB_HACKS"
-msgid "Hacks"
-msgstr "Хаки"
-
-msgctxt "UI_MENU_HACKS_WARNING"
-msgid ""
-"Experimental: shortcuts the console does not have, for playing and testing faster. They can "
-"change how the game behaves."
-msgstr ""
-"Експериментально: скорочення, яких немає на консолі, щоб грати й тестувати швидше. Вони можуть "
-"змінити поведінку гри."
-
-msgctxt "UI_MENU_TURBO"
-msgid "Turbo"
-msgstr "Турбо"
-
-msgctxt "UI_MENU_TURBO_DESC"
-msgid ""
-"The whole game runs faster: menus, movies, loads and races. Hold or press F2. The screen shows at "
-"most 60 frames a second."
-msgstr ""
-"Уся гра працює швидше: меню, відео, завантаження та перегони. Утримуй або натисни F2. Екран "
-"показує щонайбільше 60 кадрів на секунду."
-
-msgctxt "UI_MENU_TURBO_HOLD"
-msgid "Hold F2"
-msgstr "Утримуй F2"
-
-msgctxt "UI_MENU_TURBO_TOGGLE"
-msgid "F2 on/off"
-msgstr "F2 вкл./викл."
-
-msgctxt "UI_MENU_TURBO_SPEED"
-msgid "Turbo speed"
-msgstr "Швидкість турбо"
-
-msgctxt "UI_MENU_TURBO_SPEED_DESC"
-msgid "How many times faster. A slow PC may not reach it."
-msgstr "У скільки разів швидше. Повільний ПК може її не досягти."
-
-msgctxt "UI_MENU_SKIP_MOVIES"
-msgid "Skip movies"
-msgstr "Пропускати відео"
-
-msgctxt "UI_MENU_SKIP_MOVIES_DESC"
-msgid "Skips the cup and course openings as soon as they start."
-msgstr "Пропускає вступи кубків і трас одразу, щойно вони починаються."
-
-msgctxt "UI_MENU_SEED"
-msgid "Same randomness every time"
-msgstr "Завжди однакова випадковість"
-
-msgctxt "UI_MENU_SEED_DESC"
-msgid ""
-"The game draws the same random numbers in every session: the same title course, the same items. "
-"For testing."
-msgstr ""
-"Гра витягує однакові випадкові числа в кожному сеансі: та сама траса на титульному екрані, ті "
-"самі предмети. Для тестування."
-
-msgctxt "UI_MENU_UNLOCK_ALL"
-msgid "Unlock everything"
-msgstr "Розблокувати все"
-
-msgctxt "UI_MENU_UNLOCK_ALL_DESC"
-msgid ""
-"Every driver and outfit, vehicle and sticker, the Special Cup and Mirror. It goes into your save "
-"when the game saves: turning it off does not lock them again."
-msgstr ""
-"Усі гонщики й костюми, транспорт і наліпки, Особливий кубок і Дзеркало. Потрапляє у твій "
-"збережений прогрес, коли гра зберігається: вимкнення не блокує їх знову."
-
-msgctxt "UI_MENU_QUICK_RACE"
-msgid "Straight to"
-msgstr "Одразу до"
-
-msgctxt "UI_MENU_QUICK_RACE_DESC"
-msgid ""
-"Goes through the menus by itself at start. Time trial: Mario, standard kart and the course the "
-"game offers (always the same with «Same randomness every time»), no rivals. Free roam: the open "
-"world. The controller still works."
-msgstr ""
-"Сама проходить меню під час запуску. Заїзд на час: Маріо, стандартний карт і траса, яку пропонує "
-"гра (завжди та сама з «Завжди однакова випадковість»), без суперників. Вільна їзда: відкритий "
-"світ. Контролер усе одно працює."
-
-msgctxt "UI_MENU_QUICK_RACE_TT"
-msgid "Time trial"
-msgstr "Заїзд на час"
-
-msgctxt "UI_MENU_QUICK_RACE_GP"
-msgid "Grand Prix"
-msgstr ""
-
-msgctxt "UI_MENU_QUICK_RACE_FREE"
-msgid "Free roam"
-msgstr "Вільна їзда"
-
-msgctxt "UI_MENU_FREEZE_KEYS"
-msgid "Freeze keys"
-msgstr "Клавіші зупинки"
-
-msgctxt "UI_MENU_FREEZE_KEYS_DESC"
-msgid ""
-"F3 stops the game on the frame on screen and starts it again; F4 moves it on by one frame. To "
-"look at a moment closely."
-msgstr ""
-"F3 зупиняє гру на кадрі, що на екрані, і запускає знову; F4 зсуває її на один кадр. Щоб уважно "
-"роздивитися момент."
-
-msgctxt "UI_MENU_CLASSIC_GP"
-msgid "Classic Grand Prix"
-msgstr ""
-
-msgctxt "UI_MENU_CLASSIC_GP_DESC"
-msgid ""
-"Grand Prix races take place on each course instead of the road to it. Knockout Tour is unchanged. "
-"Changes take several seconds and affect races started afterward."
-msgstr ""
-
-msgctxt "UI_MENU_CLASSIC_VS"
-msgid "Classic VS races"
-msgstr ""
-
-msgctxt "UI_MENU_CLASSIC_VS_DESC"
-msgid ""
-"VS races after the first take place on the next course instead of the road to it, whatever the "
-"course rule. Changes take several seconds and affect races started afterward."
-msgstr ""
 
 msgctxt "UI_MENU_GAME_LANG"
 msgid "Game language"
@@ -684,6 +938,18 @@ msgstr ""
 "локальній мережі (UDP-порти 49152 і 35000). Звертається лише до адрес локальної мережі, ніколи до "
 "інтернету. Застосовується під час наступного запуску."
 
+msgctxt "UI_MENU_LAN_NET"
+msgid "LAN network"
+msgstr "Мережа для LAN"
+
+msgctxt "UI_MENU_LAN_NET_DESC"
+msgid ""
+"The network LAN play uses, for ZeroTier, N2N, Tailscale or a VPN: pick the one the other players "
+"are on. Automatic picks the best network by itself. Applies at the next start."
+msgstr ""
+"Мережа для гри по LAN: для ZeroTier, N2N, Tailscale або VPN оберіть ту, де інші гравці. "
+"«Автоматично» обирає найкращу. Діє після наступного запуску."
+
 msgctxt "UI_MENU_VOLUME"
 msgid "Volume"
 msgstr "Гучність"
@@ -695,14 +961,6 @@ msgstr "Загальна гучність гри."
 msgctxt "UI_MENU_SPEAKERS"
 msgid "Speakers"
 msgstr "Динаміки"
-
-msgctxt "UI_MENU_SPEAKERS_DESC"
-msgid ""
-"Automatic gives the game's 5.1 surround mix when the system's sound output has 6 channels or "
-"more, and stereo otherwise. Applies at the next start."
-msgstr ""
-"Автоматично дає об'ємне мікшування 5.1 гри, коли звуковий вихід системи має 6 каналів або більше, "
-"і стерео в іншому разі. Застосовується під час наступного запуску."
 
 msgctxt "UI_MENU_SPEAKERS_STEREO"
 msgid "Stereo"
@@ -719,6 +977,26 @@ msgstr "Без звуку у фоні"
 msgctxt "UI_MENU_BACKGROUND_MUTE_DESC"
 msgid "No sound while the game window is not in front."
 msgstr "Немає звуку, поки вікно гри не на передньому плані."
+
+msgctxt "UI_MENU_MUTE"
+msgid "Mute"
+msgstr "Без звуку"
+
+msgctxt "UI_MENU_MUTE_DESC"
+msgid ""
+"No sound. The Mute Toggle key (\\ by default, in the Controls tab) turns it on and off at any "
+"time."
+msgstr ""
+"Без звуку. Клавіша «Увімк./вимк. звук» (типово \\, на вкладці «Керування») перемикає його "
+"будь-коли."
+
+msgctxt "UI_MENU_SPEAKERS_DESC"
+msgid ""
+"Automatic gives the game's 5.1 surround mix when the system's sound output has 6 channels or "
+"more, and stereo otherwise. Applies at the next start."
+msgstr ""
+"Автоматично дає об'ємне мікшування 5.1 гри, коли звуковий вихід системи має 6 каналів або більше, "
+"і стерео в іншому разі. Застосовується під час наступного запуску."
 
 msgctxt "UI_MENU_MOTION"
 msgid "Motion controls"
@@ -752,6 +1030,20 @@ msgctxt "UI_MENU_RUMBLE_TRIGGERS_DESC"
 msgid "Vibrates the triggers of an Xbox controller too."
 msgstr "Вібрує також тригерами контролера Xbox."
 
+msgctxt "UI_MENU_RENHDRUM"
+msgid "HD vibration (RenHDrum)"
+msgstr "HD-вібрація (RenHDrum)"
+
+msgctxt "UI_MENU_RENHDRUM_DESC"
+msgid ""
+"Plays the game's own HD vibration on player 1's DualSense, Pro Controller, Xbox One S or Steam "
+"Controller through RenHDrum, downloaded from its official release when you turn it on. Applies at "
+"the next start."
+msgstr ""
+"Відтворює HD-вібрацію самої гри на DualSense, Pro Controller, Xbox One S або Steam Controller "
+"гравця 1 через RenHDrum, який завантажується з офіційного випуску під час увімкнення. "
+"Застосовується під час наступного запуску."
+
 msgctxt "UI_MENU_PAD_LAYOUT"
 msgid "Button layout"
 msgstr "Розкладка кнопок"
@@ -783,6 +1075,18 @@ msgctxt "UI_MENU_PAD_LAYOUT_IN_USE"
 msgid "in use: %s"
 msgstr "використовується: %s"
 
+msgctxt "UI_MENU_KEYBOARD_MOUSE"
+msgid "Keyboard and mouse"
+msgstr "Клавіатура й миша"
+
+msgctxt "UI_MENU_KEYBOARD_MOUSE_DESC"
+msgid ""
+"Off: the game ignores the keyboard and the mouse (controllers only) and the mouse cursor stays "
+"free. Esc still opens this menu."
+msgstr ""
+"Вимк.: гра ігнорує клавіатуру й мишу (лише геймпади), а курсор миші лишається вільним. Esc, як і "
+"раніше, відкриває це меню."
+
 msgctxt "UI_MENU_MOUSE_SENS"
 msgid "Mouse camera sensitivity"
 msgstr "Чутливість камери для миші"
@@ -790,17 +1094,6 @@ msgstr "Чутливість камери для миші"
 msgctxt "UI_MENU_MOUSE_SENS_DESC"
 msgid "How fast the mouse turns the camera."
 msgstr "Як швидко миша повертає камеру."
-
-msgctxt "UI_MENU_STICK_DEADZONE"
-msgid "Stick dead zone"
-msgstr "Мертва зона стіка"
-
-msgctxt "UI_MENU_STICK_DEADZONE_DESC"
-msgid ""
-"How far a stick must tilt before it counts. Raise it if the kart drifts with the stick at rest."
-msgstr ""
-"Наскільки треба відхилити стік, щоб він спрацював. Збільште, якщо карт рухається з відпущеним "
-"стіком."
 
 msgctxt "UI_MENU_SWITCH2"
 msgid "Switch 2 controllers (Bluetooth)"
@@ -816,13 +1109,51 @@ msgstr ""
 
 msgctxt "UI_MENU_DSU"
 msgid "Motion from a DSU server"
+msgstr "Рух із сервера DSU"
+
+msgctxt "UI_MENU_JOYCON_COMBINE"
+msgid "Join left and right Joy-Con"
+msgstr "Об'єднувати лівий і правий Joy-Con"
+
+msgctxt "UI_MENU_PAD_P2"
+msgid "Keyboard + one controller"
+msgstr "Клавіатура + один контролер"
+
+msgctxt "UI_MENU_PAD_P2_DESC"
+msgid ""
+"On: the keyboard is player 1 and the first controller is player 2, so two players need only one "
+"controller. Off: the first controller is player 1 too."
 msgstr ""
+"Увімк.: клавіатура — гравець 1, перший контролер — гравець 2, тож двом гравцям потрібен лише один "
+"контролер. Вимк.: перший контролер теж гравець 1."
+
+msgctxt "UI_MENU_JOYCON_COMBINE_DESC"
+msgid ""
+"On: a left and a right Joy-Con paired together act as one controller. Off: each Joy-Con stays its "
+"own small controller, so two players can share the pair. Applies at the next start."
+msgstr ""
+"Увімк.: лівий і правий Joy-Con, підключені разом, працюють як один контролер. Вимк.: кожен "
+"Joy-Con лишається окремим малим контролером, тож двоє гравців можуть розділити пару. "
+"Застосовується під час наступного запуску."
 
 msgctxt "UI_MENU_DSU_DESC"
 msgid ""
 "The gyro of a controller that gives none to the game, such as one in XInput mode, read from a "
 "Cemuhook / DSU server (DS4Windows, BetterJoy...) at 127.0.0.1:26760 (dsu_server in mkw.ini)."
 msgstr ""
+"Гіроскоп контролера, який не передає його грі (наприклад, у режимі XInput), зчитується із сервера "
+"Cemuhook / DSU (DS4Windows, BetterJoy...) за адресою 127.0.0.1:26760 (dsu_server у mkw.ini)."
+
+msgctxt "UI_MENU_STICK_DEADZONE"
+msgid "Stick dead zone"
+msgstr "Мертва зона стіка"
+
+msgctxt "UI_MENU_STICK_DEADZONE_DESC"
+msgid ""
+"How far a stick must tilt before it counts. Raise it if the kart drifts with the stick at rest."
+msgstr ""
+"Наскільки треба відхилити стік, щоб він спрацював. Збільште, якщо карт рухається з відпущеним "
+"стіком."
 
 msgctxt "UI_MENU_BUTTON_ICONS"
 msgid "Button icons"
@@ -889,6 +1220,404 @@ msgstr ""
 "(Налаштування -> Контролер -> Розширені налаштування).\n\nУ Windows також вимкніть 'Allow your "
 "controller to open Game Bar' (Налаштування -> Ігри -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Сенсорна панель відкриває меню"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"Увімк.: натискання сенсорної панелі DualShock 4 або DualSense відкриває чи закриває це меню. "
+"Вимк.: сенсорна панель нічого не робить."
+
+msgctxt "UI_MENU_WHEEL"
+msgid "Racing wheel"
+msgstr "Гоночне кермо"
+
+msgctxt "UI_MENU_WHEEL_DEVICE_DESC"
+msgid ""
+"The wheel playing for this player: how far it is turned, the steering the game gets, and each "
+"pedal's travel."
+msgstr ""
+"Кермо цього гравця: наскільки воно повернуте, яке кермування отримує гра та хід кожної педалі."
+
+msgctxt "UI_MENU_WHEEL_LIVE"
+msgid "%.0f° (%+.0f %%)"
+msgstr "%.0f° (%+.0f %%)"
+
+msgctxt "UI_MENU_WHEEL_PEDALS_LIVE"
+msgid "Accelerator %s, brake %s, clutch %s"
+msgstr "Газ %s, гальмо %s, зчеплення %s"
+
+msgctxt "UI_MENU_WHEEL_NOT_SET"
+msgid "not calibrated"
+msgstr "не відкалібровано"
+
+msgctxt "UI_MENU_WHEEL_FFB_YES"
+msgid "force feedback on"
+msgstr "силова віддача увімкнена"
+
+msgctxt "UI_MENU_WHEEL_FFB_NO"
+msgid "no force feedback"
+msgstr "немає силової віддачі"
+
+msgctxt "UI_MENU_WHEEL_NO_FFB"
+msgid ""
+"No force feedback: the steering has no weight, resistance or road feel. Usually the wheel's PC "
+"driver is missing (a wheel named by numbers, such as 44F B696, is seen as a generic controller). "
+"Thrustmaster: install PC - DRIVERS FORCE FEEDBACK from support.thrustmaster.com. Logitech: G HUB. "
+"Fanatec, MOZA: their own driver. Then restart the game."
+msgstr ""
+"Немає силової віддачі: кермо не має ваги, опору та відчуття дороги. Зазвичай бракує драйвера "
+"керма для ПК (кермо з назвою з цифр, як-от 44F B696, визначається як звичайний контролер). "
+"Thrustmaster: встановіть PC - DRIVERS FORCE FEEDBACK з support.thrustmaster.com. Logitech: G HUB. "
+"Fanatec, MOZA: їхній власний драйвер. Потім перезапустіть гру."
+
+msgctxt "UI_MENU_WHEEL_ON"
+msgid "Steer with the wheel"
+msgstr "Керувати кермом"
+
+msgctxt "UI_MENU_WHEEL_ON_DESC"
+msgid ""
+"Reads the wheel's angle against the steering lock, with its pedals and paddles. Off: the wheel "
+"works as its controller mapping makes it, a stick and buttons."
+msgstr ""
+"Зчитує кут керма відносно повного повороту, разом з педалями та пелюстками. Вимк.: кермо працює "
+"за розкладкою контролера, як стік і кнопки."
+
+msgctxt "UI_MENU_WHEEL_CALIBRATE"
+msgid "Calibrate pedals, paddles and buttons"
+msgstr "Калібрування педалей, пелюсток і кнопок"
+
+msgctxt "UI_MENU_WHEEL_CALIBRATE_DESC"
+msgid ""
+"Finds which axis each pedal is, how far it travels, and which button each paddle is. Until then "
+"the pedals do nothing, so a wrong guess can never hold the accelerator down."
+msgstr ""
+"Визначає, яка вісь у кожної педалі, який її хід і яка кнопка в кожної пелюстки. До цього педалі "
+"нічого не роблять, тож помилка ніколи не залишить газ натиснутим."
+
+msgctxt "UI_MENU_WHEEL_CAL_REST"
+msgid "Centre the wheel and take your feet off the pedals, then choose Next."
+msgstr "Поставте кермо прямо, приберіть ноги з педалей і виберіть Далі."
+
+msgctxt "UI_MENU_WHEEL_CAL_THROTTLE"
+msgid ""
+"Press the accelerator all the way down and let it up again. The wheel's buttons do nothing in the "
+"menu until the calibration ends; Skip and Cancel take the mouse, the keyboard or the D-pad."
+msgstr ""
+"Натисніть газ до упору й відпустіть. Кнопки керма не працюють у меню до кінця калібрування; "
+"Пропустити та Скасувати вибираються мишею, клавіатурою або хрестовиною."
+
+msgctxt "UI_MENU_WHEEL_CAL_BRAKE"
+msgid "Press the brake all the way down and let it up again."
+msgstr "Натисніть гальмо до упору й відпустіть."
+
+msgctxt "UI_MENU_WHEEL_CAL_CLUTCH"
+msgid "Press the clutch all the way down and let it up again. No clutch: Skip."
+msgstr "Натисніть зчеплення до упору й відпустіть. Немає зчеплення: Пропустити."
+
+msgctxt "UI_MENU_WHEEL_CAL_PADDLE_R"
+msgid "Pull the right paddle and let it go."
+msgstr "Натисніть правий пелюсток і відпустіть."
+
+msgctxt "UI_MENU_WHEEL_CAL_PADDLE_L"
+msgid "Pull the left paddle and let it go."
+msgstr "Натисніть лівий пелюсток і відпустіть."
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_A"
+msgid ""
+"Press the wheel button you want for accept in menus (Cross on a PlayStation wheel, A on an Xbox "
+"one)."
+msgstr ""
+"Натисніть кнопку керма, яка підтверджуватиме в меню (Хрестик на кермі PlayStation, A на кермі "
+"Xbox)."
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_B"
+msgid "Press the button you want for back (Circle or B)."
+msgstr "Натисніть кнопку для повернення назад (Коло або B)."
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_PLUS"
+msgid "Press the button you want for pause (Options or Menu)."
+msgstr "Натисніть кнопку для паузи (Options або Menu)."
+
+msgctxt "UI_MENU_WHEEL_BUTTONS_HELD"
+msgid "Buttons held"
+msgstr "Натиснуті кнопки"
+
+msgctxt "UI_MENU_WHEEL_BUTTONS_HELD_DESC"
+msgid ""
+"The number of each wheel button you hold now. The calibration asks for the ones the game needs."
+msgstr ""
+"Номер кожної кнопки керма, яку ви зараз утримуєте. Калібрування запитує ті, що потрібні грі."
+
+msgctxt "UI_MENU_WHEEL_AXES"
+msgid "Axes"
+msgstr "Осі"
+
+msgctxt "UI_MENU_WHEEL_AXES_DESC"
+msgid ""
+"Each axis of the wheel as it reads now, from -32768 to 32767. Press a pedal to see which axis it "
+"moves."
+msgstr ""
+"Кожна вісь керма з поточним значенням, від -32768 до 32767. Натисніть педаль, щоб побачити, яку "
+"вісь вона рухає."
+
+msgctxt "UI_MENU_WHEEL_USES"
+msgid ""
+"Accelerate and brake: the pedals. Drift: right paddle (button %s). Item: left paddle (button %s); "
+"hold the D-pad down to throw it back, up to throw it ahead. Accept: button %s. Back: button %s. "
+"Steering: the wheel; menus also take the D-pad."
+msgstr ""
+"Газ і гальмо: педалі. Дрифт: правий пелюсток (кнопка %s). Предмет: лівий пелюсток (кнопка %s); "
+"утримуйте хрестовину вниз, щоб кинути назад, вгору, щоб кинути вперед. Прийняти: кнопка %s. "
+"Назад: кнопка %s. Кермування: кермо; у меню працює і хрестовина."
+
+msgctxt "UI_MENU_WHEEL_CAL_DONE"
+msgid "Calibrated: the pedals, paddles and buttons are saved."
+msgstr "Відкалібровано: педалі, пелюстки та кнопки збережено."
+
+msgctxt "UI_MENU_WHEEL_CAL_NONE"
+msgid ""
+"Nothing has moved far enough yet. Watch the Axes row while you press it; Skip leaves this pedal "
+"out."
+msgstr ""
+"Поки що нічого не зрушило достатньо далеко. Стежте за рядком Осі під час натискання; Пропустити "
+"виключає цю педаль."
+
+msgctxt "UI_MENU_WHEEL_CAL_AXIS"
+msgid "axis %d, %.0f %% of its span"
+msgstr "вісь %d, %.0f %% ходу"
+
+msgctxt "UI_MENU_WHEEL_CAL_BUTTON"
+msgid "button %d"
+msgstr "кнопка %d"
+
+msgctxt "UI_MENU_WHEEL_NEXT"
+msgid "Next"
+msgstr "Далі"
+
+msgctxt "UI_MENU_WHEEL_SKIP"
+msgid "Skip"
+msgstr "Пропустити"
+
+msgctxt "UI_MENU_WHEEL_CANCEL"
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgctxt "UI_MENU_WHEEL_STEERING"
+msgid "Wheel steering"
+msgstr "Кермування кермом"
+
+msgctxt "UI_MENU_WHEEL_RANGE"
+msgid "Wheel rotation"
+msgstr "Поворот керма"
+
+msgctxt "UI_MENU_WHEEL_RANGE_DESC"
+msgid ""
+"The rotation your wheel's driver is set to, lock to lock (Thrustmaster Control Panel, Logitech G "
+"HUB, Fanatec or MOZA software). Set the same here so the angle reads true."
+msgstr ""
+"Кут повороту, заданий у драйвері вашого керма, від упору до упору (Thrustmaster Control Panel, "
+"Logitech G HUB, ПЗ Fanatec або MOZA). Вкажіть тут те саме, щоб кут зчитувався правильно."
+
+msgctxt "UI_MENU_WHEEL_LOCK"
+msgid "Steering lock"
+msgstr "Кут кермування"
+
+msgctxt "UI_MENU_WHEEL_LOCK_DESC"
+msgid ""
+"How far you turn the wheel for the game's full steering, lock to lock. Lower is quicker; past it "
+"the soft lock pushes back."
+msgstr ""
+"Наскільки потрібно повернути кермо для повного кермування в грі, від упору до упору. Менше — "
+"швидше; за цією межею м'який упор відштовхує назад."
+
+msgctxt "UI_MENU_WHEEL_DZ_IN"
+msgid "Steering dead zone inside"
+msgstr "Внутрішня мертва зона кермування"
+
+msgctxt "UI_MENU_WHEEL_DZ_IN_DESC"
+msgid "Turn around the centre that does nothing, as a share of half the lock."
+msgstr "Поворот навколо центру, який нічого не робить, як частка половини кута кермування."
+
+msgctxt "UI_MENU_WHEEL_LINEARITY"
+msgid "Steering linearity"
+msgstr "Лінійність кермування"
+
+msgctxt "UI_MENU_WHEEL_LINEARITY_DESC"
+msgid ""
+"1 is straight. Higher is finer around the centre and quicker towards the lock; lower is the "
+"opposite."
+msgstr "1 — лінійно. Більше: точніше біля центру й швидше до упору; менше: навпаки."
+
+msgctxt "UI_MENU_WHEEL_INVERT"
+msgid "Reverse steering"
+msgstr "Інвертувати кермування"
+
+msgctxt "UI_MENU_WHEEL_INVERT_DESC"
+msgid "For a wheel that reads left as right."
+msgstr "Для керма, яке читає ліве як праве."
+
+msgctxt "UI_MENU_WHEEL_PEDALS"
+msgid "Pedals and paddles"
+msgstr "Педалі та пелюстки"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_ON"
+msgid "Accelerator threshold"
+msgstr "Поріг газу"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_ON_DESC"
+msgid ""
+"How far the accelerator goes down before the kart accelerates. Mario Kart's accelerator is on or "
+"off."
+msgstr ""
+"Наскільки треба натиснути газ, щоб карт почав розганятися. Газ у Mario Kart лише ввімкнений або "
+"вимкнений."
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_PULSE"
+msgid "Partial throttle"
+msgstr "Частковий газ"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_PULSE_DESC"
+msgid ""
+"Part throttle presses the accelerator for that share of the time, so half travel gives about half "
+"the acceleration. Off: on or off at the threshold."
+msgstr ""
+"Частковий газ натискає газ протягом цієї частки часу, тож половина ходу дає приблизно половину "
+"розгону. Вимк.: увімк. або вимк. на порозі."
+
+msgctxt "UI_MENU_WHEEL_BRAKE_ON"
+msgid "Brake threshold"
+msgstr "Поріг гальма"
+
+msgctxt "UI_MENU_WHEEL_BRAKE_ON_DESC"
+msgid "How far the brake goes down before the kart brakes or reverses."
+msgstr "Наскільки треба натиснути гальмо, щоб карт почав гальмувати або їхати назад."
+
+msgctxt "UI_MENU_WHEEL_CLUTCH"
+msgid "Clutch pedal"
+msgstr "Педаль зчеплення"
+
+msgctxt "UI_MENU_WHEEL_CLUTCH_DESC"
+msgid "What the clutch does in the game. Drift makes a clutch kick start a drift."
+msgstr "Що зчеплення робить у грі. Дрифт: удар по зчепленню починає дрифт."
+
+msgctxt "UI_MENU_WHEEL_PADDLE_RIGHT"
+msgid "Right paddle"
+msgstr "Правий пелюсток"
+
+msgctxt "UI_MENU_WHEEL_PADDLE_LEFT"
+msgid "Left paddle"
+msgstr "Лівий пелюсток"
+
+msgctxt "UI_MENU_WHEEL_PADDLE_DESC"
+msgid "What the paddle does in the game. Calibrate first, so the game knows which button it is."
+msgstr "Що пелюсток робить у грі. Спершу відкалібруйте, щоб гра знала, яка це кнопка."
+
+msgctxt "UI_MENU_WHEEL_ACT_NONE"
+msgid "Nothing"
+msgstr "Нічого"
+
+msgctxt "UI_MENU_WHEEL_ACT_DRIFT"
+msgid "Drift / hop"
+msgstr "Дрифт / стрибок"
+
+msgctxt "UI_MENU_WHEEL_ACT_ITEM"
+msgid "Item"
+msgstr "Предмет"
+
+msgctxt "UI_MENU_WHEEL_ACT_BRAKE"
+msgid "Brake"
+msgstr "Гальмо"
+
+msgctxt "UI_MENU_WHEEL_ACT_ACCEL"
+msgid "Accelerate"
+msgstr "Газ"
+
+msgctxt "UI_MENU_WHEEL_FFB_GROUP"
+msgid "Wheel force feedback"
+msgstr "Силова віддача керма"
+
+msgctxt "UI_MENU_WHEEL_FFB_ON"
+msgid "Force feedback"
+msgstr "Силова віддача"
+
+msgctxt "UI_MENU_WHEEL_FFB_ON_DESC"
+msgid "The road, the soft lock and the game's own rumble through the wheel's motor."
+msgstr "Дорога, м'який упор і власна вібрація гри через мотор керма."
+
+msgctxt "UI_MENU_WHEEL_FFB"
+msgid "Overall strength"
+msgstr "Загальна сила"
+
+msgctxt "UI_MENU_WHEEL_FFB_DESC"
+msgid "Scales every force. Lower it if the wheel clips (its strongest forces all feel the same)."
+msgstr "Масштабує всі сили. Зменште, якщо кермо кліпує (найсильніші зусилля відчуваються однаково)."
+
+msgctxt "UI_MENU_WHEEL_FFB_SPRING"
+msgid "Centring"
+msgstr "Повернення в центр"
+
+msgctxt "UI_MENU_WHEEL_FFB_SPRING_DESC"
+msgid "The pull back to centre: light when slow, strong at speed, almost gone in the air."
+msgstr ""
+"Повернення керма в центр: слабке на малій швидкості, сильне на великій, майже зникає в повітрі."
+
+msgctxt "UI_MENU_WHEEL_FFB_ROAD"
+msgid "Road feel"
+msgstr "Відчуття дороги"
+
+msgctxt "UI_MENU_WHEEL_FFB_ROAD_DESC"
+msgid ""
+"The slide's pull through corners and drifts, from the kart's speed and turn, read from the game's "
+"camera."
+msgstr ""
+"Тяга ковзання в поворотах і дрифтах за швидкістю та поворотом карта, зчитувана з камери гри."
+
+msgctxt "UI_MENU_WHEEL_FFB_BUMPS"
+msgid "Bumps and hits"
+msgstr "Поштовхи й удари"
+
+msgctxt "UI_MENU_WHEEL_FFB_BUMPS_DESC"
+msgid "A thud for landings and for hitting a wall, a kart or an item."
+msgstr "Глухий удар під час приземлення та зіткнення зі стіною, картом або предметом."
+
+msgctxt "UI_MENU_WHEEL_FFB_RUMBLE"
+msgid "Game rumble"
+msgstr "Вібрація гри"
+
+msgctxt "UI_MENU_WHEEL_FFB_RUMBLE_DESC"
+msgid "The game's own vibration (items, boosts, hits, rough ground) played on the wheel."
+msgstr ""
+"Власна вібрація гри (предмети, прискорення, удари, нерівний ґрунт), що відтворюється на кермі."
+
+msgctxt "UI_MENU_WHEEL_FFB_SOFTLOCK"
+msgid "Soft lock"
+msgstr "М'який упор"
+
+msgctxt "UI_MENU_WHEEL_FFB_SOFTLOCK_DESC"
+msgid ""
+"A wall at the steering lock, so a wheel set to a wider rotation stops where the game's steering "
+"does."
+msgstr ""
+"Стіна на межі кермування: кермо з більшим кутом повороту зупиняється там, де зупиняється "
+"кермування в грі."
+
+msgctxt "UI_MENU_WHEEL_FFB_INVERT"
+msgid "Reverse force"
+msgstr "Інвертувати зусилля"
+
+msgctxt "UI_MENU_WHEEL_FFB_INVERT_DESC"
+msgid ""
+"The game finds the way your wheel pushes by itself, with a short nudge in the menus after it "
+"connects. Turn this on only if the soft lock pushes past the lock instead of stopping it."
+msgstr ""
+"Гра сама визначає, в який бік тисне ваше кермо, коротким поштовхом у меню після підключення. "
+"Вмикайте, лише якщо м'який упор штовхає за межу замість зупинки."
+
 msgctxt "UI_BINDS_HELP"
 msgid ""
 "Select a cell and press A or Enter, then the key, mouse button or controller button. Delete or X "
@@ -949,10 +1678,12 @@ msgstr "%s помінялося місцями з %s"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_PADS_MISSING"
-msgid "%d players need a controller each: %d connected. The keyboard only counts for player 1."
+msgid ""
+"%d players need a controller each: %d connected. The keyboard only counts for player 1: to play "
+"with it and one controller, turn on Keyboard + one controller (F1, Controls)."
 msgstr ""
-"Гравців: %d, кожному потрібен контролер; підключено: %d. Клавіатура враховується лише для гравця "
-"1."
+"%d гравцям потрібно по контролеру: підключено %d. Клавіатура рахується лише для гравця 1: щоб "
+"грати з нею й одним контролером, увімкніть «Клавіатура + один контролер» (F1, Керування)."
 
 msgctxt "UI_MENU_PADS"
 msgid "Controllers"
@@ -976,6 +1707,16 @@ msgstr ""
 msgctxt "UI_MENU_PADS_NONE"
 msgid "No controller connected"
 msgstr "Геймпад не підключено"
+
+msgctxt "UI_MENU_PAD_MOVE_DESC"
+msgid ""
+"Press it to trade places with the player before: this controller becomes theirs and theirs "
+"becomes this one's. Player 1's controller moves the menu. The order lasts until the game closes. "
+"On the right, the battery the controller reports, if any."
+msgstr ""
+"Натисніть, щоб помінятися місцями з попереднім гравцем: цей контролер стане його, а його — цим. "
+"Меню керує контролер гравця 1. Порядок діє до закриття гри. Праворуч — заряд батареї, який "
+"повідомляє контролер, якщо повідомляє."
 
 msgctxt "UI_POWER_LOW"
 msgid "Low"
@@ -1118,6 +1859,10 @@ msgctxt "UI_BIND_RSTICK_DOWN"
 msgid "Camera down"
 msgstr "Камера вниз"
 
+msgctxt "UI_BIND_MUTE"
+msgid "Mute Toggle"
+msgstr "Увімк./вимк. звук"
+
 msgctxt "UI_BIND_DESC_A"
 msgid "Accelerate; confirm in menus."
 msgstr "Розгін; підтвердження в меню."
@@ -1178,6 +1923,14 @@ msgctxt "UI_BIND_DESC_CAMERA"
 msgid ""
 "Turns the camera like the right stick. The mouse and the controller's right stick always work too."
 msgstr "Повертає камеру як правий стік. Миша й правий стік контролера теж завжди працюють."
+
+msgctxt "UI_BIND_DESC_MUTE"
+msgid ""
+"Turns the sound on and off at any time, as the Sound tab's Mute. Keys only: the mouse buttons and "
+"F2 to F5 cannot be used."
+msgstr ""
+"Вмикає і вимикає звук будь-коли, як «Без звуку» на вкладці «Звук». Лише клавіші: кнопки миші та "
+"F2–F5 використати не можна."
 
 msgctxt "UI_KEY_SPACE"
 msgid "Space"
@@ -1908,6 +2661,26 @@ msgctxt "UI_MENU_OV_SCALE_BILINEAR"
 msgid "bilinear"
 msgstr "білінійне"
 
+msgctxt "UI_MENU_OV_UPSCALER"
+msgid "AI upscaling"
+msgstr "ШІ-масштабування"
+
+msgctxt "UI_MENU_OV_FMT_UPSCALE"
+msgid "%s %ux%u -> %ux%u"
+msgstr "%s %ux%u -> %ux%u"
+
+msgctxt "UI_MENU_OV_FMT_3D_PCT"
+msgid "3D %.0f%%"
+msgstr "3D %.0f%%"
+
+msgctxt "UI_MENU_OV_DEFAULT"
+msgid "default"
+msgstr "типово"
+
+msgctxt "UI_MENU_OV_REQUESTED"
+msgid "requested"
+msgstr "запитано"
+
 msgctxt "UI_LAUNCH_SUBTITLE"
 msgid "Static recompilation for PC"
 msgstr "Статична рекомпіляція для ПК"
@@ -1933,8 +2706,8 @@ msgid "Back"
 msgstr "Назад"
 
 msgctxt "UI_LAUNCH_FILES_READY"
-msgid "Game files ready (version 1.0.0 or 1.8.0)"
-msgstr "Файли гри готові (версія 1.0.0/1.8.0)"
+msgid "Game files ready (version 1.0.0, 1.8.0 or 1.9.0)"
+msgstr "Файли гри готові (версія 1.0.0/1.8.0/1.9.0)"
 
 msgctxt "UI_LAUNCH_FILES_MISSING"
 msgid "Game files not set up"
@@ -1943,16 +2716,6 @@ msgstr "Файли гри не налаштовано"
 msgctxt "UI_LAUNCH_FILES_FOLDER"
 msgid "Game folder"
 msgstr "Тека гри"
-
-msgctxt "UI_LAUNCH_FILES_HELP"
-msgid ""
-"The game does not come with the port: it needs your own copy of Mario Kart World 1.0.0 or 1.8.0, "
-"dumped from your console (the exefs and romfs folders). The setup checks its version, builds the "
-"game code on this computer and translates the shaders."
-msgstr ""
-"Гра не входить до порту: потрібна твоя власна копія Mario Kart World 1.0.0/1.8.0, знята з твоєї "
-"консолі (теки exefs і romfs). Налаштування перевіряє її версію, збирає код гри на цьому "
-"комп'ютері та перекладає шейдери."
 
 msgctxt "UI_LAUNCH_PICK_GAME_DIR"
 msgid "Choose game folder"
@@ -1983,6 +2746,16 @@ msgid ""
 msgstr ""
 "Не вдалося вибрати цю теку гри. У Windows виберіть теку без розривів рядка, повний шлях до якої "
 "не довший за %d одиниць UTF-16, щоб лишилося місце для файлів гри."
+
+msgctxt "UI_LAUNCH_FILES_HELP"
+msgid ""
+"The game does not come with the port: it needs your own copy of Mario Kart World 1.0.0, 1.8.0 or "
+"1.9.0, dumped from your console (the exefs and romfs folders). The setup checks its version, "
+"builds the game code on this computer and translates the shaders."
+msgstr ""
+"Гра не входить до порту: потрібна твоя власна копія Mario Kart World 1.0.0/1.8.0/1.9.0, знята з "
+"твоєї консолі (теки exefs і romfs). Налаштування перевіряє її версію, збирає код гри на цьому "
+"комп'ютері та перекладає шейдери."
 
 msgctxt "UI_LAUNCH_NO_TOOLS"
 msgid "The setup tools are missing: the setup/ folder that comes with the program."
@@ -2051,8 +2824,10 @@ msgstr "%s зашифровано: exefs гри має бути розшифро
 #. %s: the build id of the player's exefs/main (hexadecimal).
 msgctxt "UI_SETUP_ERR_VERSION"
 msgid ""
-"the game is not Mario Kart World 1.0.0 or 1.8.0 (build id %s): only those versions are supported"
-msgstr "гра не є Mario Kart World 1.0.0/1.8.0 (build id %s): підтримується лише 1.0.0/1.8.0"
+"the game is not Mario Kart World 1.0.0, 1.8.0 or 1.9.0 (build id %s): only those versions are "
+"supported"
+msgstr ""
+"гра не є Mario Kart World 1.0.0/1.8.0/1.9.0 (build id %s): підтримується лише 1.0.0/1.8.0/1.9.0"
 
 #. %s: how many files the player's RomFS has.
 msgctxt "UI_SETUP_ERR_ROMFS"
@@ -2344,6 +3119,23 @@ msgctxt "UI_GB_ERROR"
 msgid "GameBanana did not answer: %s"
 msgstr "GameBanana не відповів: %s"
 
+#. %s: the content ratings GameBanana marks the mod with (e.g. Sexual Themes).
+msgctxt "UI_GB_RATED"
+msgid "Content rating: %s"
+msgstr "Рейтинг контенту: %s"
+
+msgctxt "UI_GB_MATURE"
+msgid "NSFW mods"
+msgstr "NSFW-моди"
+
+msgctxt "UI_GB_MATURE_OBFUSCATE"
+msgid "Obfuscate"
+msgstr "Розмити"
+
+msgctxt "UI_GB_MATURE_SHOW"
+msgid "Show"
+msgstr "Показати"
+
 #. Under an installed mod that replaces the game's graphics settings archive (general_format).
 msgctxt "UI_MOD_WARN_GRAPHICS"
 msgid ""
@@ -2353,28 +3145,6 @@ msgstr ""
 "Змінює налаштування графіки гри: власні налаштування порту (роздільна здатність, якість) "
 "застосовуються поверх, тому цей мод може працювати гірше, ніж на консолі, виглядати гірше або "
 "працювати неправильно"
-
-#. Under an installed mod that ships shaders (Shader/ files).
-msgctxt "UI_MOD_WARN_SHADERS"
-msgid ""
-"Replaces shaders: the port translates the game's shaders during the setup, so this mod may not "
-"show, or may break the picture"
-msgstr ""
-"Замінює шейдери: порт перекладає шейдери гри під час підготовки, тому цей мод може не "
-"відображатися або зіпсувати картинку"
-
-#. Under a mod that changes the game's code (its .ips): the game code is built with it.
-msgctxt "UI_MOD_PLUGIN"
-msgid ""
-"Native plugin: runs its own program on your computer alongside the game. Enable it only if you "
-"trust where it comes from"
-msgstr ""
-"Нативний плагін: запускає власну програму на вашому комп'ютері разом із грою. Вмикайте його, лише "
-"якщо довіряєте джерелу"
-
-msgctxt "UI_MOD_CODE_REBUILD"
-msgid "code: turning it on or off builds the game code again before you play (a few minutes)"
-msgstr "код: увімкнення чи вимкнення заново збирає код гри перед запуском (кілька хвилин)"
 
 #. Above every mod install and import.
 msgctxt "UI_MOD_RISK"
@@ -2390,6 +3160,38 @@ msgstr ""
 msgctxt "UI_MOD_RISK_ACK"
 msgid "I understand"
 msgstr "Зрозуміло"
+
+#. Under a mod that changes the game's code (its .ips): the game code is built with it.
+msgctxt "UI_MOD_PLUGIN"
+msgid ""
+"Native plugin: runs its own program on your computer alongside the game. Enable it only if you "
+"trust where it comes from"
+msgstr ""
+"Нативний плагін: запускає власну програму на вашому комп'ютері разом із грою. Вмикайте його, лише "
+"якщо довіряєте джерелу"
+
+#. A mod's button beside Delete: opens the options page its plugin draws (runtime/ui/launcher/mod_page.cpp).
+msgctxt "UI_MOD_OPTIONS"
+msgid "Options"
+msgstr "Параметри"
+
+#. The options page of a mod whose plugin has none for this system.
+msgctxt "UI_MOD_NO_OPTIONS"
+msgid "This mod has no options"
+msgstr "У цього моду немає параметрів"
+
+msgctxt "UI_MOD_CODE_REBUILD"
+msgid "code: turning it on or off builds the game code again before you play (a few minutes)"
+msgstr "код: увімкнення чи вимкнення заново збирає код гри перед запуском (кілька хвилин)"
+
+#. Under an installed mod that ships shaders (Shader/ files).
+msgctxt "UI_MOD_WARN_SHADERS"
+msgid ""
+"Replaces shaders: the port translates the game's shaders during the setup, so this mod may not "
+"show, or may break the picture"
+msgstr ""
+"Замінює шейдери: порт перекладає шейдери гри під час підготовки, тому цей мод може не "
+"відображатися або зіпсувати картинку"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_UPDATE_FETCHING"
@@ -2423,16 +3225,6 @@ msgctxt "UI_LAUNCH_UPDATE_NOW"
 msgid "Update"
 msgstr "Оновити"
 
-#. Opens the release's notes on GitHub.
-msgctxt "UI_LAUNCH_WHATS_NEW"
-msgid "What's new"
-msgstr "Що нового"
-
-#. After a failed download.
-msgctxt "UI_LAUNCH_RETRY"
-msgid "Try again"
-msgstr "Спробувати ще раз"
-
 msgctxt "UI_LAUNCH_UPDATE_PREPARING"
 msgid "Setting up %s in the background. You can keep playing meanwhile."
 msgstr "%s налаштовується у фоні. Тим часом можна грати далі."
@@ -2448,6 +3240,16 @@ msgstr "Перезапустити з нею"
 msgctxt "UI_LAUNCH_UPDATE_PREPARE_FAILED"
 msgid "It could not be set up in advance (%s): it will be set up when it starts."
 msgstr "Не вдалося підготувати заздалегідь (%s): підготовка відбудеться під час запуску."
+
+#. Opens the release's notes on GitHub.
+msgctxt "UI_LAUNCH_WHATS_NEW"
+msgid "What's new"
+msgstr "Що нового"
+
+#. After a failed download.
+msgctxt "UI_LAUNCH_RETRY"
+msgid "Try again"
+msgstr "Спробувати ще раз"
 
 #. The game files' state with the game version the setup installed.
 #. printf format: keep every %... conversion, in the same order.
@@ -2630,6 +3432,18 @@ msgctxt "UI_TOOLS_STEAM_RESTART"
 msgid "Added: restart Steam to see it"
 msgstr "Додано: перезапустіть Steam, побачите"
 
+#. After Add to Steam, when only some profiles could be updated.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_STEAM_PARTIAL"
+msgid "Updated %d of %d Steam profiles"
+msgstr "Оновлено профілів Steam: %d з %d"
+
+#. After Add to Steam, when only some profiles could be updated and Steam is running.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_STEAM_PARTIAL_RESTART"
+msgid "Updated %d of %d Steam profiles. Restart Steam to see the shortcut."
+msgstr "Оновлено профілів Steam: %d з %d. Перезапустіть Steam, щоб побачити ярлик."
+
 #. Why Add to Steam failed.
 msgctxt "UI_TOOLS_STEAM_NONE"
 msgid "Steam is not installed for this user"
@@ -2655,6 +3469,11 @@ msgstr "Перевірити зараз"
 msgctxt "UI_TOOLS_CHECKING"
 msgid "Checking for a new version..."
 msgstr "Пошук нової версії..."
+
+#. The manual update check found no newer version.
+msgctxt "UI_TOOLS_UPDATE_CURRENT"
+msgid "You're up to date."
+msgstr "У вас остання версія."
 
 #. Tools page row: %s is the version before the last update.
 #. printf format: keep every %... conversion, in the same order.
@@ -2766,13 +3585,15 @@ msgstr ""
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
-msgstr ""
+msgstr "Статус у Discord"
 
 msgctxt "UI_MENU_DISCORD_DESC"
 msgid ""
 "While the game runs, your Discord profile shows that you are playing, for how long, and whether "
 "you are racing or in the menus. Your Discord friends see it too."
 msgstr ""
+"Поки гра запущена, ваш профіль Discord показує, що ви граєте, як давно і чи ви в перегонах, чи в "
+"меню. Ваші друзі в Discord теж це бачать."
 
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
@@ -2823,10 +3644,12 @@ msgid ""
 "not enough free space: the setup needs %s. Free some space, or choose \"Use it where it is\" for "
 "the RomFS, which needs no copy"
 msgstr ""
+"недостатньо вільного місця: для налаштування потрібно %s. Звільніть місце або виберіть "
+"«Використати там, де є» для RomFS, якому копіювання не потрібне"
 
 msgctxt "UI_MENU_START_SCREEN"
 msgid "Start screen"
-msgstr ""
+msgstr "Початковий екран"
 
 msgctxt "UI_MENU_START_SCREEN_DESC"
 msgid ""
@@ -2834,18 +3657,21 @@ msgid ""
 "It still opens when the game files need setting up, after an error, or when you hold View / "
 "Select (Minus) at start."
 msgstr ""
+"«Автоматично» пропускає його, коли гра запускається з Big Picture або ігрового режиму Steam, як "
+"на консолі. Він усе одно відкриється, якщо потрібно налаштувати файли гри, після помилки або якщо "
+"під час запуску утримувати View / Select (Мінус)."
 
 msgctxt "UI_MENU_START_ALWAYS"
 msgid "Always"
-msgstr ""
+msgstr "Завжди"
 
 msgctxt "UI_MENU_START_SKIP"
 msgid "Skip"
-msgstr ""
+msgstr "Пропускати"
 
 msgctxt "UI_LAUNCH_FILES_GONE"
 msgid "Game files not found"
-msgstr ""
+msgstr "Файли гри не знайдено"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_FILES_GONE_HELP"
@@ -2853,18 +3679,20 @@ msgid ""
 "The setup left the game files at %s and they are not there now. If they are on a card or a drive, "
 "connect it; if you moved them, set the game up again below and pick where they are now."
 msgstr ""
+"Налаштування залишило файли гри в %s, але зараз їх там немає. Якщо вони на картці чи диску, "
+"підключіть його; якщо ви їх перемістили, налаштуйте гру знову нижче й вкажіть, де вони тепер."
 
 msgctxt "UI_LAUNCH_FOUND"
 msgid "Found on this device"
-msgstr ""
+msgstr "Знайдено на цьому пристрої"
 
 msgctxt "UI_LAUNCH_FOUND_SEARCHING"
 msgid "Looking for your copy in the usual places..."
-msgstr ""
+msgstr "Шукаю вашу копію в звичайних місцях..."
 
 msgctxt "UI_LAUNCH_FOUND_FOLDER"
 msgid "folder"
-msgstr ""
+msgstr "тека"
 
 msgctxt "UI_LAUNCH_GPU_NONE"
 msgid "No graphics card here can run the game"
@@ -2919,239 +3747,608 @@ msgstr ""
 "або NVIDIA; для NVIDIA — 510 або новіший). Деякі старі відеокарти не підтримують його взагалі. "
 "Налаштування можна виконати вже зараз: гра запуститься, щойно драйвер буде оновлено."
 
-#. A product name: keep it as Steam shows it in your language.
-msgctxt "UI_MENU_GROUP_RPT"
-msgid "Steam Remote Play Together"
-msgstr "Steam Remote Play Together"
+msgctxt "UI_BROWSE_USE"
+msgid "Use this folder"
+msgstr "Використати цю теку"
 
-msgctxt "UI_MENU_RPT_INVITE"
-msgid "Invite friends"
-msgstr "Запросити друзів"
+msgctxt "UI_BROWSE_EMPTY"
+msgid "Nothing to choose in this folder"
+msgstr "У цій теці нічого вибрати"
 
-msgctxt "UI_MENU_RPT_INVITE_DESC"
+msgctxt "UI_BROWSE_UNREADABLE"
+msgid "This folder cannot be read"
+msgstr "Не вдається прочитати цю теку"
+
+#. The native start screen: the About page's title, in the header and where a page links to it
+msgctxt "UI_PAGE_ABOUT"
+msgid "About"
+msgstr "Про програму"
+
+#. A button that ends a page's work and goes back (the game files setup, once it has finished)
+msgctxt "UI_PAGE_DONE"
+msgid "Done"
+msgstr "Готово"
+
+#. The first start's heading on the game files page, over the words that say what the setup needs
+msgctxt "UI_SETUP_WELCOME"
+msgid "Welcome"
+msgstr "Ласкаво просимо"
+
+#. The Profiles page: the button that changes a profile's name (it opens the on-screen keyboard)
+msgctxt "UI_PLAYER_RENAME"
+msgid "Rename"
+msgstr "Перейменувати"
+
+#. The About page: this is a fan project and has none of the game's files
+msgctxt "UI_ABOUT_NOT_AFFILIATED"
 msgid ""
-"Opens Remote Play Together in the Steam overlay. Friends who join see and hear the game; each "
-"one's controller, or keyboard, becomes the next free player."
+"A fan project, not affiliated with or endorsed by the makers of the game. It contains none of the "
+"game's files."
 msgstr ""
-"Відкриває Remote Play Together в оверлеї Steam. Друзі, що приєдналися, бачать і чують гру; "
-"контролер або клавіатура кожного стає наступним вільним гравцем."
+"Проєкт фанатів, не пов'язаний із творцями гри та не схвалений ними. Він не містить жодних файлів "
+"гри."
 
-msgctxt "UI_MENU_RPT_LINK"
-msgid "Copy guest link"
-msgstr "Копіювати гостьове посилання"
+#. The About page: the heading over the list of the licences of what the program is made of
+msgctxt "UI_ABOUT_LICENCES"
+msgid "Licences"
+msgstr "Ліцензії"
 
-msgctxt "UI_MENU_RPT_LINK_DESC"
+#. The About page: the button that opens the folder with the licence texts that come with the program
+msgctxt "UI_ABOUT_LICENCE_FILES"
+msgid "Open the licence texts"
+msgstr "Відкрити тексти ліцензій"
+
+#. The About page: the heading over who made what
+msgctxt "UI_ABOUT_CREDITS"
+msgid "Credits"
+msgstr "Автори"
+
+#. The About page: who made the recompilation this program is built on (the repository's own name stays as it is)
+msgctxt "UI_ABOUT_CREDIT_RECOMP"
 msgid ""
-"Copies a link that lets anyone join from a browser or the Steam Link app, without being your "
-"Steam friend."
+"Built on mkw-recomp, the static recompilation of Mario Kart World by Adria and its contributors "
+"(MIT)"
 msgstr ""
-"Копіює посилання, за яким будь-хто може приєднатися з браузера або застосунку Steam Link, навіть "
-"не будучи вашим другом у Steam."
+"Засновано на mkw-recomp, статичній рекомпіляції Mario Kart World від Adria та її учасників (MIT)"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_CONNECTED"
-msgid "%d connected"
-msgstr "під'єднано: %d"
+#. The About page: where the look of this start screen comes from
+msgctxt "UI_ABOUT_CREDIT_UI"
+msgid "The look of this screen: UI ported from MKWMP (MIT)"
+msgstr "Вигляд цього екрана: інтерфейс, портований із MKWMP (MIT)"
 
-msgctxt "UI_MENU_RPT_NO_OVERLAY"
-msgid "no Steam overlay"
-msgstr "немає оверлею Steam"
+#. The What's new page: opens the list of every release on the project's web page
+msgctxt "UI_WHATS_NEW_ALL"
+msgid "All releases"
+msgstr "Усі випуски"
 
-msgctxt "UI_MENU_RPT_WAITING"
-msgid "waiting for Steam"
-msgstr "очікування Steam"
+#. The What's new page: the mark on the card of the version in use (a small pill, keep it short)
+msgctxt "UI_WHATS_NEW_THIS"
+msgid "This version"
+msgstr "Ця версія"
 
-#. steam_appid and mkw.ini are a setting and a file name: keep them.
-msgctxt "UI_MENU_RPT_NEED_APPID"
-msgid "Needs steam_appid in mkw.ini"
-msgstr "Потрібен steam_appid у mkw.ini"
+#. The What's new page: in place of a release's date, for a version that was never published (a build in testing)
+msgctxt "UI_WHATS_NEW_UNRELEASED"
+msgid "Not released"
+msgstr "Не випущено"
 
-msgctxt "UI_MENU_RPT_AT_START"
-msgid "Starts with the game"
-msgstr "Запускається разом із грою"
+#. The What's new page: the mark on a release published as a test version (a small pill, keep it short)
+msgctxt "UI_WHATS_NEW_PRERELEASE"
+msgid "Pre-release"
+msgstr "Попередній випуск"
 
-msgctxt "UI_MENU_RPT_FAILED"
-msgid "Steam is not available: see the log"
-msgstr "Steam недоступний: див. журнал"
+#. The What's new page: beside a spinner while the release notes are fetched for the first time
+msgctxt "UI_WHATS_NEW_LOADING"
+msgid "Getting the release notes…"
+msgstr "Завантаження списку змін…"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_JOINED"
-msgid "%s joined Remote Play Together"
-msgstr "%s приєднується до Remote Play Together"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_LEFT"
-msgid "%s left Remote Play Together"
-msgstr "%s виходить з Remote Play Together"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_PAD"
-msgid "A Remote Play guest's controller is player %d"
-msgstr "Контролер гостя Remote Play — гравець %d"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_KEYBOARD"
-msgid "%s plays on the keyboard as player %d"
-msgstr "%s грає на клавіатурі як гравець %d"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_FULL"
-msgid "%s: no free player for the keyboard"
-msgstr "%s: немає вільного гравця для клавіатури"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_FAILED"
-msgid "Remote Play Together is off: %s"
-msgstr "Remote Play Together вимкнено: %s"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_INVITE"
+#. The What's new page: no release notes could be read (offline, and none were kept from an earlier visit)
+msgctxt "UI_WHATS_NEW_EMPTY"
 msgid ""
-"%d players need a controller each: %d connected. Steam's invite list is open: once your friends' "
-"controllers are in, pick the mode again."
+"No release notes yet. They are fetched from the project's releases the next time this computer is "
+"online."
 msgstr ""
-"%d гравцям потрібно по контролеру: під'єднано %d. Список запрошень Steam відкрито: коли "
-"контролери друзів під'єднаються, виберіть режим знову."
+"Списку змін поки немає. Його буде завантажено з випусків проєкту, коли цей комп'ютер наступного "
+"разу буде в мережі."
 
-msgctxt "UI_NOTICE_RPT_NO_OVERLAY"
+#. The native Mods page: the filter that shows every installed mod (a small button, keep it short)
+msgctxt "UI_MODS_FILTER_ALL"
+msgid "All"
+msgstr "Усі"
+
+#. The native Mods page: the filter that shows the mods with a newer file (a small button)
+msgctxt "UI_MODS_FILTER_UPDATES"
+msgid "Updates"
+msgstr "Оновлення"
+
+#. The native Mods page: the list when the chosen filter shows no mod
+msgctxt "UI_MODS_FILTER_NONE"
+msgid "No mods here."
+msgstr "Тут немає модів."
+
+#. The native Mods page: under the list and under a mod's switch
+msgctxt "UI_MODS_RESTART"
+msgid "Changes count the next time the game starts."
+msgstr "Зміни набудуть чинності під час наступного запуску гри."
+
+#. The native Mods page: the mark of a mod that is a theme of the new interface (beside "Code")
+msgctxt "UI_MODS_THEME"
+msgid "Theme"
+msgstr "Тема"
+
+#. The native Mods page: under a theme mod's switch (on: it is the theme in use, applied at once)
+msgctxt "UI_MODS_THEME_NOW"
+msgid "Turned on, it is the interface's theme, at once."
+msgstr "Якщо увімкнути, одразу стає темою інтерфейсу."
+
+#. The native Mods page: the button on a mod's line that installs its newer file
+msgctxt "UI_MODS_UPDATE"
+msgid "Update"
+msgstr "Оновити"
+
+#. The native Mods page: the mark of a mod that runs code or changes the game's code (a small pill)
+msgctxt "UI_MODS_CODE"
+msgid "Code"
+msgstr "Код"
+
+#. The native Mods page: the hint of the button that turns the focused mod on or off
+msgctxt "UI_MODS_HINT_TOGGLE"
+msgid "On / Off"
+msgstr "Увімк. / Вимк."
+
+#. The native Mods page: the hint of the button that turns every mod off
+msgctxt "UI_MODS_ALL_OFF"
+msgid "Turn All Off"
+msgstr "Вимкнути всі"
+
+#. The native Mods page: the hint of the button that turns back on the mods Turn All Off turned off
+msgctxt "UI_MODS_ALL_ON"
+msgid "Turn All Back On"
+msgstr "Увімкнути всі знову"
+
+#. A mod's details: the label of its switch
+msgctxt "UI_MODS_ENABLED"
+msgid "Turned On"
+msgstr "Увімкнено"
+
+#. A mod's details: the heading over what it ships
+msgctxt "UI_MODS_ABOUT"
+msgid "About This Mod"
+msgstr "Про цей мод"
+
+#. A mod's details: the row that says what the mod ships (game files, code)
+msgctxt "UI_MODS_CONTENTS"
+msgid "Contents"
+msgstr "Вміст"
+
+#. The home's tile that opens the Mods page to find and install mods
+msgctxt "UI_HOME_GET_MODS"
+msgid "Get Mods"
+msgstr "Отримати моди"
+
+#. The home: a mark on the Play and Game files tiles when the game can start (keep it short)
+msgctxt "UI_HOME_READY"
+msgid "Ready"
+msgstr "Готово"
+
+#. The home: the Game files tile's mark when the files are missing or gone (keep it short)
+msgctxt "UI_HOME_ATTENTION"
+msgid "Needs attention"
+msgstr "Потребує уваги"
+
+#. The home: the mark on the update's tile (keep it short)
+msgctxt "UI_HOME_NEW"
+msgid "New"
+msgstr "Новий"
+
+#. The home's dock: leaves fullscreen (the other state of Fullscreen)
+msgctxt "UI_HOME_WINDOW"
+msgid "Window"
+msgstr "Вікно"
+
+#. A notice under a mod's name when its code crashed in the start screen
+msgctxt "UI_SHELL_MOD_FAULT"
+msgid "This mod stopped working, so its pages were closed."
+msgstr "Цей мод перестав працювати, тому його сторінки закрито."
+
+#. The Get Mods page's mod page: the heading over a mod's files
+msgctxt "UI_GB_FILES"
+msgid "Files"
+msgstr "Файли"
+
+#. The Get Mods page's mod page: the heading over a mod's description
+msgctxt "UI_GB_DESCRIPTION"
+msgid "Description"
+msgstr "Опис"
+
+#. The Get Mods page: the button to the previous page of mods, and the enlarged picture's
+msgctxt "UI_GB_PREV"
+msgid "Previous"
+msgstr "Назад"
+
+#. The Get Mods page: the button to the next page of mods, and the enlarged picture's
+msgctxt "UI_GB_NEXT"
+msgid "Next"
+msgstr "Далі"
+
+#. The Get Mods page: under a mature mod's pictures when they are blurred
+msgctxt "UI_GB_BLURRED"
+msgid "The pictures are blurred: GameBanana marks this mod as mature."
+msgstr "Зображення розмито: GameBanana позначає цей мод як контент для дорослих."
+
+#. The Get Mods page: the label of the order the mods are listed in
+msgctxt "UI_GB_SORT"
+msgid "Sort By"
+msgstr "Сортувати за"
+
+#. The Get Mods page: the title of the card shown while a mod's file downloads
+msgctxt "UI_GB_DOWNLOADING"
+msgid "Downloading"
+msgstr "Завантаження"
+
+#. The Get Mods page: the title of the card shown while a downloaded mod is put in the game
+msgctxt "UI_GB_INSTALLING"
+msgid "Installing the Mod"
+msgstr "Встановлення мода"
+
+#. The Get Mods page: the notice when a mod was installed
+msgctxt "UI_GB_INSTALLED"
+msgid "Mod installed"
+msgstr "Мод встановлено"
+
+#. The Get Mods page: the notice when a mod was not installed
+msgctxt "UI_GB_FAILED"
+msgid "The mod was not installed"
+msgstr "Мод не встановлено"
+
+#. The in-game overlay: the first tab, with the game's picture, Continue and Quit game
+msgctxt "UI_OVERLAY_GAME"
+msgid "Game"
+msgstr "Гра"
+
+#. The in-game overlay's Game tab: the title on the tile that shows the game's picture; pressing it closes the overlay
+msgctxt "UI_OVERLAY_BACK_TO_GAME"
+msgid "Back to the Game"
+msgstr "Повернутися до гри"
+
+#. The in-game overlay's Game tab: the small mark on the tile with the game's picture (the game is running)
+msgctxt "UI_OVERLAY_IN_GAME"
+msgid "In game"
+msgstr "У грі"
+
+#. The in-game overlay: the line under the question "Quit game", before the game closes
+msgctxt "UI_OVERLAY_QUIT_BODY"
+msgid "Progress since the last save is lost."
+msgstr "Прогрес з останнього збереження буде втрачено."
+
+#. The in-game overlay's Mods tab: over the list of mods, which cannot be changed while the game runs
+msgctxt "UI_OVERLAY_MODS_NOTE"
+msgid "Mods are turned on and off on the start screen."
+msgstr "Моди вмикаються та вимикаються на стартовому екрані."
+
+#. The in-game overlay's question "Quit game": the button that ends the game only, the start screen comes back
+msgctxt "UI_OVERLAY_CLOSE_GAME"
+msgid "Close game"
+msgstr "Закрити гру"
+
+#. The same question: the button that ends everything, the game and the start screen (the whole program)
+msgctxt "UI_OVERLAY_QUIT_APP"
+msgid "Quit application"
+msgstr "Вийти з програми"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr ""
+"Прогрес з останнього збереження буде втрачено. Налаштування, яким потрібен перезапуск, набудуть "
+"чинності."
+
+#. A card over the page when a mod's link could not be opened in the browser: its title, over the address
+msgctxt "UI_SHELL_URL_TITLE"
+msgid "Open this address in a browser"
+msgstr "Відкрийте цю адресу в браузері"
+
+#. The same card: the button that copies the address
+msgctxt "UI_SHELL_URL_COPY"
+msgid "Copy the address"
+msgstr "Копіювати адресу"
+
+#. The file explorer: the button that opens the folder above
+msgctxt "UI_EXPL_UP"
+msgid "Up"
+msgstr "Вгору"
+
+#. The file explorer: the button that opens the path typed in the box beside it
+msgctxt "UI_EXPL_GO"
+msgid "Go"
+msgstr "Перейти"
+
+#. The file explorer: the on-screen keyboard's title when a path is typed
+msgctxt "UI_EXPL_PATH_TITLE"
+msgid "Go to a folder"
+msgstr "Перейти до теки"
+
+#. The file explorer: the heading of the quick places at the left (home, Downloads, drives)
+msgctxt "UI_EXPL_PLACES"
+msgid "Places"
+msgstr "Місця"
+
+#. The file explorer: the list's column of names
+msgctxt "UI_EXPL_COL_NAME"
+msgid "Name"
+msgstr "Назва"
+
+#. The file explorer: the list's column of the date a file last changed
+msgctxt "UI_EXPL_COL_MODIFIED"
+msgid "Modified"
+msgstr "Змінено"
+
+#. The file explorer: the list's column of sizes
+msgctxt "UI_EXPL_COL_SIZE"
+msgid "Size"
+msgstr "Розмір"
+
+#. The file explorer: the button that shows the open folder in the system's own file manager (Windows Explorer, Dolphin, Files...)
+msgctxt "UI_EXPL_OPEN_SYSTEM"
+msgid "Open in file manager"
+msgstr "Відкрити у файловому менеджері"
+
+#. The file explorer, a mod's files: a folder with nothing in it
+msgctxt "UI_EXPL_EMPTY_FOLDER"
+msgid "This folder is empty"
+msgstr "Ця тека порожня"
+
+#. The file explorer: nothing listed, %d hidden entries or files that cannot be picked here; Y is the controller button
+msgctxt "UI_EXPL_EMPTY_HIDDEN"
+msgid "%d items are hidden: Y shows them"
+msgstr "Приховано елементів: %d — Y показує їх"
+
+#. The file explorer: a folder the system does not let the program list
+msgctxt "UI_EXPL_DENIED"
+msgid "You do not have permission to open this folder"
+msgstr "Немає дозволу відкрити цю теку"
+
+#. The file explorer: the open folder was deleted or its drive taken out
+msgctxt "UI_EXPL_MISSING"
+msgid "This folder is not there any more"
+msgstr "Цієї теки більше немає"
+
+#. The file explorer: a typed path that does not exist (%s: the path)
+msgctxt "UI_EXPL_NOT_FOUND"
+msgid "Not found: %s"
+msgstr "Не знайдено: %s"
+
+#. The file explorer: a folder with too many entries (%d: how many are listed)
+msgctxt "UI_EXPL_TRUNCATED"
+msgid "Only the first %d items are shown"
+msgstr "Показано лише перші %d елементів"
+
+#. The file explorer, when a folder is asked for and a file was pressed
+msgctxt "UI_EXPL_FOLDER_ONLY"
+msgid "Pick a folder: open it, then use this folder"
+msgstr "Виберіть теку: відкрийте її, а потім скористайтеся цією текою"
+
+#. The file explorer's places: the user's home folder
+msgctxt "UI_EXPL_HOME"
+msgid "Home"
+msgstr "Домашня тека"
+
+#. The file explorer's places: the Downloads folder
+msgctxt "UI_EXPL_DOWNLOADS"
+msgid "Downloads"
+msgstr "Завантаження"
+
+#. The file explorer's places: the Desktop folder
+msgctxt "UI_EXPL_DESKTOP"
+msgid "Desktop"
+msgstr "Робочий стіл"
+
+#. The file explorer's places: the Documents folder
+msgctxt "UI_EXPL_DOCUMENTS"
+msgid "Documents"
+msgstr "Документи"
+
+#. The file explorer's places: a Steam library's games folder
+msgctxt "UI_EXPL_STEAM"
+msgid "Steam library"
+msgstr "Бібліотека Steam"
+
+#. The file explorer's places: the root of a Linux file system (/)
+msgctxt "UI_EXPL_ROOT"
+msgid "File system"
+msgstr "Файлова система"
+
+#. The file explorer's places: every drive and card of the machine
+msgctxt "UI_EXPL_COMPUTER"
+msgid "This computer"
+msgstr "Цей комп'ютер"
+
+#. The file explorer's places: a drive without a name (%s: its letter, C:)
+msgctxt "UI_EXPL_DRIVE"
+msgid "Drive %s"
+msgstr "Диск %s"
+
+#. The file explorer's places: an SD card or a USB drive without a name
+msgctxt "UI_EXPL_REMOVABLE"
+msgid "Removable drive"
+msgstr "Знімний диск"
+
+#. The file explorer's places: a network drive (%s: its letter)
+msgctxt "UI_EXPL_NETWORK"
+msgid "Network drive %s"
+msgstr "Мережевий диск %s"
+
+#. The file explorer's places: a drive's free space (%s: 187.4 GB)
+msgctxt "UI_EXPL_FREE"
+msgid "%s free"
+msgstr "Вільно: %s"
+
+#. The file explorer's hint bar: LB jumps to the places
+msgctxt "UI_EXPL_HINT_PLACES"
+msgid "Places"
+msgstr "Місця"
+
+#. The file explorer's hint bar: RB jumps to the list
+msgctxt "UI_EXPL_HINT_LIST"
+msgid "List"
+msgstr "Список"
+
+#. The file explorer's hint bar: Y lists hidden files and files that cannot be picked
+msgctxt "UI_EXPL_HINT_ALL"
+msgid "Show all"
+msgstr "Показати все"
+
+#. The file explorer's hint bar: Y hides them again
+msgctxt "UI_EXPL_HINT_FEWER"
+msgid "Show fewer"
+msgstr "Показати менше"
+
+#. The file explorer's hint bar: X picks the open folder
+msgctxt "UI_EXPL_HINT_USE"
+msgid "Use folder"
+msgstr "Вибрати теку"
+
+#. The file explorer's hint bar: Start opens the folder in the system's file manager
+msgctxt "UI_EXPL_HINT_SYSTEM"
+msgid "File manager"
+msgstr "Файловий менеджер"
+
+#. The file explorer's footer when a mod archive is picked
+msgctxt "UI_EXPL_NOTE_ZIP"
+msgid "A mod archive: a .zip, .rar or .7z file."
+msgstr "Архів мода: файл .zip, .rar або .7z."
+
+#. The file explorer's footer when a mod folder is picked (romfs, exefs, plugin are folder names: not translated)
+msgctxt "UI_EXPL_NOTE_FOLDER"
+msgid "A mod's folder: the one with romfs, exefs or plugin inside."
+msgstr "Тека мода: та, у якій є romfs, exefs або plugin."
+
+#. The file explorer's footer when the player's copy of the game is picked (exefs, romfs: folder names)
+msgctxt "UI_EXPL_NOTE_GAME"
 msgid ""
-"The Steam overlay did not open: start the game from Steam, or send a guest link (menu > Game)."
-msgstr ""
-"Оверлей Steam не відкрився: запустіть гру зі Steam або надішліть гостьове посилання (меню > Гра)."
+"A .nup or .nx file, or the folder that holds exefs and romfs. It is read where it is and sent "
+"nowhere."
+msgstr "Файл .nup або .nx чи тека з exefs і romfs. Він читається на місці й нікуди не надсилається."
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_CHOICE"
-msgid "Local multiplayer for %d players: %d controllers connected. How do the other players join?"
-msgstr "Локальна гра на %d гравців: під'єднано контролерів: %d. Як приєднаються інші гравці?"
+#. The file explorer's footer when a mod's files are shown
+msgctxt "UI_EXPL_NOTE_CONTENT"
+msgid "This mod's files, as they are on your disk."
+msgstr "Файли цього мода такими, якими вони є на диску."
 
-msgctxt "UI_MENU_RPT_CHOICE_LOCAL"
-msgid "Local players (connect more controllers)"
-msgstr "Локальні гравці (під'єднати ще контролери)"
+#. A mod's details: its version, as GameBanana gives it
+msgctxt "UI_MODS_VERSION"
+msgid "Version"
+msgstr "Версія"
 
-msgctxt "UI_MENU_RPT_CHOICE_STEAM"
-msgid "Steam Remote Play Together (invite friends)"
-msgstr "Steam Remote Play Together (запросити друзів)"
+#. A mod's details: its GameBanana category (Tracks, Karts...)
+msgctxt "UI_MODS_CATEGORY"
+msgid "Category"
+msgstr "Категорія"
 
-msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
-msgid "Friend in a browser (copy a link)"
-msgstr "Друг у браузері (скопіювати посилання)"
+#. A mod's details: the GameBanana file that was installed
+msgctxt "UI_MODS_INSTALLED_FILE"
+msgid "Installed file"
+msgstr "Встановлений файл"
 
-msgctxt "UI_MENU_RPT_APPID"
-msgid "Steam App ID"
-msgstr "ID застосунку Steam"
+#. A mod's details: the date it was installed
+msgctxt "UI_MODS_INSTALLED_ON"
+msgid "Installed on"
+msgstr "Дата встановлення"
 
-msgctxt "UI_MENU_RPT_APPID_DESC"
+#. A mod's details: how many people liked it on GameBanana
+msgctxt "UI_MODS_LIKES"
+msgid "Likes"
+msgstr "Вподобання"
+
+#. A mod's details: how many times it was downloaded from GameBanana
+msgctxt "UI_MODS_DOWNLOADS"
+msgid "Downloads"
+msgstr "Завантаження"
+
+#. A mod's details: how many times its GameBanana page was seen
+msgctxt "UI_MODS_VIEWS"
+msgid "Views"
+msgstr "Перегляди"
+
+#. Settings, General: which start screen and in-game menu are used
+msgctxt "UI_MENU_SHELL"
+msgid "Interface"
+msgstr "Інтерфейс"
+
+msgctxt "UI_MENU_SHELL_DESC"
 msgid ""
-"The Steam game mkw runs as for Remote Play Together. Automatic: the game whose launch options "
-"start mkw (\"C:\\...\\mkw.exe\" %command%), so any Steam game you own with Remote Play Together "
-"works. Another number: steam_appid in mkw.ini. Takes effect at the next start."
+"Classic is the start screen and menu you know. New is a controller-first design, still a preview: "
+"try it and tell us what you think. Changes at once."
 msgstr ""
-"Гра Steam, від імені якої mkw працює для Remote Play Together. Автоматично: гра, параметри "
-"запуску якої запускають mkw (\"C:\\...\\mkw.exe\" %command%), тож підходить будь-яка ваша гра "
-"Steam з Remote Play Together. Інший номер: steam_appid у mkw.ini. Діє з наступного запуску."
+"Класичний — звичні стартовий екран і меню. Новий — дизайн для геймпада, поки попередня версія: "
+"спробуйте й розкажіть, що думаєте. Застосовується одразу."
 
-msgctxt "UI_MENU_RPT_APPID_OFF"
-msgid "Off"
-msgstr "Вимк."
+msgctxt "UI_MENU_SHELL_CLASSIC"
+msgid "Classic"
+msgstr "Класичний"
 
-msgctxt "UI_MENU_RPT_APPID_AUTO"
-msgid "Automatic (the game Steam started)"
-msgstr "Автоматично (гра, запущена Steam)"
+msgctxt "UI_MENU_SHELL_NATIVE"
+msgid "New (preview)"
+msgstr "Новий (попередній)"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_APPID_CUSTOM"
-msgid "%s (mkw.ini)"
-msgstr "%s (mkw.ini)"
+#. Settings, General: the new interface's colours
+msgctxt "UI_MENU_UI_THEME"
+msgid "Theme"
+msgstr "Тема"
 
-msgctxt "UI_MENU_RPT_APPID_ADD"
-msgid "Enter a Steam App ID"
-msgstr "Ввести ID застосунку Steam"
-
-msgctxt "UI_MENU_RPT_APPID_ADD_DESC"
+msgctxt "UI_MENU_UI_THEME_DESC"
 msgid ""
-"Type the App ID of a Steam game you own that has Remote Play Together, with the keyboard's number "
-"keys (it is the number in the game's store address, store.steampowered.com/app/<number>/), then "
-"press Enter or A. mkw runs as that game from the next start, and the Steam App ID row above keeps "
-"it in its list (steam_appids in mkw.ini). Backspace deletes a digit."
+"The colours and shapes of the new interface. A mod can bring its own theme (theme.ini, or a "
+"Base16 theme.yaml)."
 msgstr ""
-"Введіть цифровими клавішами ID застосунку вашої гри Steam з Remote Play Together (це число в "
-"адресі гри в крамниці, store.steampowered.com/app/<number>/) і натисніть Enter або A. З "
-"наступного запуску mkw працює від імені цієї гри, а рядок ID застосунку Steam вище зберігає її у "
-"своєму списку (steam_appids у mkw.ini). Backspace стирає цифру."
+"Кольори та форми нового інтерфейсу. Мод може містити власну тему (theme.ini або theme.yaml у "
+"форматі Base16)."
 
-msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
-msgid "type the number"
-msgstr "введіть число"
+msgctxt "UI_MENU_THEME_LIGHT"
+msgid "Light"
+msgstr "Світла"
 
-msgctxt "UI_NOTICE_STREAM_STARTING"
-msgid "Online play: making a link for your friend (Cloudflare)…"
-msgstr "Мережева гра: створюється посилання для друга (Cloudflare)…"
+msgctxt "UI_MENU_THEME_DARK"
+msgid "Dark"
+msgstr "Темна"
 
-#. %s: the link (https://...trycloudflare.com)
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_STREAM_LINK"
+#. Settings, General: how strongly the new interface sets text apart from its background
+msgctxt "UI_MENU_UI_CONTRAST"
+msgid "Contrast"
+msgstr "Контраст"
+
+msgctxt "UI_MENU_UI_CONTRAST_DESC"
+msgid "How strongly the new interface sets text and edges apart from the background."
+msgstr "Наскільки новий інтерфейс виділяє текст і краї на тлі."
+
+msgctxt "UI_MENU_CONTRAST_LOW"
+msgid "Low"
+msgstr "Низький"
+
+msgctxt "UI_MENU_CONTRAST_NORMAL"
+msgid "Normal"
+msgstr "Звичайний"
+
+msgctxt "UI_MENU_CONTRAST_HIGH"
+msgid "High"
+msgstr "Високий"
+
+msgctxt "UI_MENU_CONTRAST_HIGHER"
+msgid "Higher"
+msgstr "Ще вищий"
+
+#. The classic start screen's card that offers the new interface
+msgctxt "UI_LAUNCH_NEWUI_TITLE"
+msgid "Try the new interface"
+msgstr "Спробуйте новий інтерфейс"
+
+msgctxt "UI_LAUNCH_NEWUI_BODY"
 msgid ""
-"Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
-"local multiplayer again."
+"A new start screen and in-game menu, made for controllers. It is a preview: you can go back to "
+"this one at any time."
 msgstr ""
+"Нові стартовий екран і меню в грі, створені для геймпада. Це попередня версія: повернутися до "
+"цього інтерфейсу можна будь-коли."
 
-msgctxt "UI_NOTICE_STREAM_JOINED"
-msgid "Your friend joined from their browser as a player."
-msgstr ""
-
-msgctxt "UI_NOTICE_STREAM_LEFT"
-msgid "Your friend left the browser stream."
-msgstr "Ваш друг залишив трансляцію в браузері."
-
-msgctxt "UI_NOTICE_STREAM_FULL"
-msgid "Your friend could not join: every player already has a controller."
-msgstr ""
-
-#. %s: why, in English
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_STREAM_FAILED"
-msgid "Online play is not available: %s."
-msgstr "Мережева гра недоступна: %s."
-
-msgctxt "UI_MENU_GROUP_STREAM"
-msgid "Online play in a browser (Cloudflare)"
-msgstr "Мережева гра в браузері (Cloudflare)"
-
-msgctxt "UI_MENU_STREAM_START"
-msgid "Start and copy the link"
-msgstr "Запустити й скопіювати посилання"
-
-msgctxt "UI_MENU_STREAM_START_DESC"
-msgid ""
-"Streams the game to a friend's browser through a Cloudflare link, copied to the clipboard; their "
-"gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
-"start downloads cloudflared (55 MB)."
-msgstr ""
-
-msgctxt "UI_MENU_STREAM_STOP"
-msgid "Stop"
-msgstr "Зупинити"
-
-msgctxt "UI_MENU_STREAM_STOP_DESC"
-msgid "Ends the stream and its link: your friend is disconnected."
-msgstr "Зупиняє трансляцію та посилання: друга від'єднано."
-
-msgctxt "UI_MENU_STREAM_OFF"
-msgid "off"
-msgstr "вимкнено"
-
-msgctxt "UI_MENU_STREAM_STARTING"
-msgid "starting…"
-msgstr "запуск…"
-
-msgctxt "UI_MENU_STREAM_READY"
-msgid "link ready"
-msgstr "посилання готове"
-
-msgctxt "UI_MENU_STREAM_PLAYING"
-msgid "friend connected"
-msgstr "друг підключений"
-
-msgctxt "UI_MENU_STREAM_FAILED"
-msgid "failed (see the log)"
-msgstr "помилка (див. журнал)"
+msgctxt "UI_LAUNCH_NEWUI_TRY"
+msgid "Try it"
+msgstr "Спробувати"

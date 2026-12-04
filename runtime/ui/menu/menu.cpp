@@ -25,7 +25,9 @@
 #include "ui/menu/menu_notice.h"
 #include "ui/menu/settings_tabs.h"
 #include "ui/menu/option_rows.h"
+#include "ui/menu/perf_lows.h"
 #include "ui/menu/text_entry.h"
+#include "ui/overlay/overlay.h"   // ui/overlay: the native overlay (MKW_UI=native) in the menu's place
 
 extern "C" {
 #include "cfg.h"
@@ -45,6 +47,7 @@ void vk_queue_lock(void);
 void vk_queue_unlock(void);
 extern const char rt_port_version[];
 int rt_game_version(void);
+int vk_tmp_upscale_sizes(uint32_t *w, uint32_t *h, uint32_t *ow, uint32_t *oh, char *preset, int *dflt);   // gfx/vk/exec/vk_temporal.h
 }
 
 // ---- open state, any thread
@@ -74,7 +77,10 @@ static void set_open(int open) { change_open(open); }
 static int g_failed_flag();
 extern "C" int menu_is_open(void) { return g_open.load(std::memory_order_relaxed); }
 extern "C" void menu_toggle(void) {
-    if (!g_failed_flag() && !text_entry_up()) change_open(-1);   // the number pad is modal, as the applet
+    if (text_entry_up()) return;   // the number pad is modal, as the applet
+    // opening while a plugin holds the menu (MkwPluginApi.menu_redirect, plugin API 6): its page, never ours
+    if (!g_open.load() && plugins_menu_redirect()) return;
+    if (!g_failed_flag()) change_open(-1);
 }
 
 // ---- events from the window adapter, queued while the menu or the number pad is up; the present path hands them to
@@ -186,6 +192,7 @@ static void make_context(void) {
 
 static void vk_down(void) {
     if (!g_vk_ok) return;
+    plugins_overlay_vk_lost();   // the plugins' texture ids are the back end's descriptor sets
     ImGui_ImplVulkan_Shutdown();
     g_vk_ok = 0;
     g_font_scale = 0;
@@ -206,9 +213,11 @@ static int vk_up(const MenuTarget *t) {
     ii.Device = t->device;
     ii.QueueFamily = t->queue_family;
     ii.Queue = t->queue;
-    ii.DescriptorPoolSize = 16;
+    ii.DescriptorPoolSize = 16 + PLUGIN_OVERLAY_SETS;   // the font, and the plugins' overlay textures
     ii.MinImageCount = 2;
-    ii.ImageCount = 4;   // vertex buffers rotate per recorded frame: more than gfx_present.c's 2 frames in flight
+    // vertex buffers rotate per recorded frame: more than gfx_present.c's frames in flight, 2, or 8 with frame
+    // generation (a plugin's overlay is shown in a race, where frame generation is on)
+    ii.ImageCount = 9;
     ii.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
     ii.UseDynamicRendering = true;
     g_vk_fmt = t->format;
@@ -223,6 +232,7 @@ static int vk_up(const MenuTarget *t) {
 // Made again when the window height changes; the old texture goes after the queue is idle (CreateFontsTexture).
 static int fonts_up(float scale) {
     menu_look_fonts(scale);
+    overlay_fonts(scale);   // ui/overlay: the native overlay's fonts into the same atlas
     vk_queue_lock();   // the upload submits on the queue and waits for it
     int ok = ImGui_ImplVulkan_CreateFontsTexture();
     vk_queue_unlock();
@@ -234,6 +244,7 @@ static int fonts_up(float scale) {
 }
 
 extern "C" void menu_vk_release(void) {
+    plugins_overlay_vk_release();
     if (g_ctx_ok) vk_down();
 }
 
@@ -291,6 +302,15 @@ static void test_parse(void) {
                (unsigned long long)g_test.at, (unsigned long long)g_test.per_page, g_test.n_sets);
 }
 
+// ctl "menu" (core/base/ctl.c): the same walk at the next frame, wherever the run is (a race, a menu), so a note
+// that depends on the moment (the VRAM one under DLSS and FSR 3.1, #880) is seen there. Any thread.
+extern "C" void menu_test_now(void) {
+    if (!g_test.parsed) test_parse();
+    if (!g_test.per_page) g_test.per_page = TEST_PAGE_FRAMES;
+    g_test.opened = 0;
+    __atomic_store_n(&g_test.at, (uint64_t)1, __ATOMIC_RELEASE);
+}
+
 static void test_apply_sets(uint64_t frame) {
     for (; g_test.next_set < g_test.n_sets && g_test.sets[g_test.next_set].frame <= frame; g_test.next_set++) {
         const TestSet &t = g_test.sets[g_test.next_set];
@@ -301,90 +321,12 @@ static void test_apply_sets(uint64_t frame) {
 }
 
 
-// ---- a choice (menu_choice, menu.h): asked from any thread, laid out and answered on the present path. The question
-// does not wait for its answer: the game thread that asks (the controller applet, steam_rpt.c) must go on presenting
-// frames, or the picture, the overlay and a Remote Play stream would freeze.
-enum { CHOICE_MAX = 4 };
-static PlatMutex choice_lock = PLAT_MUTEX_INIT;
-static struct {
-    int up, n, opened, fresh;   // opened: the choice opened the menu, and closes it; fresh: no frame laid out yet
-    char title[320], labels[CHOICE_MAX][128];
-    void (*done)(int, void *);
-    void *ctx;
-} g_choice;
-static std::atomic<int> g_choice_up;
-
-extern "C" int menu_choice(const char *title, const char *const *labels, int n, void (*done)(int, void *), void *ctx) {
-    if (n < 1 || n > CHOICE_MAX || g_failed_flag()) return 0;
-    plat_mutex_lock(&choice_lock);
-    if (g_choice.up) {
-        plat_mutex_unlock(&choice_lock);
-        return -1;
-    }
-    snprintf(g_choice.title, sizeof g_choice.title, "%s", title);
-    for (int i = 0; i < n; i++) snprintf(g_choice.labels[i], sizeof g_choice.labels[i], "%s", labels[i]);
-    g_choice.n = n, g_choice.done = done, g_choice.ctx = ctx, g_choice.fresh = 1, g_choice.up = 1;
-    int opens = g_choice.opened = !menu_is_open();
-    plat_mutex_unlock(&choice_lock);
-    g_choice_up.store(1);
-    rt_log("menu: choice: %s", title);
-    if (opens) set_open(1);
-    return 1;
-}
-
-// i: the button, -1 cancelled. The callback runs outside the lock (it may show a notice or ask again).
-static void choice_answer(int i) {
-    plat_mutex_lock(&choice_lock);
-    if (!g_choice.up) {
-        plat_mutex_unlock(&choice_lock);
-        return;
-    }
-    void (*done)(int, void *) = g_choice.done;
-    void *ctx = g_choice.ctx;
-    int opened = g_choice.opened;
-    g_choice.up = 0;
-    plat_mutex_unlock(&choice_lock);
-    g_choice_up.store(0);
-    rt_log("menu: choice answered: %s", i < 0 ? "cancelled" : g_choice.labels[i]);
-    if (done) done(i, ctx);
-    if (opened) set_open(0);
-}
-
-static void layout_choice(uint32_t w, uint32_t h, float scale) {
-    char title[sizeof g_choice.title], labels[CHOICE_MAX][sizeof g_choice.labels[0]];
-    plat_mutex_lock(&choice_lock);
-    int n = g_choice.n, fresh = g_choice.fresh;
-    g_choice.fresh = 0;
-    memcpy(title, g_choice.title, sizeof title);
-    memcpy(labels, g_choice.labels, sizeof labels);
-    plat_mutex_unlock(&choice_lock);
-
-    ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0, 0), ImVec2((float)w, (float)h), IM_COL32(0, 0, 0, 120));
-    ImGui::SetNextWindowPos(ImVec2(w * 0.5f, h * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(fminf(w * 0.7f, 900 * scale), 0), ImGuiCond_Always);   // height: fits the content
-    ImGui::Begin("##choice", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
-                                          ImGuiWindowFlags_NoSavedSettings);
-    ImGui::TextWrapped("%s", title);
-    ImGui::Spacing();
-    int picked = -2;
-    for (int i = 0; i < n; i++) {
-        if (ImGui::Button(labels[i], ImVec2(-FLT_MIN, 0))) picked = i;
-        if (i == 0 && fresh) {   // the first button has the cursor: A answers it at once
-            ImGui::SetFocusID(ImGui::GetItemID(), ImGui::GetCurrentWindow());
-            ImGui::SetNavCursorVisible(true);
-        }
-    }
-    if (picked == -2 && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))
-        picked = -1;
-    ImGui::End();
-    if (picked != -2) choice_answer(picked);
-}
-
-// ---- the window: title, tabs (L / R or Q / E switch), the page, and the bottom row with "Continue" and "Quit game".
+// ---- the window: title, tabs (L / R or Q / E switch), the page, and the bottom row with "Continue", "Restart game"
+// (the game ends as with "Quit game" and starts again, discussion #1020) and "Quit game".
 // B on the gamepad and Esc close it. Opening focuses "Continue" (g_focus_continue, spent on the first layout), so a
 // stray gamepad deflection cannot retune a setting.
 static int g_focus_continue;   // the just-opened menu focuses "Continue"
-static int g_bottom_active;   // "Continue" / "Quit game" had the cursor last frame: the description pane stays empty
+static int g_bottom_active;   // a bottom button had the cursor last frame: the description pane stays empty
 static void layout_menu(uint32_t w, uint32_t h, float scale) {
     ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0, 0), ImVec2((float)w, (float)h), IM_COL32(0, 0, 0, 120));
     float ww = fminf(w * 0.88f, 1400 * scale), wh = fminf(h * 0.86f, 820 * scale);
@@ -406,16 +348,17 @@ static void layout_menu(uint32_t w, uint32_t h, float scale) {
     opt_hide_desc(g_bottom_active);   // a bottom button had the cursor: no row is described
     settings_tabs(scale, bottom);
 
-    // bottom row: the save status on the left, the two buttons on the right
+    // bottom row: the save status on the left, the three buttons on the right
     ImGui::Spacing();
     float y = ImGui::GetCursorPosY();
     if (!cfg_last_save_ok()) {   // stays until a save succeeds; the settings hold for the session
         ImGui::SetCursorPosY(y + st.FramePadding.y);
         ImGui::TextColored(ImVec4(0.95f, 0.45f, 0.35f, 1), "%s", menu_text(UI_MENU_SAVE_FAILED));
     }
-    const char *cont = menu_text(UI_MENU_CONTINUE), *quit = menu_text(UI_MENU_QUIT);
-    float bw = fmaxf(ImGui::CalcTextSize(cont).x, ImGui::CalcTextSize(quit).x) + st.FramePadding.x * 4;
-    ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - st.WindowPadding.x - bw * 2 - st.ItemSpacing.x, y));
+    const char *cont = menu_text(UI_MENU_CONTINUE), *restart = menu_text(UI_MENU_RESTART), *quit = menu_text(UI_MENU_QUIT);
+    float bw = fmaxf(fmaxf(ImGui::CalcTextSize(cont).x, ImGui::CalcTextSize(quit).x), ImGui::CalcTextSize(restart).x) +
+               st.FramePadding.x * 4;
+    ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - st.WindowPadding.x - bw * 3 - st.ItemSpacing.x * 2, y));
     if (g_focus_continue) {   // discussion #577: opening focuses "Continue", so left/right move between the bottom
         ImGui::SetKeyboardFocusHere();   // buttons instead of retuning the first setting row. SetKeyboardFocusHere
         ImGui::SetNavCursorVisible(true);   // leaves the cursor hidden (NoSetNavCursorVisible): show the gold outline
@@ -423,6 +366,9 @@ static void layout_menu(uint32_t w, uint32_t h, float scale) {
     }
     if (ImGui::Button(cont, ImVec2(bw, 0))) set_open(0);
     bool cont_active = ImGui::IsItemFocused() || ImGui::IsItemHovered();
+    ImGui::SameLine();
+    if (ImGui::Button(restart, ImVec2(bw, 0))) gfx_window_request_restart();
+    cont_active = cont_active || ImGui::IsItemFocused() || ImGui::IsItemHovered();
     ImGui::SameLine();
     if (ImGui::Button(quit, ImVec2(bw, 0))) gfx_window_request_close();
     g_bottom_active = (cont_active || ImGui::IsItemFocused() || ImGui::IsItemHovered());
@@ -446,8 +392,11 @@ static std::atomic<int> g_perf_save;     // F10 changed the mode: mkw.ini is wri
 static uint64_t g_perf_last_ns, g_perf_win_ns, g_perf_max_ns;
 static int g_perf_frames, g_perf_game;   // presents and game frames in the window
 static uint64_t g_perf_last_frame;
+static uint64_t g_perf_game_ns;          // when the last game frame was presented: the lows count game frames
 static char g_perf_text[96];
 static float g_perf_game_fps, g_perf_shown_fps;   // the last window's rates, for the full panel too
+static float g_perf_panel[4];            // the full panel's window as it was laid out (x0, y0, x1, y1) ...
+static int g_perf_panel_frame = -2;      // ... in this ImGui frame
 
 static int perf_mode_of(const char *s) { return !strcmp(s, "full") ? 2 : !strcmp(s, "fps") ? 1 : 0; }
 
@@ -455,6 +404,16 @@ extern "C" void menu_perf_cycle(void) {
     static const char *const modes[] = {"off", "fps", "full"};
     cfg_set("MKW_PERF_OVERLAY", modes[(perf_mode_of(cfg_value("MKW_PERF_OVERLAY")) + 1) % 3]);
     g_perf_save.store(1);
+}
+
+extern "C" void menu_mute_key(int key) {
+    InputMap m;
+    uint8_t k[INPUT_BINDING_MAX];
+    input_map_snapshot(&m);
+    int n = input_map_keys_of(&m, B_MUTE, k, INPUT_BINDING_MAX);
+    if (!key || !memchr(k, key, (size_t)n)) return;
+    cfg_set("MKW_MUTE", cfg_int("MKW_MUTE") ? "0" : "1");
+    g_perf_save.store(1);   // (the same deferred write as F10's)
 }
 
 // The device the game renders on, for perfmon's GPU counters (by LUID), NVML (by name) and ADL (by PCI bus, else
@@ -489,6 +448,7 @@ static void perf_tick(uint64_t now, uint64_t frame, const MenuTarget *t) {
         int m = perf_mode_of(cfg_value("MKW_PERF_OVERLAY"));
         if (m != g_perf_mode) {
             g_perf_last_ns = 0, g_perf_text[0] = 0;
+            g_perf_game_ns = 0, perf_lows_reset();
             if (m == 2) perf_gpu_once(t);
             perfmon_mode(m);
         }
@@ -502,7 +462,12 @@ static void perf_tick(uint64_t now, uint64_t frame, const MenuTarget *t) {
     if (!g_perf_last_ns || d > 2000000000ull) {   // first frame, or a stall the window should not average in
         g_perf_win_ns = g_perf_max_ns = 0;
         g_perf_frames = g_perf_game = 0;
+        g_perf_game_ns = 0;
     } else {
+        if (game) {
+            if (g_perf_game_ns) perf_lows_add(now - g_perf_game_ns);
+            g_perf_game_ns = now;
+        }
         g_perf_win_ns += d;
         g_perf_frames++;
         g_perf_game += game;
@@ -514,6 +479,10 @@ static void perf_tick(uint64_t now, uint64_t frame, const MenuTarget *t) {
                 snprintf(g_perf_text, sizeof g_perf_text, menu_text(UI_PERF_LINE_FPS_FG), g_perf_game * s, g_perf_frames * s);
             else
                 snprintf(g_perf_text, sizeof g_perf_text, menu_text(UI_PERF_LINE_FPS), g_perf_frames * s);
+            float l1, l01;   // the game frames' lows, with frame generation too ("1% 41  0.1% 28")
+            size_t len = strlen(g_perf_text);
+            if (perf_lows_fps(&l1, &l01))
+                snprintf(g_perf_text + len, sizeof g_perf_text - len, "  1%% %.0f  0.1%% %.0f", l1, l01);
             g_perf_win_ns = g_perf_max_ns = 0;
             g_perf_frames = g_perf_game = 0;
         }
@@ -565,9 +534,23 @@ static float perf_gb(float mb) { return mb < 0 ? -1 : mb / 1024; }
 // The picture lines: the window, the game image the present shows, the resolution the game renders at inside it (the
 // MKW_RESOLUTION applied at start, sdk/fs/romfs_res.c: the scene at those lines, 16:9), how the present scales the image to
 // the window (gfx_present.c, the last present) and the presentation mode in use.
+// With DLSS or FSR 3.1 running, one more line: the 3D size the upscaler took this frame (the game's dynamic
+// resolution moves it) and the picture it made.
 static void perf_picture(const MenuTarget *t, const ImVec4 &c) {
-    enum { N = 5 };
+    enum { N = 6 };
     char v[N][64];
+    uint32_t uw, uh, uow, uoh;
+    char preset, engine[32];
+    int dflt = 0;
+    int up = vk_tmp_upscale_sizes(&uw, &uh, &uow, &uoh, &preset, &dflt);
+    int n = up ? N : N - 1;
+    // DLSS with the model the game asks for: "DLSS M (requested)" as set, "DLSS K (default)" for NVIDIA's default (the
+    // model its SDK names for the mode). Either is the request: a driver override (NVIDIA app, Profile Inspector)
+    // swaps the model unseen, and NGX has no query for the one in use; NVIDIA's DLSS indicator shows that one.
+    if (up == 1 && preset)
+        snprintf(engine, sizeof engine, "DLSS %c (%s)", preset, menu_text(dflt ? UI_MENU_OV_DEFAULT : UI_MENU_OV_REQUESTED));
+    else snprintf(engine, sizeof engine, "%s", up == 1 ? "DLSS" : "FSR 3.1");
+    if (up) snprintf(v[5], sizeof v[5], menu_text(UI_MENU_OV_FMT_UPSCALE), engine, uw, uh, uow, uoh);
     snprintf(v[0], sizeof v[0], menu_text(UI_MENU_OV_FMT_SIZE), t->width, t->height);
     snprintf(v[1], sizeof v[1], menu_text(UI_MENU_OV_FMT_SIZE), (unsigned)t->image_w, (unsigned)t->image_h);
     int lines = romfs_resolution_lines();
@@ -582,13 +565,13 @@ static void perf_picture(const MenuTarget *t, const ImVec4 &c) {
     const char *pm = settings_present_name(gfx_window_present_mode());
     snprintf(v[4], sizeof v[4], "%s", pm ? pm : menu_text(UI_MENU_OV_NONE));
     static const UiTextId labels[N] = {UI_MENU_OV_WINDOW, UI_MENU_OV_OUTPUT, UI_MENU_OV_INTERNAL, UI_MENU_OV_SCALING,
-                                       UI_MENU_OV_PRESENT};
+                                       UI_MENU_OV_PRESENT, UI_MENU_OV_UPSCALER};
     if (!ImGui::BeginTable("##perfp", 2, ImGuiTableFlags_SizingFixedFit)) return;
     float vw = 0;
-    for (auto &s : v) vw = fmaxf(vw, ImGui::CalcTextSize(s).x);
+    for (int i = 0; i < n; i++) vw = fmaxf(vw, ImGui::CalcTextSize(v[i]).x);
     ImGui::TableSetupColumn("##p0", ImGuiTableColumnFlags_WidthStretch);
     ImGui::TableSetupColumn("##p1", ImGuiTableColumnFlags_WidthFixed, vw);
-    for (int i = 0; i < N; i++) {
+    for (int i = 0; i < n; i++) {
         perf_label(labels[i], c);
         ImGui::TableNextColumn();
         perf_right(v[i], false);
@@ -657,6 +640,25 @@ static void perf_full_draw(const MenuTarget *t, float scale) {
     ImGuiWindow *win = ImGui::GetCurrentWindow();
     float max_x = win->DC.CursorMaxPos.x;
     ImGui::PlotLines("##ft", s.frame_ms, PERF_HISTORY, 0, nullptr, 0, top, ImVec2(-FLT_MIN, 48 * scale));
+    // With an AI upscaler: the 3D height it took as a share of its picture's, one sample a drawn overlay frame (the
+    // game's dynamic resolution steps it down under load), scaled from 0 to 100 %.
+    {
+        static float pct[PERF_HISTORY];
+        static int at, seen;
+        uint32_t uw, uh, uow, uoh;
+        char preset;
+        if (vk_tmp_upscale_sizes(&uw, &uh, &uow, &uoh, &preset, nullptr) && uoh) {
+            pct[at] = 100.f * (float)uh / (float)uoh, at = (at + 1) % PERF_HISTORY;
+            if (seen < PERF_HISTORY) seen++;
+        } else {
+            seen = 0;
+        }
+        if (seen) {
+            char lbl[32];
+            snprintf(lbl, sizeof lbl, menu_text(UI_MENU_OV_FMT_3D_PCT), pct[(at + PERF_HISTORY - 1) % PERF_HISTORY]);
+            ImGui::PlotLines("##up", pct, PERF_HISTORY, at, lbl, 0, 100, ImVec2(-FLT_MIN, 32 * scale));
+        }
+    }
     win->DC.CursorMaxPos.x = max_x;
     // per frame, averaged over the last half second; the labels' column stretches, so the numbers end at the panel's
     // right edge, and the table still asks for no more than its widest label and number
@@ -683,20 +685,40 @@ static void perf_full_draw(const MenuTarget *t, float scale) {
     perf_picture(t, pic_c);
     if (s.gpu_name[0]) ImGui::TextDisabled("%s", s.gpu_name);
     if (s.cpu_name[0]) ImGui::TextDisabled("%s", s.cpu_name);
+    ImVec2 at = ImGui::GetWindowPos(), size = ImGui::GetWindowSize();
+    g_perf_panel[0] = at.x, g_perf_panel[1] = at.y, g_perf_panel[2] = at.x + size.x, g_perf_panel[3] = at.y + size.y;
+    g_perf_panel_frame = ImGui::GetFrameCount();
     ImGui::End();
+}
+
+// The FPS line's box: the top right corner, which the game's HUD leaves empty
+static void perf_line_box(const MenuTarget *t, float scale, float box[4]) {
+    ImVec2 sz = ImGui::CalcTextSize(g_perf_text);
+    float pad = 6 * scale;
+    box[2] = (float)t->width - 12 * scale, box[0] = box[2] - sz.x - pad * 2;
+    box[1] = 12 * scale, box[3] = box[1] + sz.y + pad * 2;
+}
+
+// Where the performance display is this frame, for the plugins' overlays under it (MkwOverlay.perf): the FPS line's
+// box, or the panel as its window was laid out in the last frame (it sizes itself); zeros when nothing is shown.
+static void perf_rect(const MenuTarget *t, float scale, float box[4]) {
+    box[0] = box[1] = box[2] = box[3] = 0;
+    if (g_perf_mode == 2) {
+        if (g_perf_panel_frame + 1 == ImGui::GetFrameCount()) memcpy(box, g_perf_panel, sizeof g_perf_panel);
+    } else if (g_perf_mode && g_perf_text[0]) {
+        perf_line_box(t, scale, box);
+    }
 }
 
 static void perf_draw(const MenuTarget *t, float scale) {
     if (g_perf_mode == 2) return perf_full_draw(t, scale);
-    float w = (float)t->width;
     if (!g_perf_mode || !g_perf_text[0]) return;
     // with the menu open: under its window, over the dimming layout_menu drew before
     ImDrawList *dl = g_open.load(std::memory_order_relaxed) ? ImGui::GetBackgroundDrawList() : ImGui::GetForegroundDrawList();
-    ImVec2 sz = ImGui::CalcTextSize(g_perf_text);
-    float pad = 6 * scale;
-    ImVec2 p(w - 12 * scale - sz.x - pad * 2, 12 * scale);   // the top right corner: the game's HUD leaves it empty
-    dl->AddRectFilled(p, ImVec2(p.x + sz.x + pad * 2, p.y + sz.y + pad * 2), IM_COL32(0, 0, 0, 150), 4 * scale);
-    dl->AddText(ImVec2(p.x + pad, p.y + pad), IM_COL32(255, 255, 255, 235), g_perf_text);
+    float box[4], pad = 6 * scale;
+    perf_line_box(t, scale, box);
+    dl->AddRectFilled(ImVec2(box[0], box[1]), ImVec2(box[2], box[3]), IM_COL32(0, 0, 0, 150), 4 * scale);
+    dl->AddText(ImVec2(box[0] + pad, box[1] + pad), IM_COL32(255, 255, 255, 235), g_perf_text);
 }
 
 extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const char **shot) {
@@ -707,8 +729,8 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     perf_tick(plat_now_ns(), frame, t);
     text_entry_test(frame);
     classic_poll();   // MKW_CLASSIC_GP or _VS changed: the cups and routes in the game's memory (core/hacks/classic.c)
+    if (overlay_switch()) g_font_scale = 0, g_reset.store(1);   // the other interface chosen: its fonts, a fresh menu
     bool open = g_open.load(std::memory_order_relaxed);
-    if (!open && g_choice_up.load()) choice_answer(-1);   // F1 or Esc closed the menu over a choice: no answer
     if (!open) {
         if (g_save_pending) g_save_pending = opt_save_tick(1);   // closed: the last change goes to mkw.ini now
         if (g_test.at && !g_test.opened && frame >= g_test.at) {
@@ -717,7 +739,8 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
             settings_select(0);
             set_open(1);
             open = true;
-        } else if (!g_perf_mode && !menu_notice_shown() && !text_entry_up() && !plugins_overlay_wanted()) {
+        } else if (!g_perf_mode && !menu_notice_shown() && !text_entry_up() && !plugins_overlay_wanted() &&
+                   !overlay_wanted()) {   // ui/overlay: the native overlay's toasts and its closing
             return 0;
         }
     }
@@ -740,6 +763,7 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
         g_style_scale = scale;
     }
     settings_list_gpus(t->instance);
+    plugins_overlay_vk(t);   // the plugins' textures: only when one came or went since the last frame
     ImGuiIO &io = ImGui::GetIO();
     int reset = g_reset.exchange(0);
     if (reset) {
@@ -775,13 +799,16 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     ImGui_ImplVulkan_NewFrame();
     ui_id_check("in-game menu");
     ImGui::NewFrame();
-    plugins_overlay_draw((float)t->width, (float)t->height, scale);
-    if (open && g_choice_up.load()) layout_choice(t->width, t->height, scale);
-    else if (open) layout_menu(t->width, t->height, scale);
+    float perf_box[4];
+    perf_rect(t, scale, perf_box);
+    plugins_overlay_draw((float)t->width, (float)t->height, scale, perf_box);
+    int native = overlay_frame(t, open);   // ui/overlay: 1: the native overlay drew, the game's text entry included
+    if (!native && open) layout_menu(t->width, t->height, scale);
     perf_draw(t, scale);
     menu_notice_draw((float)t->width, scale);
-    text_entry_draw((float)t->width, (float)t->height, scale);
+    if (!native) text_entry_draw((float)t->width, (float)t->height, scale);   // the classic keypad
     ImGui::Render();
+    plugins_overlay_submit();   // the plugins' drawings, under every list of ours
     if (open) g_save_pending = opt_save_tick(0);
     g_cost_ns += plat_now_ns() - t0;
     if (g_test.page >= 0 && frame >= g_test.opened + g_test.per_page * (uint64_t)(g_test.page + 1)) {

@@ -164,6 +164,15 @@ extern VkExecFrame vk_exec_frame_all;
 // The counters this thread adds to: vk_exec_frame_all, or a chunk's own on MKW_REPLAY_PAR's threads (summed into it
 // when the chunks join, vk_exec_frame_add).
 extern _Thread_local VkExecFrame *vk_exec_frame_cur;
+static inline int vk_exec_in_chunk(void) { return vk_exec_frame_cur != &vk_exec_frame_all; }   // a chunk thread's op
+// MKW_SHADOW_DRAWS census of a frame (vk_exec_draw.c), taken by the walk of a submission in chunks (vk_exec_par.c)
+typedef struct {
+    uint64_t frame;
+    int runs, was, nmaps;
+    const void *maps[8];
+} VkExecShadow;
+enum { VK_SHADOW_BEGIN, VK_SHADOW_DRAW, VK_SHADOW_COMMIT };
+void vk_exec_shadow_walk(VkExecShadow *c, const VkExec *w, int what);
 #define vk_exec_frame (*vk_exec_frame_cur)
 void vk_exec_frame_add(const VkExecFrame *f);
 void vk_exec_frame_written(const tex_t *t);                    // vk_texture_gpu_written: t rendered or copied into
@@ -175,6 +184,8 @@ void vk_ind_read_note(VkBuffer buf, VkDeviceSize off, uint32_t stride, uint32_t 
                                                                                                     // not host-backed
 void vk_ind_read_pass_end(VkExec *ex);
 void vk_ind_note_pass(void);   // the open pass records an indirect draw (MKW_IND_BARRIER)
+extern uint64_t vk_exec_sd_fresh_ns;   // MKW_SUBMIT_DATA (vk_exec.c): make_fresh_snap's time, while vk_exec_sd_on > 0
+extern int vk_exec_sd_on;
 extern uint64_t vk_exec_presented;   // the last frame vk_exec_frame_log saw (traces that name a frame)
 extern int vk_cond_trace;            // MKW_COND_TRACE lines left (vk_exec_xfer.c); -1 before the first condition
 
@@ -231,6 +242,13 @@ int vk_exec_state_op(VkExec *ex, uint32_t op, const void *a);
 void vk_exec_chunk_begin(VkExec *ex, const VkImage *seen_depth, int nseen);
 void vk_exec_op_pos_set(uint64_t pos);   // a chunk's thread: the position before its first op
 void vk_exec_chunk_end(VkExec *ex);
+// MKW_SEC_DRAWS (vk_exec_sec.c): a chunk's passes recorded in secondaries of N draws (a measurement)
+void vk_exec_sec_chunk(int on);
+int vk_exec_sec_wanted(void);
+void vk_exec_sec_open(VkExec *ex);
+void vk_exec_sec_draw(VkExec *ex);
+void vk_exec_sec_close(VkExec *ex);
+void vk_exec_sec_log(void);
 // The game's queues' replay states within one submission (OP_QUEUE, nvn_qorder.c): vk_exec_queue_swap saves ex as
 // the state of t->cur and loads that of queue id: 2; a queue first seen goes on from ex: 1; 0 when id is current.
 // The serial replay ends the pass and puts a full barrier first (vk_exec.c queue_switch); the chunks' walk swaps its own
@@ -247,7 +265,17 @@ int vk_exec_queue_swap(VkExecQueues *t, VkExec *ex, uint64_t id);
 // serially itself (a serial head that the rest of the submission did not follow in chunks); 0: walk as usual. diag: a
 // diagnosis that times ops or passes is on (chunks stay off). vk_exec_par_log: the perf line (MKW_TRACE=perf).
 int vk_exec_par(VkExec *ex, const uint64_t *handles, int n, int diag);
+// MKW_REPLAY_PAR_DRAW_TIMES (vk_exec_dstat.c): a chunk thread's MKW_TRACE=draw stage times, added when its chunk
+// ends, and their report
+void vk_exec_draw_timing_chunk(void);
+int vk_exec_draw_timing_chunks(char *buf, int size, double us_per_tick);
+void vk_exec_written_share(VkExec *ex);   // vk_exec_cb.c: its chunks report each GPU-written range once (vk_exec_written.c)
 void vk_exec_par_log(void);
+// The chunk threads' placement (vk_backend.c replay_core, MKW_REPLAY_L3): thread t (1..n) on the processors of
+// masks[t], applied by each thread at its next job; only the first `active` threads take chunks (0: all of them).
+// vk_exec_par_threads: how many chunk threads there are (0 before the first submission).
+void vk_exec_par_place(const uint64_t *masks, int n, int active);
+int vk_exec_par_threads(void);
 void vk_exec_draw_probe_log(void);   // MKW_DRAW_CACHE_PROBE (vk_exec_dcache.c)
 void vk_exec_draw_cache_log(void);   // MKW_DRAW_CACHE (vk_exec_dcache.c)
 uint64_t vk_dcache_epoch(void);      // moves when the draw cache empties: the sets it gave before may be destroyed

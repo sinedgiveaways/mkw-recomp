@@ -31,6 +31,11 @@ msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "畫面"
 
+#. The settings tab with the game's and the menu's language, LAN play and the update check.
+msgctxt "UI_MENU_TAB_GENERAL"
+msgid "General"
+msgstr "一般"
+
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
 msgstr "聲音"
@@ -38,11 +43,6 @@ msgstr "聲音"
 msgctxt "UI_MENU_TAB_CONTROLS"
 msgid "Controls"
 msgstr "操作"
-
-#. The settings tab with the game's and the menu's language, LAN play and the update check.
-msgctxt "UI_MENU_TAB_GENERAL"
-msgid "General"
-msgstr "一般"
 
 msgctxt "UI_MENU_TAB_ADVANCED"
 msgid "Advanced"
@@ -52,6 +52,222 @@ msgctxt "UI_MENU_TAB_GRAPHICS"
 msgid "Graphics"
 msgstr "圖形"
 
+msgctxt "UI_MENU_TAB_HACKS"
+msgid "Hacks"
+msgstr "實驗"
+
+msgctxt "UI_MENU_HACKS_WARNING"
+msgid ""
+"Experimental: shortcuts the console does not have, for playing and testing faster. They can "
+"change how the game behaves."
+msgstr "實驗功能：主機上沒有的捷徑，用於更快地遊玩和測試。可能會改變遊戲的運作方式。"
+
+msgctxt "UI_MENU_HACKS_LOCKED"
+msgid "Off while a mod locks it."
+msgstr "模組鎖定期間關閉。"
+
+msgctxt "UI_MENU_TURBO"
+msgid "Turbo"
+msgstr "加速"
+
+msgctxt "UI_MENU_TURBO_DESC"
+msgid ""
+"The whole game runs faster: menus, movies, loads and races. Hold or press F2. The screen shows at "
+"most 60 frames a second."
+msgstr "整個遊戲都會加快：選單、影片、讀取和比賽。按住或按下 F2。畫面最多每秒顯示 60 幀。"
+
+msgctxt "UI_MENU_TURBO_HOLD"
+msgid "Hold F2"
+msgstr "按住 F2"
+
+msgctxt "UI_MENU_TURBO_TOGGLE"
+msgid "F2 on/off"
+msgstr "F2 開/關"
+
+msgctxt "UI_MENU_TURBO_SPEED"
+msgid "Turbo speed"
+msgstr "加速倍率"
+
+msgctxt "UI_MENU_TURBO_SPEED_DESC"
+msgid "How many times faster. A slow PC may not reach it."
+msgstr "加快的倍數。效能較低的電腦可能達不到。"
+
+msgctxt "UI_MENU_SKIP_MOVIES"
+msgid "Skip movies"
+msgstr "跳過影片"
+
+msgctxt "UI_MENU_SKIP_MOVIES_DESC"
+msgid "Skips the cup and course openings as soon as they start."
+msgstr "盃賽和賽道的開場影片一開始就跳過。"
+
+msgctxt "UI_MENU_SEED"
+msgid "Same randomness every time"
+msgstr "每次相同的隨機"
+
+msgctxt "UI_MENU_SEED_DESC"
+msgid ""
+"The game draws the same random numbers in every session: the same title course, the same items. "
+"For testing."
+msgstr "遊戲每次都使用相同的隨機數：標題畫面的賽道和道具都相同。用於測試。"
+
+msgctxt "UI_MENU_FREEZE_KEYS"
+msgid "Freeze keys"
+msgstr "暫停鍵"
+
+msgctxt "UI_MENU_FREEZE_KEYS_DESC"
+msgid ""
+"F3 stops the game on the frame on screen and starts it again; F4 moves it on by one frame. To "
+"look at a moment closely."
+msgstr "F3 在目前幀暫停遊戲並可再次繼續；F4 前進一幀。用於仔細查看某一瞬間。"
+
+msgctxt "UI_MENU_HACK_PAD"
+msgid "Controller shortcuts"
+msgstr "手把快捷鍵"
+
+msgctxt "UI_MENU_HACK_PAD_DESC"
+msgid ""
+"Turbo and the freeze keys without a keyboard: hold this button and press ZR (RT) for turbo, ZL "
+"(LT) to freeze, R (RB) for one more frame. The game does not see the pair. Only while those hacks "
+"are on."
+msgstr "不用鍵盤使用加速和暫停鍵：按住此按鈕，再按 ZR (RT) 加速，ZL (LT) 暫停，R (RB) 前進一格。遊戲收不到這組按鍵。僅在這些實驗功能開啟時有效。"
+
+msgctxt "UI_MENU_HACK_PAD_MINUS"
+msgid "Select + ZR, ZL, R"
+msgstr "Select + ZR, ZL, R"
+
+msgctxt "UI_MENU_HACK_PAD_LSTICK"
+msgid "Left stick click + ZR, ZL, R"
+msgstr "左搖桿按下 + ZR, ZL, R"
+
+msgctxt "UI_MENU_UNLOCK_ALL"
+msgid "Unlock everything"
+msgstr "全部解鎖"
+
+msgctxt "UI_MENU_UNLOCK_ALL_DESC"
+msgid ""
+"Every driver and outfit, vehicle and sticker, the Special Cup and Mirror. It goes into your save "
+"when the game saves: turning it off does not lock them again."
+msgstr "解鎖所有角色和服裝、載具、貼紙、特別盃以及鏡像。遊戲存檔時會寫入存檔，關閉後也不會再次鎖定。"
+
+msgctxt "UI_MENU_QUICK_RACE"
+msgid "Straight to"
+msgstr "直接進入"
+
+msgctxt "UI_MENU_QUICK_RACE_DESC"
+msgid ""
+"Goes through the menus by itself at start. Time trial: Mario, standard kart and the course the "
+"game offers (always the same with «Same randomness every time»), no rivals. Free roam: the open "
+"world. The controller still works."
+msgstr "啟動時自動完成選單操作。計時賽：瑪利歐、標準車、遊戲推薦的賽道（開啟「每次相同的隨機」時始終相同），無對手。自由行駛：開放世界。控制器仍可正常使用。"
+
+msgctxt "UI_MENU_QUICK_RACE_TT"
+msgid "Time trial"
+msgstr "計時賽"
+
+msgctxt "UI_MENU_QUICK_RACE_GP"
+msgid "Grand Prix"
+msgstr "大獎賽"
+
+msgctxt "UI_MENU_QUICK_RACE_FREE"
+msgid "Free roam"
+msgstr "自由行駛"
+
+msgctxt "UI_MENU_CLASSIC_GP"
+msgid "Classic Grand Prix"
+msgstr "經典大獎賽"
+
+msgctxt "UI_MENU_CLASSIC_GP_DESC"
+msgid ""
+"Grand Prix races take place on each course instead of the road to it. Knockout Tour is unchanged. "
+"Changes take several seconds and affect races started afterward."
+msgstr "大獎賽的比賽在各個賽道上進行，而不是在通往賽道的路上。Knockout Tour 不變。更改需要幾秒鐘，並影響之後開始的比賽。"
+
+msgctxt "UI_MENU_CLASSIC_VS"
+msgid "Classic VS races"
+msgstr "經典 VS 比賽"
+
+msgctxt "UI_MENU_CLASSIC_VS_DESC"
+msgid ""
+"VS races after the first take place on the next course instead of the road to it, whatever the "
+"course rule. Changes take several seconds and affect races started afterward."
+msgstr "第一場之後的 VS 比賽在下一個賽道上進行，而不是在通往賽道的路上，無論賽道規則為何。更改需要幾秒鐘，並影響之後開始的比賽。"
+
+msgctxt "UI_MENU_ANISO"
+msgid "Texture filtering"
+msgstr "紋理過濾"
+
+msgctxt "UI_MENU_ANISO_DESC"
+msgid ""
+"Sharpness of textures seen far away or at a low angle, such as the road ahead. Game uses what "
+"each texture asks for. Impact on frame rate: low."
+msgstr "遠處或斜視角度的紋理（如前方的道路）的清晰度。遊戲使用各紋理自身要求的值。對幀率的影響：小。"
+
+msgctxt "UI_MENU_ANISO_GAME"
+msgid "Game"
+msgstr "遊戲"
+
+msgctxt "UI_MENU_TEX_QUALITY"
+msgid "Texture quality"
+msgstr "紋理品質"
+
+msgctxt "UI_MENU_TEX_QUALITY_DESC"
+msgid ""
+"Detail of the game's own textures. Half and Quarter skip their finest levels: less memory traffic "
+"on the graphics card, blurrier surfaces up close. Impact on frame rate: low."
+msgstr "遊戲自帶紋理的細節程度。「一半」和「四分之一」會跳過最精細的層級：顯示卡的記憶體傳輸更少，但近看表面會更模糊。對幀率的影響：小。"
+
+msgctxt "UI_MENU_TEX_QUALITY_FULL"
+msgid "Full"
+msgstr "全部"
+
+msgctxt "UI_MENU_TEX_QUALITY_HALF"
+msgid "Half"
+msgstr "一半"
+
+msgctxt "UI_MENU_TEX_QUALITY_QUARTER"
+msgid "Quarter"
+msgstr "四分之一"
+
+msgctxt "UI_MENU_DETAIL"
+msgid "Detail distance"
+msgstr "細節距離"
+
+msgctxt "UI_MENU_DETAIL_DESC"
+msgid ""
+"How far objects keep their detailed models before switching to simpler ones. Console is the "
+"Switch 2's. Impact on frame rate: low."
+msgstr "物件在多遠的距離內保持精細模型，超過後會切換為更簡單的模型。「主機」為 Switch 2 的設定。對幀率的影響：小。"
+
+msgctxt "UI_MENU_DETAIL_LOW"
+msgid "Low"
+msgstr "低"
+
+msgctxt "UI_MENU_DETAIL_MEDIUM"
+msgid "Medium"
+msgstr "中"
+
+msgctxt "UI_MENU_DETAIL_CONSOLE"
+msgid "Console"
+msgstr "主機"
+
+msgctxt "UI_MENU_DETAIL_HIGH"
+msgid "High"
+msgstr "高"
+
+msgctxt "UI_MENU_DETAIL_ULTRA"
+msgid "Very high"
+msgstr "極高"
+
+msgctxt "UI_MENU_SHADOW"
+msgid "Shadow quality"
+msgstr "陰影品質"
+
+msgctxt "UI_MENU_SHADOW_DESC"
+msgid ""
+"Size of the map the game draws shadows from. Smaller is lighter for the graphics card, with "
+"blurrier shadow edges. Console is 3072 docked and 2048 handheld. Impact on frame rate: low."
+msgstr "繪製陰影所用貼圖的大小。越小對顯示卡越輕鬆，但陰影邊緣越模糊。主機在底座模式下為 3072，掌機模式下為 2048。對幀率的影響：小。"
+
 msgctxt "UI_MENU_CONTINUE"
 msgid "Continue"
 msgstr "繼續"
@@ -59,6 +275,12 @@ msgstr "繼續"
 msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "退出遊戲"
+
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "重新啟動遊戲"
 
 msgctxt "UI_MENU_ON"
 msgid "On"
@@ -109,6 +331,21 @@ msgctxt "UI_MENU_WINDOW_SIZE_DESC"
 msgid "Size of the game window when not fullscreen."
 msgstr "非全螢幕時的遊戲視窗大小。"
 
+msgctxt "UI_MENU_QUALITY"
+msgid "Quality"
+msgstr "畫質"
+
+msgctxt "UI_MENU_QUALITY_DESC"
+msgid ""
+"Sets the rows below at once. Console looks like the Switch 2; Low and Medium are lighter for the "
+"graphics card, High and Very high sharper. Changing a row makes it Custom. The internal "
+"resolution is what changes the frame rate most."
+msgstr "一次性設定下面各項。「主機」的畫面與 Switch 2 相同；「低」和「中」對顯示卡更輕鬆，「高」和「極高」更清晰。修改任一項會變為「自訂」。對幀率影響最大的是內部解析度。"
+
+msgctxt "UI_MENU_QUALITY_CUSTOM"
+msgid "Custom"
+msgstr "自訂"
+
 msgctxt "UI_MENU_RESOLUTION"
 msgid "Internal resolution"
 msgstr "內部解析度"
@@ -154,21 +391,6 @@ msgstr "16:9 區域"
 msgctxt "UI_MENU_HUD_POSITION_EDGES"
 msgid "Screen edges"
 msgstr "螢幕邊緣"
-
-msgctxt "UI_MENU_QUALITY"
-msgid "Quality"
-msgstr "畫質"
-
-msgctxt "UI_MENU_QUALITY_DESC"
-msgid ""
-"Sets the rows below at once. Console looks like the Switch 2; Low and Medium are lighter for the "
-"graphics card, High and Very high sharper. Changing a row makes it Custom. The internal "
-"resolution is what changes the frame rate most."
-msgstr "一次性設定下面各項。「主機」的畫面與 Switch 2 相同；「低」和「中」對顯示卡更輕鬆，「高」和「極高」更清晰。修改任一項會變為「自訂」。對幀率影響最大的是內部解析度。"
-
-msgctxt "UI_MENU_QUALITY_CUSTOM"
-msgid "Custom"
-msgstr "自訂"
 
 msgctxt "UI_MENU_PRESENT"
 msgid "Presentation"
@@ -257,6 +479,21 @@ msgctxt "UI_MENU_FPS_AUTO"
 msgid "Automatic"
 msgstr "自動"
 
+msgctxt "UI_MENU_FPS_LOCKED"
+msgid "Automatic while a mod locks it."
+msgstr "模組鎖定期間自動。"
+
+msgctxt "UI_MENU_LOGIC_HZ"
+msgid "Logic rate"
+msgstr "邏輯頻率"
+
+msgctxt "UI_MENU_LOGIC_HZ_DESC"
+msgid ""
+"How many times a second the game updates karts, physics and timers. 60 is the console's rate; "
+"120, 144 or 240 make movement smoother on a high refresh rate screen but need a faster PC. Time "
+"trials and LAN games always run at 60."
+msgstr "遊戲每秒更新卡丁車、物理與計時器的次數。60 與主機相同；120、144 或 240 在高更新率螢幕上讓動作更流暢，但需要更快的電腦。計時賽與區域網路遊戲一律以 60 執行。"
+
 msgctxt "UI_MENU_FRAMEGEN"
 msgid "Frame generation"
 msgstr "幀生成"
@@ -273,6 +510,12 @@ msgid ""
 "At the game's frame rate now, this factor does not divide your screen's refresh rate evenly: "
 "motion judders. Automatic avoids it."
 msgstr "依遊戲目前的幀率，這個倍數無法均勻整除螢幕更新率：畫面會頓挫。「自動」可以避免。"
+
+msgctxt "UI_MENU_VRAM_FULL"
+msgid ""
+"Your graphics card's memory is full, so the game slows down. A lower internal resolution needs "
+"less."
+msgstr "顯示卡記憶體已滿，遊戲因此變慢。較低的內部解析度佔用較少記憶體。"
 
 msgctxt "UI_MENU_VRR"
 msgid "Variable refresh screen"
@@ -293,6 +536,121 @@ msgid ""
 "Starts each frame as late as your computer allows, so what you press reaches the screen sooner. "
 "Matters most at 20 or 15 fps and with Frame generation. Turn it off if the picture stutters."
 msgstr "在電腦允許的範圍內盡量晚地開始每一幀，讓你按下的操作更快顯示在螢幕上。在 20 或 15 fps 時，以及開啟幀生成時，效果最明顯。畫面卡頓時請關閉此項。"
+
+msgctxt "UI_MENU_FG_ENGINE"
+msgid "Frame generation by"
+msgstr "幀生成方式"
+
+msgctxt "UI_MENU_FG_ENGINE_DESC"
+msgid ""
+"Who makes the frames between the game's own. The port's own works everywhere. NVIDIA DLSS Frame "
+"Generation (RTX 40 and 50) and AMD FSR 3.1 use the scene's depth and motion and need DLSS or FSR "
+"3.1 upscaling on."
+msgstr ""
+"由誰來產生遊戲幀之間的幀。移植版內建的方式在任何裝置上都能用。NVIDIA DLSS 幀生成（RTX 40 和 50）和 AMD FSR 3.1 使用場景的深度與動態資訊，並且需要開啟 DLSS "
+"或 FSR 3.1 AI 超解析度。"
+
+msgctxt "UI_MENU_REFLEX"
+msgid "NVIDIA Reflex"
+msgstr "NVIDIA Reflex"
+
+msgctxt "UI_MENU_REFLEX_DESC"
+msgid ""
+"Starts each frame as late as the GPU allows, so what you press reaches the screen sooner. Boost "
+"also keeps the GPU's clocks up. NVIDIA GPUs only."
+msgstr "在 GPU 允許的範圍內盡量晚地開始每一幀，讓你按下的操作更快顯示在螢幕上。Boost 還會讓 GPU 維持高時脈。僅限 NVIDIA GPU。"
+
+msgctxt "UI_MENU_REFLEX_BOOST"
+msgid "On + Boost"
+msgstr "ON + Boost"
+
+msgctxt "UI_MENU_TEMPORAL"
+msgid "AI upscaling"
+msgstr "AI 超解析度"
+
+msgctxt "UI_MENU_NOT_AVAILABLE"
+msgid "Not available on this PC: the game's own picture stays."
+msgstr "此電腦不支援：保持遊戲原有畫面。"
+
+msgctxt "UI_MENU_LIB_FETCHING"
+msgid "Downloading %s from its official source: %d %%"
+msgstr "正在從官方來源下載 %s：%d %%"
+
+msgctxt "UI_MENU_LIB_FAILED"
+msgid "Could not download %s (%s). Pick it again to try once more."
+msgstr "無法下載 %s（%s）。再次選擇即可重試。"
+
+msgctxt "UI_MENU_LIB_READY"
+msgid "%s downloaded: it works after a restart."
+msgstr "%s 已下載：重新啟動後生效。"
+
+msgctxt "UI_MENU_TEMPORAL_DESC"
+msgid ""
+"Renders the race at a lower resolution and rebuilds it from several frames: NVIDIA DLSS (RTX "
+"GPUs) or AMD FSR 3.1 (any GPU). Sharper and steadier edges than the game's own scaling; the HUD "
+"stays sharp."
+msgstr "以較低解析度算繪比賽畫面，再用多個幀重建：NVIDIA DLSS（RTX GPU）或 AMD FSR 3.1（任何 GPU）。邊緣比遊戲內建的縮放更銳利、更穩定；HUD 保持清晰。"
+
+msgctxt "UI_MENU_TEMPORAL_QUALITY"
+msgid "Upscaling quality"
+msgstr "超解析度品質"
+
+msgctxt "UI_MENU_TEMPORAL_QUALITY_DESC"
+msgid ""
+"The share of the screen's resolution the race renders at: Native (DLAA) 100 %, Quality 67 %, "
+"Balanced 58 %, Performance 50 %, Ultra performance 33 %. Applies at the next start."
+msgstr "比賽畫面算繪解析度占螢幕解析度的比例：原生（DLAA） 100 %、品質 67 %、平衡 58 %、效能 50 %、超級效能 33 %。下次啟動時生效。"
+
+msgctxt "UI_MENU_TQ_NATIVE"
+msgid "Native (DLAA)"
+msgstr "原生（DLAA）"
+
+msgctxt "UI_MENU_TQ_QUALITY"
+msgid "Quality"
+msgstr "品質"
+
+msgctxt "UI_MENU_TQ_BALANCED"
+msgid "Balanced"
+msgstr "平衡"
+
+msgctxt "UI_MENU_TQ_PERFORMANCE"
+msgid "Performance"
+msgstr "效能"
+
+msgctxt "UI_MENU_TQ_ULTRA"
+msgid "Ultra performance"
+msgstr "超級效能"
+
+msgctxt "UI_MENU_DLSS_PRESET"
+msgid "DLSS model"
+msgstr "DLSS 模型"
+
+msgctxt "UI_MENU_DLSS_PRESET_DESC"
+msgid ""
+"NVIDIA's model DLSS uses: the default of the DLSS version next to the game, or presets J, K, L, M."
+msgstr "NVIDIA DLSS 使用的模型：遊戲旁邊 DLSS 版本的預設模型，或預設集 J、K、L、M。"
+
+msgctxt "UI_MENU_DLSS_PRESET_DEFAULT"
+msgid "Default"
+msgstr "預設"
+
+msgctxt "UI_MENU_CAS"
+msgid "CAS sharpening"
+msgstr "CAS 銳化"
+
+msgctxt "UI_MENU_CAS_DESC"
+msgid ""
+"AMD's contrast adaptive sharpening of the race after DLSS or FSR 3.1, before the HUD is drawn. "
+"Needs AI upscaling on."
+msgstr "在 DLSS 或 FSR 3.1 之後、繪製 HUD 之前，對比賽畫面套用 AMD 的對比自適應銳化。需要開啟 AI 超解析度。"
+
+msgctxt "UI_MENU_CAS_SHARPNESS"
+msgid "CAS strength"
+msgstr "CAS 強度"
+
+msgctxt "UI_MENU_CAS_SHARPNESS_DESC"
+msgid "How strongly CAS sharpens: 0 is the lightest touch, 100 the strongest."
+msgstr "CAS 的銳化強度：0 最輕，100 最強。"
 
 msgctxt "UI_MENU_GRAPHICS"
 msgid "Picture"
@@ -347,6 +705,61 @@ msgstr ""
 "「自動」會在螢幕處於 HDR 模式時（Windows 中為 設定 > 顯示 > 使用 HDR）像主機一樣顯示遊戲自帶的 HDR 畫面，亮度跟隨系統的 HDR "
 "設定。「OFF」則始終顯示標準畫面。立即生效。"
 
+msgctxt "UI_MENU_HDR_TONEMAP"
+msgid "HDR tone mapper"
+msgstr "HDR 色調映射"
+
+msgctxt "UI_MENU_HDR_TONEMAP_DESC"
+msgid ""
+"How the scene's brightness is fitted to the display in HDR. Vanilla is the game's own curve, "
+"which never goes above 1.5 times paper white. PsychoV35 is RenoDX's: the same mid-tones and "
+"colour grade, with highlights that roll off smoothly up to the display's peak. Applies after a "
+"restart, as do peak and paper white changes while it is on."
+msgstr ""
+"HDR 下場景亮度如何適配顯示器。Vanilla 是遊戲內建的曲線，不會超過紙白的 1.5 倍。PsychoV35 來自 "
+"RenoDX：中間調和調色相同，高光則平滑過渡到顯示器的峰值亮度。重新啟動後生效；開啟時，峰值亮度和紙白的變更同樣需要重新啟動。"
+
+msgctxt "UI_MENU_HDR_TONEMAP_VANILLA"
+msgid "Vanilla"
+msgstr "Vanilla"
+
+msgctxt "UI_MENU_HDR_TONEMAP_PSYCHOV"
+msgid "PsychoV35"
+msgstr "PsychoV35"
+
+msgctxt "UI_MENU_HDR_TONEMAP_MISSING"
+msgid "Its programs are made by the setup. Set the game up again (an update does it) to add them."
+msgstr "其程式由安裝步驟產生。請重新設定遊戲（更新時會自動進行）以新增它們。"
+
+msgctxt "UI_MENU_HDR_NEEDS_PSYCHOV"
+msgid "Only with the PsychoV35 tone mapper. Vanilla uses the display's own values, as the console."
+msgstr "僅在使用 PsychoV35 色調映射時有效。Vanilla 與主機一樣使用顯示器本身的數值。"
+
+msgctxt "UI_MENU_HDR_PEAK"
+msgid "HDR peak brightness"
+msgstr "HDR 峰值亮度"
+
+msgctxt "UI_MENU_HDR_PEAK_DESC"
+msgid ""
+"The brightest the game draws. Automatic uses the display's peak as Windows reports it. Applies at "
+"once."
+msgstr "遊戲繪製的最高亮度。自動使用 Windows 回報的顯示器峰值。立即生效。"
+
+msgctxt "UI_MENU_HDR_WHITE"
+msgid "HDR paper white"
+msgstr "HDR 紙白"
+
+msgctxt "UI_MENU_HDR_WHITE_DESC"
+msgid ""
+"How bright white menus and the scene's mid-tones are. Automatic uses Windows' SDR content "
+"brightness, which is often much brighter than a game wants; 203 nits is the HDR reference. Lower "
+"values leave the highlights more room. Applies at once."
+msgstr "選單白色和場景中間調的亮度。自動使用 Windows 的 SDR 內容亮度，通常比遊戲所需亮得多；HDR 參考值為 203 尼特。數值越低，高光空間越大。立即生效。"
+
+msgctxt "UI_MENU_HDR_NITS"
+msgid "%s nits"
+msgstr "%s 尼特"
+
 msgctxt "UI_MENU_SHARPNESS"
 msgid "FSR sharpness"
 msgstr "FSR 銳利度"
@@ -392,199 +805,6 @@ msgctxt "UI_MENU_AUTOSET_UNDO_DESC"
 msgid "Puts back the rows Best settings for this PC changed."
 msgstr "還原「此電腦的最佳設定」變更過的項目。"
 
-msgctxt "UI_MENU_ANISO"
-msgid "Texture filtering"
-msgstr "紋理過濾"
-
-msgctxt "UI_MENU_ANISO_DESC"
-msgid ""
-"Sharpness of textures seen far away or at a low angle, such as the road ahead. Game uses what "
-"each texture asks for. Impact on frame rate: low."
-msgstr "遠處或斜視角度的紋理（如前方的道路）的清晰度。遊戲使用各紋理自身要求的值。對幀率的影響：小。"
-
-msgctxt "UI_MENU_ANISO_GAME"
-msgid "Game"
-msgstr "遊戲"
-
-msgctxt "UI_MENU_TEX_QUALITY"
-msgid "Texture quality"
-msgstr "紋理品質"
-
-msgctxt "UI_MENU_TEX_QUALITY_DESC"
-msgid ""
-"Detail of the game's own textures. Half and Quarter skip their finest levels: less memory traffic "
-"on the graphics card, blurrier surfaces up close. Impact on frame rate: low."
-msgstr "遊戲自帶紋理的細節程度。「一半」和「四分之一」會跳過最精細的層級：顯示卡的記憶體傳輸更少，但近看表面會更模糊。對幀率的影響：小。"
-
-msgctxt "UI_MENU_TEX_QUALITY_FULL"
-msgid "Full"
-msgstr "全部"
-
-msgctxt "UI_MENU_TEX_QUALITY_HALF"
-msgid "Half"
-msgstr "一半"
-
-msgctxt "UI_MENU_TEX_QUALITY_QUARTER"
-msgid "Quarter"
-msgstr "四分之一"
-
-msgctxt "UI_MENU_DETAIL"
-msgid "Detail distance"
-msgstr "細節距離"
-
-msgctxt "UI_MENU_DETAIL_DESC"
-msgid ""
-"How far objects keep their detailed models before switching to simpler ones. Console is the "
-"Switch 2's. Impact on frame rate: low."
-msgstr "物件在多遠的距離內保持精細模型，超過後會切換為更簡單的模型。「主機」為 Switch 2 的設定。對幀率的影響：小。"
-
-msgctxt "UI_MENU_DETAIL_LOW"
-msgid "Low"
-msgstr "低"
-
-msgctxt "UI_MENU_DETAIL_MEDIUM"
-msgid "Medium"
-msgstr "中"
-
-msgctxt "UI_MENU_DETAIL_CONSOLE"
-msgid "Console"
-msgstr "主機"
-
-msgctxt "UI_MENU_DETAIL_HIGH"
-msgid "High"
-msgstr "高"
-
-msgctxt "UI_MENU_DETAIL_ULTRA"
-msgid "Very high"
-msgstr "極高"
-
-msgctxt "UI_MENU_SHADOW"
-msgid "Shadow quality"
-msgstr "陰影品質"
-
-msgctxt "UI_MENU_SHADOW_DESC"
-msgid ""
-"Size of the map the game draws shadows from. Smaller is lighter for the graphics card, with "
-"blurrier shadow edges. Console is 3072 docked and 2048 handheld. Impact on frame rate: low."
-msgstr "繪製陰影所用貼圖的大小。越小對顯示卡越輕鬆，但陰影邊緣越模糊。主機在底座模式下為 3072，掌機模式下為 2048。對幀率的影響：小。"
-
-msgctxt "UI_MENU_TAB_HACKS"
-msgid "Hacks"
-msgstr "實驗"
-
-msgctxt "UI_MENU_HACKS_WARNING"
-msgid ""
-"Experimental: shortcuts the console does not have, for playing and testing faster. They can "
-"change how the game behaves."
-msgstr "實驗功能：主機上沒有的捷徑，用於更快地遊玩和測試。可能會改變遊戲的運作方式。"
-
-msgctxt "UI_MENU_TURBO"
-msgid "Turbo"
-msgstr "加速"
-
-msgctxt "UI_MENU_TURBO_DESC"
-msgid ""
-"The whole game runs faster: menus, movies, loads and races. Hold or press F2. The screen shows at "
-"most 60 frames a second."
-msgstr "整個遊戲都會加快：選單、影片、讀取和比賽。按住或按下 F2。畫面最多每秒顯示 60 幀。"
-
-msgctxt "UI_MENU_TURBO_HOLD"
-msgid "Hold F2"
-msgstr "按住 F2"
-
-msgctxt "UI_MENU_TURBO_TOGGLE"
-msgid "F2 on/off"
-msgstr "F2 開/關"
-
-msgctxt "UI_MENU_TURBO_SPEED"
-msgid "Turbo speed"
-msgstr "加速倍率"
-
-msgctxt "UI_MENU_TURBO_SPEED_DESC"
-msgid "How many times faster. A slow PC may not reach it."
-msgstr "加快的倍數。效能較低的電腦可能達不到。"
-
-msgctxt "UI_MENU_SKIP_MOVIES"
-msgid "Skip movies"
-msgstr "跳過影片"
-
-msgctxt "UI_MENU_SKIP_MOVIES_DESC"
-msgid "Skips the cup and course openings as soon as they start."
-msgstr "盃賽和賽道的開場影片一開始就跳過。"
-
-msgctxt "UI_MENU_SEED"
-msgid "Same randomness every time"
-msgstr "每次相同的隨機"
-
-msgctxt "UI_MENU_SEED_DESC"
-msgid ""
-"The game draws the same random numbers in every session: the same title course, the same items. "
-"For testing."
-msgstr "遊戲每次都使用相同的隨機數：標題畫面的賽道和道具都相同。用於測試。"
-
-msgctxt "UI_MENU_UNLOCK_ALL"
-msgid "Unlock everything"
-msgstr "全部解鎖"
-
-msgctxt "UI_MENU_UNLOCK_ALL_DESC"
-msgid ""
-"Every driver and outfit, vehicle and sticker, the Special Cup and Mirror. It goes into your save "
-"when the game saves: turning it off does not lock them again."
-msgstr "解鎖所有角色和服裝、載具、貼紙、特別盃以及鏡像。遊戲存檔時會寫入存檔，關閉後也不會再次鎖定。"
-
-msgctxt "UI_MENU_QUICK_RACE"
-msgid "Straight to"
-msgstr "直接進入"
-
-msgctxt "UI_MENU_QUICK_RACE_DESC"
-msgid ""
-"Goes through the menus by itself at start. Time trial: Mario, standard kart and the course the "
-"game offers (always the same with «Same randomness every time»), no rivals. Free roam: the open "
-"world. The controller still works."
-msgstr "啟動時自動完成選單操作。計時賽：瑪利歐、標準車、遊戲推薦的賽道（開啟「每次相同的隨機」時始終相同），無對手。自由行駛：開放世界。控制器仍可正常使用。"
-
-msgctxt "UI_MENU_QUICK_RACE_TT"
-msgid "Time trial"
-msgstr "計時賽"
-
-msgctxt "UI_MENU_QUICK_RACE_GP"
-msgid "Grand Prix"
-msgstr ""
-
-msgctxt "UI_MENU_QUICK_RACE_FREE"
-msgid "Free roam"
-msgstr "自由行駛"
-
-msgctxt "UI_MENU_FREEZE_KEYS"
-msgid "Freeze keys"
-msgstr "暫停鍵"
-
-msgctxt "UI_MENU_FREEZE_KEYS_DESC"
-msgid ""
-"F3 stops the game on the frame on screen and starts it again; F4 moves it on by one frame. To "
-"look at a moment closely."
-msgstr "F3 在目前幀暫停遊戲並可再次繼續；F4 前進一幀。用於仔細查看某一瞬間。"
-
-msgctxt "UI_MENU_CLASSIC_GP"
-msgid "Classic Grand Prix"
-msgstr ""
-
-msgctxt "UI_MENU_CLASSIC_GP_DESC"
-msgid ""
-"Grand Prix races take place on each course instead of the road to it. Knockout Tour is unchanged. "
-"Changes take several seconds and affect races started afterward."
-msgstr ""
-
-msgctxt "UI_MENU_CLASSIC_VS"
-msgid "Classic VS races"
-msgstr ""
-
-msgctxt "UI_MENU_CLASSIC_VS_DESC"
-msgid ""
-"VS races after the first take place on the next course instead of the road to it, whatever the "
-"course rule. Changes take several seconds and affect races started afterward."
-msgstr ""
-
 msgctxt "UI_MENU_GAME_LANG"
 msgid "Game language"
 msgstr "遊戲語言"
@@ -627,6 +847,16 @@ msgid ""
 "the next start."
 msgstr "標題選單的本地無線遊戲變為區域網路遊戲，可與同一區域網路中的其他電腦比賽（UDP 連接埠 49152 和 35000）。只連線區域網路位址，絕不連線網際網路。下次啟動時生效。"
 
+msgctxt "UI_MENU_LAN_NET"
+msgid "LAN network"
+msgstr "區域網路"
+
+msgctxt "UI_MENU_LAN_NET_DESC"
+msgid ""
+"The network LAN play uses, for ZeroTier, N2N, Tailscale or a VPN: pick the one the other players "
+"are on. Automatic picks the best network by itself. Applies at the next start."
+msgstr "區域網路遊戲使用的網路。使用 ZeroTier、N2N、Tailscale 或 VPN 時，請選擇其他玩家所在的網路。自動會選擇最合適的。下次啟動時生效。"
+
 msgctxt "UI_MENU_VOLUME"
 msgid "Volume"
 msgstr "音量"
@@ -638,12 +868,6 @@ msgstr "遊戲的總音量。"
 msgctxt "UI_MENU_SPEAKERS"
 msgid "Speakers"
 msgstr "喇叭"
-
-msgctxt "UI_MENU_SPEAKERS_DESC"
-msgid ""
-"Automatic gives the game's 5.1 surround mix when the system's sound output has 6 channels or "
-"more, and stereo otherwise. Applies at the next start."
-msgstr "系統音訊輸出為 6 聲道或以上時，「自動」會使用遊戲的 5.1 環繞聲混音，否則使用立體聲。下次啟動時生效。"
 
 msgctxt "UI_MENU_SPEAKERS_STEREO"
 msgid "Stereo"
@@ -660,6 +884,22 @@ msgstr "背景時靜音"
 msgctxt "UI_MENU_BACKGROUND_MUTE_DESC"
 msgid "No sound while the game window is not in front."
 msgstr "遊戲視窗不在前景時不發出聲音。"
+
+msgctxt "UI_MENU_MUTE"
+msgid "Mute"
+msgstr "靜音"
+
+msgctxt "UI_MENU_MUTE_DESC"
+msgid ""
+"No sound. The Mute Toggle key (\\ by default, in the Controls tab) turns it on and off at any "
+"time."
+msgstr "不輸出聲音。切換靜音鍵（預設為 \\，在「操作」分頁）可隨時開關。"
+
+msgctxt "UI_MENU_SPEAKERS_DESC"
+msgid ""
+"Automatic gives the game's 5.1 surround mix when the system's sound output has 6 channels or "
+"more, and stereo otherwise. Applies at the next start."
+msgstr "系統音訊輸出為 6 聲道或以上時，「自動」會使用遊戲的 5.1 環繞聲混音，否則使用立體聲。下次啟動時生效。"
 
 msgctxt "UI_MENU_MOTION"
 msgid "Motion controls"
@@ -693,6 +933,18 @@ msgctxt "UI_MENU_RUMBLE_TRIGGERS_DESC"
 msgid "Vibrates the triggers of an Xbox controller too."
 msgstr "同時讓 Xbox 控制器的扳機震動。"
 
+msgctxt "UI_MENU_RENHDRUM"
+msgid "HD vibration (RenHDrum)"
+msgstr "HD 震動（RenHDrum）"
+
+msgctxt "UI_MENU_RENHDRUM_DESC"
+msgid ""
+"Plays the game's own HD vibration on player 1's DualSense, Pro Controller, Xbox One S or Steam "
+"Controller through RenHDrum, downloaded from its official release when you turn it on. Applies at "
+"the next start."
+msgstr ""
+"透過 RenHDrum 在玩家 1 的 DualSense、Pro 控制器、Xbox One S 或 Steam 控制器上播放遊戲本身的 HD 震動；開啟時會從其官方版本下載。下次啟動時生效。"
+
 msgctxt "UI_MENU_PAD_LAYOUT"
 msgid "Button layout"
 msgstr "按鍵配置"
@@ -723,6 +975,16 @@ msgctxt "UI_MENU_PAD_LAYOUT_IN_USE"
 msgid "in use: %s"
 msgstr "正在使用：%s"
 
+msgctxt "UI_MENU_KEYBOARD_MOUSE"
+msgid "Keyboard and mouse"
+msgstr "鍵盤和滑鼠"
+
+msgctxt "UI_MENU_KEYBOARD_MOUSE_DESC"
+msgid ""
+"Off: the game ignores the keyboard and the mouse (controllers only) and the mouse cursor stays "
+"free. Esc still opens this menu."
+msgstr "關閉：遊戲忽略鍵盤和滑鼠（僅手把），滑鼠游標保持自由。按 Esc 仍可開啟此選單。"
+
 msgctxt "UI_MENU_MOUSE_SENS"
 msgid "Mouse camera sensitivity"
 msgstr "滑鼠鏡頭靈敏度"
@@ -730,15 +992,6 @@ msgstr "滑鼠鏡頭靈敏度"
 msgctxt "UI_MENU_MOUSE_SENS_DESC"
 msgid "How fast the mouse turns the camera."
 msgstr "滑鼠轉動鏡頭的速度。"
-
-msgctxt "UI_MENU_STICK_DEADZONE"
-msgid "Stick dead zone"
-msgstr "搖桿死區"
-
-msgctxt "UI_MENU_STICK_DEADZONE_DESC"
-msgid ""
-"How far a stick must tilt before it counts. Raise it if the kart drifts with the stick at rest."
-msgstr "搖桿需要傾斜多少才算輸入。放開搖桿時卡丁車仍在移動的話請調高。"
 
 msgctxt "UI_MENU_SWITCH2"
 msgid "Switch 2 controllers (Bluetooth)"
@@ -752,13 +1005,44 @@ msgstr "透過藍牙使用 Joy-Con 2 和 Pro 控制器 2。要配對控制器，
 
 msgctxt "UI_MENU_DSU"
 msgid "Motion from a DSU server"
-msgstr ""
+msgstr "來自 DSU 伺服器的體感"
+
+msgctxt "UI_MENU_JOYCON_COMBINE"
+msgid "Join left and right Joy-Con"
+msgstr "合併左右 Joy-Con"
+
+msgctxt "UI_MENU_PAD_P2"
+msgid "Keyboard + one controller"
+msgstr "鍵盤 + 一個控制器"
+
+msgctxt "UI_MENU_PAD_P2_DESC"
+msgid ""
+"On: the keyboard is player 1 and the first controller is player 2, so two players need only one "
+"controller. Off: the first controller is player 1 too."
+msgstr "開：鍵盤是玩家 1，第一個控制器是玩家 2，兩名玩家只需一個控制器。關：第一個控制器也是玩家 1。"
+
+msgctxt "UI_MENU_JOYCON_COMBINE_DESC"
+msgid ""
+"On: a left and a right Joy-Con paired together act as one controller. Off: each Joy-Con stays its "
+"own small controller, so two players can share the pair. Applies at the next start."
+msgstr "開：配對的左右 Joy-Con 當作一支手把使用。關：每個 Joy-Con 都是獨立的小手把，兩位玩家可各用一隻。下次啟動時生效。"
 
 msgctxt "UI_MENU_DSU_DESC"
 msgid ""
 "The gyro of a controller that gives none to the game, such as one in XInput mode, read from a "
 "Cemuhook / DSU server (DS4Windows, BetterJoy...) at 127.0.0.1:26760 (dsu_server in mkw.ini)."
 msgstr ""
+"不向遊戲提供陀螺儀的控制器（例如 XInput 模式）的陀螺儀，從 127.0.0.1:26760 上的 Cemuhook / DSU 伺服器（DS4Windows、BetterJoy "
+"等）讀取（mkw.ini 中的 dsu_server）。"
+
+msgctxt "UI_MENU_STICK_DEADZONE"
+msgid "Stick dead zone"
+msgstr "搖桿死區"
+
+msgctxt "UI_MENU_STICK_DEADZONE_DESC"
+msgid ""
+"How far a stick must tilt before it counts. Raise it if the kart drifts with the stick at rest."
+msgstr "搖桿需要傾斜多少才算輸入。放開搖桿時卡丁車仍在移動的話請調高。"
 
 msgctxt "UI_MENU_BUTTON_ICONS"
 msgid "Button icons"
@@ -819,6 +1103,371 @@ msgstr ""
 "注意:如果使用 Guide 按鈕,請關閉 Steam 中的 'Guide button focuses Steam'(設定 -> 控制器 -> 進階設定)。\n\n在 Windows "
 "上,另請關閉 'Allow your controller to open Game Bar'(設定 -> 遊戲 -> Game Bar)。"
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "觸控板開啟選單"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr "開：按下 DualShock 4 或 DualSense 的觸控板可開啟或關閉此選單。關：觸控板不起作用。"
+
+msgctxt "UI_MENU_WHEEL"
+msgid "Racing wheel"
+msgstr "賽車方向盤"
+
+msgctxt "UI_MENU_WHEEL_DEVICE_DESC"
+msgid ""
+"The wheel playing for this player: how far it is turned, the steering the game gets, and each "
+"pedal's travel."
+msgstr "該玩家使用的方向盤：轉動幅度、遊戲收到的轉向值以及每個踏板的行程。"
+
+msgctxt "UI_MENU_WHEEL_LIVE"
+msgid "%.0f° (%+.0f %%)"
+msgstr "%.0f° (%+.0f %%)"
+
+msgctxt "UI_MENU_WHEEL_PEDALS_LIVE"
+msgid "Accelerator %s, brake %s, clutch %s"
+msgstr "油門 %s，煞車 %s，離合 %s"
+
+msgctxt "UI_MENU_WHEEL_NOT_SET"
+msgid "not calibrated"
+msgstr "未校準"
+
+msgctxt "UI_MENU_WHEEL_FFB_YES"
+msgid "force feedback on"
+msgstr "力回饋已啟用"
+
+msgctxt "UI_MENU_WHEEL_FFB_NO"
+msgid "no force feedback"
+msgstr "無力回饋"
+
+msgctxt "UI_MENU_WHEEL_NO_FFB"
+msgid ""
+"No force feedback: the steering has no weight, resistance or road feel. Usually the wheel's PC "
+"driver is missing (a wheel named by numbers, such as 44F B696, is seen as a generic controller). "
+"Thrustmaster: install PC - DRIVERS FORCE FEEDBACK from support.thrustmaster.com. Logitech: G HUB. "
+"Fanatec, MOZA: their own driver. Then restart the game."
+msgstr ""
+"無力回饋：轉向沒有重量、阻力和路感。通常是缺少方向盤的 PC 驅動程式（名稱是數字的方向盤，如 44F B696，會被辨識為通用控制器）。Thrustmaster：從 "
+"support.thrustmaster.com 安裝 PC - DRIVERS FORCE FEEDBACK。Logitech：G "
+"HUB。Fanatec、MOZA：各自的驅動程式。然後重新啟動遊戲。"
+
+msgctxt "UI_MENU_WHEEL_ON"
+msgid "Steer with the wheel"
+msgstr "使用方向盤轉向"
+
+msgctxt "UI_MENU_WHEEL_ON_DESC"
+msgid ""
+"Reads the wheel's angle against the steering lock, with its pedals and paddles. Off: the wheel "
+"works as its controller mapping makes it, a stick and buttons."
+msgstr "依轉向鎖定角度讀取方向盤角度，並使用踏板和撥片。關閉：方向盤依其控制器對應運作，即一個搖桿加按鍵。"
+
+msgctxt "UI_MENU_WHEEL_CALIBRATE"
+msgid "Calibrate pedals, paddles and buttons"
+msgstr "校準踏板、撥片和按鍵"
+
+msgctxt "UI_MENU_WHEEL_CALIBRATE_DESC"
+msgid ""
+"Finds which axis each pedal is, how far it travels, and which button each paddle is. Until then "
+"the pedals do nothing, so a wrong guess can never hold the accelerator down."
+msgstr "偵測每個踏板對應哪個軸、行程多大，以及每個撥片對應哪個按鍵。在此之前踏板不起作用，所以誤判也不會讓油門一直踩著。"
+
+msgctxt "UI_MENU_WHEEL_CAL_REST"
+msgid "Centre the wheel and take your feet off the pedals, then choose Next."
+msgstr "將方向盤回正，雙腳離開踏板，然後選擇下一步。"
+
+msgctxt "UI_MENU_WHEEL_CAL_THROTTLE"
+msgid ""
+"Press the accelerator all the way down and let it up again. The wheel's buttons do nothing in the "
+"menu until the calibration ends; Skip and Cancel take the mouse, the keyboard or the D-pad."
+msgstr "將油門踩到底再放開。校準結束前，方向盤按鍵在選單中不起作用；略過和取消請用滑鼠、鍵盤或方向鍵。"
+
+msgctxt "UI_MENU_WHEEL_CAL_BRAKE"
+msgid "Press the brake all the way down and let it up again."
+msgstr "將煞車踩到底再放開。"
+
+msgctxt "UI_MENU_WHEEL_CAL_CLUTCH"
+msgid "Press the clutch all the way down and let it up again. No clutch: Skip."
+msgstr "將離合踩到底再放開。沒有離合：略過。"
+
+msgctxt "UI_MENU_WHEEL_CAL_PADDLE_R"
+msgid "Pull the right paddle and let it go."
+msgstr "拉動右撥片後放開。"
+
+msgctxt "UI_MENU_WHEEL_CAL_PADDLE_L"
+msgid "Pull the left paddle and let it go."
+msgstr "拉動左撥片後放開。"
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_A"
+msgid ""
+"Press the wheel button you want for accept in menus (Cross on a PlayStation wheel, A on an Xbox "
+"one)."
+msgstr "按下你想用來在選單中確認的方向盤按鍵（PlayStation 方向盤為叉鍵，Xbox 方向盤為 A）。"
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_B"
+msgid "Press the button you want for back (Circle or B)."
+msgstr "按下你想用來返回的按鍵（圓圈鍵或 B）。"
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_PLUS"
+msgid "Press the button you want for pause (Options or Menu)."
+msgstr "按下你想用來暫停的按鍵（Options 或 Menu）。"
+
+msgctxt "UI_MENU_WHEEL_BUTTONS_HELD"
+msgid "Buttons held"
+msgstr "按住的按鍵"
+
+msgctxt "UI_MENU_WHEEL_BUTTONS_HELD_DESC"
+msgid ""
+"The number of each wheel button you hold now. The calibration asks for the ones the game needs."
+msgstr "目前按住的每個方向盤按鍵的編號。校準時會詢問遊戲需要的那些按鍵。"
+
+msgctxt "UI_MENU_WHEEL_AXES"
+msgid "Axes"
+msgstr "軸"
+
+msgctxt "UI_MENU_WHEEL_AXES_DESC"
+msgid ""
+"Each axis of the wheel as it reads now, from -32768 to 32767. Press a pedal to see which axis it "
+"moves."
+msgstr "方向盤每個軸目前讀到的值，範圍 -32768 到 32767。踩下踏板可查看它移動哪個軸。"
+
+msgctxt "UI_MENU_WHEEL_USES"
+msgid ""
+"Accelerate and brake: the pedals. Drift: right paddle (button %s). Item: left paddle (button %s); "
+"hold the D-pad down to throw it back, up to throw it ahead. Accept: button %s. Back: button %s. "
+"Steering: the wheel; menus also take the D-pad."
+msgstr "加速和煞車：踏板。飄移：右撥片（按鍵 %s）。道具：左撥片（按鍵 %s）；按住方向鍵下向後丟，上向前丟。確認：按鍵 %s。返回：按鍵 %s。轉向：方向盤；選單也可用方向鍵。"
+
+msgctxt "UI_MENU_WHEEL_CAL_DONE"
+msgid "Calibrated: the pedals, paddles and buttons are saved."
+msgstr "已校準：踏板、撥片和按鍵已儲存。"
+
+msgctxt "UI_MENU_WHEEL_CAL_NONE"
+msgid ""
+"Nothing has moved far enough yet. Watch the Axes row while you press it; Skip leaves this pedal "
+"out."
+msgstr "目前還沒有軸移動得足夠遠。按下時請觀察「軸」一行；選擇略過將不使用這個踏板。"
+
+msgctxt "UI_MENU_WHEEL_CAL_AXIS"
+msgid "axis %d, %.0f %% of its span"
+msgstr "軸 %d，佔行程的 %.0f %%"
+
+msgctxt "UI_MENU_WHEEL_CAL_BUTTON"
+msgid "button %d"
+msgstr "按鍵 %d"
+
+msgctxt "UI_MENU_WHEEL_NEXT"
+msgid "Next"
+msgstr "下一步"
+
+msgctxt "UI_MENU_WHEEL_SKIP"
+msgid "Skip"
+msgstr "略過"
+
+msgctxt "UI_MENU_WHEEL_CANCEL"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "UI_MENU_WHEEL_STEERING"
+msgid "Wheel steering"
+msgstr "方向盤轉向"
+
+msgctxt "UI_MENU_WHEEL_RANGE"
+msgid "Wheel rotation"
+msgstr "方向盤旋轉角度"
+
+msgctxt "UI_MENU_WHEEL_RANGE_DESC"
+msgid ""
+"The rotation your wheel's driver is set to, lock to lock (Thrustmaster Control Panel, Logitech G "
+"HUB, Fanatec or MOZA software). Set the same here so the angle reads true."
+msgstr ""
+"方向盤驅動程式中設定的旋轉角度，從一端到另一端（Thrustmaster Control Panel、Logitech G HUB、Fanatec 或 MOZA "
+"軟體）。在此設為相同的值，角度才能讀準。"
+
+msgctxt "UI_MENU_WHEEL_LOCK"
+msgid "Steering lock"
+msgstr "轉向鎖定角度"
+
+msgctxt "UI_MENU_WHEEL_LOCK_DESC"
+msgid ""
+"How far you turn the wheel for the game's full steering, lock to lock. Lower is quicker; past it "
+"the soft lock pushes back."
+msgstr "為獲得遊戲中滿舵而轉動方向盤的幅度，從一端到另一端。數值越小越靈敏；超過後軟限位會把方向盤推回。"
+
+msgctxt "UI_MENU_WHEEL_DZ_IN"
+msgid "Steering dead zone inside"
+msgstr "轉向內側死區"
+
+msgctxt "UI_MENU_WHEEL_DZ_IN_DESC"
+msgid "Turn around the centre that does nothing, as a share of half the lock."
+msgstr "中心附近不產生任何作用的轉動範圍，按半個轉向鎖定角度的比例計算。"
+
+msgctxt "UI_MENU_WHEEL_LINEARITY"
+msgid "Steering linearity"
+msgstr "轉向線性度"
+
+msgctxt "UI_MENU_WHEEL_LINEARITY_DESC"
+msgid ""
+"1 is straight. Higher is finer around the centre and quicker towards the lock; lower is the "
+"opposite."
+msgstr "1 為線性。數值越大，中心附近越精細、接近極限時越快；數值越小則相反。"
+
+msgctxt "UI_MENU_WHEEL_INVERT"
+msgid "Reverse steering"
+msgstr "反轉轉向"
+
+msgctxt "UI_MENU_WHEEL_INVERT_DESC"
+msgid "For a wheel that reads left as right."
+msgstr "適用於把左讀成右的方向盤。"
+
+msgctxt "UI_MENU_WHEEL_PEDALS"
+msgid "Pedals and paddles"
+msgstr "踏板和撥片"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_ON"
+msgid "Accelerator threshold"
+msgstr "油門觸發閾值"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_ON_DESC"
+msgid ""
+"How far the accelerator goes down before the kart accelerates. Mario Kart's accelerator is on or "
+"off."
+msgstr "油門要踩下多深，卡丁車才會加速。Mario Kart 的油門只有開和關。"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_PULSE"
+msgid "Partial throttle"
+msgstr "部分油門"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_PULSE_DESC"
+msgid ""
+"Part throttle presses the accelerator for that share of the time, so half travel gives about half "
+"the acceleration. Off: on or off at the threshold."
+msgstr "部分油門會在相應比例的時間內按下油門，因此踩一半行程大約得到一半加速。關閉：在閾值處只有開或關。"
+
+msgctxt "UI_MENU_WHEEL_BRAKE_ON"
+msgid "Brake threshold"
+msgstr "煞車觸發閾值"
+
+msgctxt "UI_MENU_WHEEL_BRAKE_ON_DESC"
+msgid "How far the brake goes down before the kart brakes or reverses."
+msgstr "煞車要踩下多深，卡丁車才會煞車或倒車。"
+
+msgctxt "UI_MENU_WHEEL_CLUTCH"
+msgid "Clutch pedal"
+msgstr "離合踏板"
+
+msgctxt "UI_MENU_WHEEL_CLUTCH_DESC"
+msgid "What the clutch does in the game. Drift makes a clutch kick start a drift."
+msgstr "離合在遊戲中的作用。選擇飄移時，猛踩離合會開始飄移。"
+
+msgctxt "UI_MENU_WHEEL_PADDLE_RIGHT"
+msgid "Right paddle"
+msgstr "右撥片"
+
+msgctxt "UI_MENU_WHEEL_PADDLE_LEFT"
+msgid "Left paddle"
+msgstr "左撥片"
+
+msgctxt "UI_MENU_WHEEL_PADDLE_DESC"
+msgid "What the paddle does in the game. Calibrate first, so the game knows which button it is."
+msgstr "撥片在遊戲中的作用。請先校準，讓遊戲知道它是哪個按鍵。"
+
+msgctxt "UI_MENU_WHEEL_ACT_NONE"
+msgid "Nothing"
+msgstr "無"
+
+msgctxt "UI_MENU_WHEEL_ACT_DRIFT"
+msgid "Drift / hop"
+msgstr "飄移 / 跳躍"
+
+msgctxt "UI_MENU_WHEEL_ACT_ITEM"
+msgid "Item"
+msgstr "道具"
+
+msgctxt "UI_MENU_WHEEL_ACT_BRAKE"
+msgid "Brake"
+msgstr "煞車"
+
+msgctxt "UI_MENU_WHEEL_ACT_ACCEL"
+msgid "Accelerate"
+msgstr "加速"
+
+msgctxt "UI_MENU_WHEEL_FFB_GROUP"
+msgid "Wheel force feedback"
+msgstr "方向盤力回饋"
+
+msgctxt "UI_MENU_WHEEL_FFB_ON"
+msgid "Force feedback"
+msgstr "力回饋"
+
+msgctxt "UI_MENU_WHEEL_FFB_ON_DESC"
+msgid "The road, the soft lock and the game's own rumble through the wheel's motor."
+msgstr "透過方向盤馬達傳遞路面、軟限位和遊戲本身的震動。"
+
+msgctxt "UI_MENU_WHEEL_FFB"
+msgid "Overall strength"
+msgstr "總強度"
+
+msgctxt "UI_MENU_WHEEL_FFB_DESC"
+msgid "Scales every force. Lower it if the wheel clips (its strongest forces all feel the same)."
+msgstr "縮放所有力的大小。如果方向盤飽和（最強的力感覺都一樣），請調低。"
+
+msgctxt "UI_MENU_WHEEL_FFB_SPRING"
+msgid "Centring"
+msgstr "回正力"
+
+msgctxt "UI_MENU_WHEEL_FFB_SPRING_DESC"
+msgid "The pull back to centre: light when slow, strong at speed, almost gone in the air."
+msgstr "回中心的拉力：低速時輕，高速時強，騰空時幾乎消失。"
+
+msgctxt "UI_MENU_WHEEL_FFB_ROAD"
+msgid "Road feel"
+msgstr "路感"
+
+msgctxt "UI_MENU_WHEEL_FFB_ROAD_DESC"
+msgid ""
+"The slide's pull through corners and drifts, from the kart's speed and turn, read from the game's "
+"camera."
+msgstr "彎道和飄移中滑動產生的拉力，根據卡丁車的速度和轉向，從遊戲攝影機讀取。"
+
+msgctxt "UI_MENU_WHEEL_FFB_BUMPS"
+msgid "Bumps and hits"
+msgstr "顛簸與撞擊"
+
+msgctxt "UI_MENU_WHEEL_FFB_BUMPS_DESC"
+msgid "A thud for landings and for hitting a wall, a kart or an item."
+msgstr "落地以及撞到牆壁、卡丁車或道具時的撞擊感。"
+
+msgctxt "UI_MENU_WHEEL_FFB_RUMBLE"
+msgid "Game rumble"
+msgstr "遊戲震動"
+
+msgctxt "UI_MENU_WHEEL_FFB_RUMBLE_DESC"
+msgid "The game's own vibration (items, boosts, hits, rough ground) played on the wheel."
+msgstr "遊戲本身的震動（道具、加速、撞擊、崎嶇路面）在方向盤上播放。"
+
+msgctxt "UI_MENU_WHEEL_FFB_SOFTLOCK"
+msgid "Soft lock"
+msgstr "軟限位"
+
+msgctxt "UI_MENU_WHEEL_FFB_SOFTLOCK_DESC"
+msgid ""
+"A wall at the steering lock, so a wheel set to a wider rotation stops where the game's steering "
+"does."
+msgstr "在轉向鎖定角度處設一道牆，使設定了更大旋轉角度的方向盤停在遊戲轉向停止的位置。"
+
+msgctxt "UI_MENU_WHEEL_FFB_INVERT"
+msgid "Reverse force"
+msgstr "反轉力"
+
+msgctxt "UI_MENU_WHEEL_FFB_INVERT_DESC"
+msgid ""
+"The game finds the way your wheel pushes by itself, with a short nudge in the menus after it "
+"connects. Turn this on only if the soft lock pushes past the lock instead of stopping it."
+msgstr "遊戲會在連線後於選單中輕推一下，自行判斷方向盤的推力方向。僅當軟限位把方向盤推過限位而不是擋住時才需開啟。"
+
 msgctxt "UI_BINDS_HELP"
 msgid ""
 "Select a cell and press A or Enter, then the key, mouse button or controller button. Delete or X "
@@ -876,8 +1525,10 @@ msgstr "%s 與 %s 已互換"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_PADS_MISSING"
-msgid "%d players need a controller each: %d connected. The keyboard only counts for player 1."
-msgstr "%d 名玩家各需要一個控制器：目前已連接 %d 個。鍵盤只算作玩家 1。"
+msgid ""
+"%d players need a controller each: %d connected. The keyboard only counts for player 1: to play "
+"with it and one controller, turn on Keyboard + one controller (F1, Controls)."
+msgstr "%d 名玩家各需一個控制器：已連接 %d 個。鍵盤只算玩家 1：要用鍵盤和一個控制器遊玩，請開啟「鍵盤 + 一個控制器」（F1，操作）。"
 
 msgctxt "UI_MENU_PADS"
 msgid "Controllers"
@@ -900,6 +1551,13 @@ msgstr ""
 msgctxt "UI_MENU_PADS_NONE"
 msgid "No controller connected"
 msgstr "未連接控制器"
+
+msgctxt "UI_MENU_PAD_MOVE_DESC"
+msgid ""
+"Press it to trade places with the player before: this controller becomes theirs and theirs "
+"becomes this one's. Player 1's controller moves the menu. The order lasts until the game closes. "
+"On the right, the battery the controller reports, if any."
+msgstr "按下即可與前一位玩家交換位置：這個控制器變成對方的，對方的變成這個。選單由玩家 1 的控制器操作。此順序會保持到關閉遊戲為止。右側為控制器回報的電量（如有）。"
 
 msgctxt "UI_POWER_LOW"
 msgid "Low"
@@ -1040,6 +1698,10 @@ msgctxt "UI_BIND_RSTICK_DOWN"
 msgid "Camera down"
 msgstr "鏡頭 下"
 
+msgctxt "UI_BIND_MUTE"
+msgid "Mute Toggle"
+msgstr "切換靜音"
+
 msgctxt "UI_BIND_DESC_A"
 msgid "Accelerate; confirm in menus."
 msgstr "加速；在選單中確定。"
@@ -1100,6 +1762,12 @@ msgctxt "UI_BIND_DESC_CAMERA"
 msgid ""
 "Turns the camera like the right stick. The mouse and the controller's right stick always work too."
 msgstr "與右搖桿一樣轉動鏡頭。滑鼠和控制器的右搖桿也始終可用。"
+
+msgctxt "UI_BIND_DESC_MUTE"
+msgid ""
+"Turns the sound on and off at any time, as the Sound tab's Mute. Keys only: the mouse buttons and "
+"F2 to F5 cannot be used."
+msgstr "隨時開關聲音，與「聲音」分頁的靜音相同。僅限按鍵：不能使用滑鼠按鍵和 F2 至 F5。"
 
 msgctxt "UI_KEY_SPACE"
 msgid "Space"
@@ -1818,6 +2486,26 @@ msgctxt "UI_MENU_OV_SCALE_BILINEAR"
 msgid "bilinear"
 msgstr "雙線性"
 
+msgctxt "UI_MENU_OV_UPSCALER"
+msgid "AI upscaling"
+msgstr "AI 超解析度"
+
+msgctxt "UI_MENU_OV_FMT_UPSCALE"
+msgid "%s %ux%u -> %ux%u"
+msgstr "%s %ux%u -> %ux%u"
+
+msgctxt "UI_MENU_OV_FMT_3D_PCT"
+msgid "3D %.0f%%"
+msgstr "3D %.0f%%"
+
+msgctxt "UI_MENU_OV_DEFAULT"
+msgid "default"
+msgstr "預設"
+
+msgctxt "UI_MENU_OV_REQUESTED"
+msgid "requested"
+msgstr "請求"
+
 msgctxt "UI_LAUNCH_SUBTITLE"
 msgid "Static recompilation for PC"
 msgstr "PC 版靜態重編譯"
@@ -1843,8 +2531,8 @@ msgid "Back"
 msgstr "返回"
 
 msgctxt "UI_LAUNCH_FILES_READY"
-msgid "Game files ready (version 1.0.0 or 1.8.0)"
-msgstr "遊戲檔案已就緒（版本 1.0.0/1.8.0）"
+msgid "Game files ready (version 1.0.0, 1.8.0 or 1.9.0)"
+msgstr "遊戲檔案已就緒（版本 1.0.0/1.8.0/1.9.0）"
 
 msgctxt "UI_LAUNCH_FILES_MISSING"
 msgid "Game files not set up"
@@ -1853,15 +2541,6 @@ msgstr "遊戲檔案尚未設定"
 msgctxt "UI_LAUNCH_FILES_FOLDER"
 msgid "Game folder"
 msgstr "遊戲資料夾"
-
-msgctxt "UI_LAUNCH_FILES_HELP"
-msgid ""
-"The game does not come with the port: it needs your own copy of Mario Kart World 1.0.0 or 1.8.0, "
-"dumped from your console (the exefs and romfs folders). The setup checks its version, builds the "
-"game code on this computer and translates the shaders."
-msgstr ""
-"本移植版不附帶遊戲：需要你自己從主機中傾印的 Mario Kart World 1.0.0/1.8.0 副本（exefs 和 romfs "
-"資料夾）。設定過程會檢查其版本，在這台電腦上建置遊戲程式碼，並轉換著色器。"
 
 msgctxt "UI_LAUNCH_PICK_GAME_DIR"
 msgid "Choose game folder"
@@ -1886,6 +2565,15 @@ msgid ""
 "This game folder could not be selected. On Windows, choose a folder without line breaks whose "
 "full path is at most %d UTF-16 units to leave room for the game's files."
 msgstr "無法選擇此遊戲資料夾。在 Windows 上，請選擇不含換行、完整路徑不超過 %d 個 UTF-16 單位的資料夾，以便為遊戲檔案保留空間。"
+
+msgctxt "UI_LAUNCH_FILES_HELP"
+msgid ""
+"The game does not come with the port: it needs your own copy of Mario Kart World 1.0.0, 1.8.0 or "
+"1.9.0, dumped from your console (the exefs and romfs folders). The setup checks its version, "
+"builds the game code on this computer and translates the shaders."
+msgstr ""
+"本移植版不附帶遊戲：需要你自己從主機中傾印的 Mario Kart World 1.0.0/1.8.0/1.9.0 副本（exefs 和 romfs "
+"資料夾）。設定過程會檢查其版本，在這台電腦上建置遊戲程式碼，並轉換著色器。"
 
 msgctxt "UI_LAUNCH_NO_TOOLS"
 msgid "The setup tools are missing: the setup/ folder that comes with the program."
@@ -1954,8 +2642,9 @@ msgstr "%s 已加密：遊戲的 exefs 必須先解密"
 #. %s: the build id of the player's exefs/main (hexadecimal).
 msgctxt "UI_SETUP_ERR_VERSION"
 msgid ""
-"the game is not Mario Kart World 1.0.0 or 1.8.0 (build id %s): only those versions are supported"
-msgstr "遊戲不是 Mario Kart World 1.0.0/1.8.0（建置 ID %s）：僅支援 1.0.0/1.8.0"
+"the game is not Mario Kart World 1.0.0, 1.8.0 or 1.9.0 (build id %s): only those versions are "
+"supported"
+msgstr "遊戲不是 Mario Kart World 1.0.0/1.8.0/1.9.0（建置 ID %s）：僅支援 1.0.0/1.8.0/1.9.0"
 
 #. %s: how many files the player's RomFS has.
 msgctxt "UI_SETUP_ERR_ROMFS"
@@ -2241,30 +2930,29 @@ msgctxt "UI_GB_ERROR"
 msgid "GameBanana did not answer: %s"
 msgstr "GameBanana 沒有回應：%s"
 
+#. %s: the content ratings GameBanana marks the mod with (e.g. Sexual Themes).
+msgctxt "UI_GB_RATED"
+msgid "Content rating: %s"
+msgstr "內容分級：%s"
+
+msgctxt "UI_GB_MATURE"
+msgid "NSFW mods"
+msgstr "NSFW 模組"
+
+msgctxt "UI_GB_MATURE_OBFUSCATE"
+msgid "Obfuscate"
+msgstr "打碼"
+
+msgctxt "UI_GB_MATURE_SHOW"
+msgid "Show"
+msgstr "顯示"
+
 #. Under an installed mod that replaces the game's graphics settings archive (general_format).
 msgctxt "UI_MOD_WARN_GRAPHICS"
 msgid ""
 "Changes the game's graphics settings: the port's own settings (resolution, quality) go on top, so "
 "this mod may do less than on a console, look worse or misbehave"
 msgstr "變更遊戲的圖形設定：移植版自己的設定（解析度、畫質）會疊加其上，因此此模組的效果可能不如主機版，畫面可能較差或出現異常"
-
-#. Under an installed mod that ships shaders (Shader/ files).
-msgctxt "UI_MOD_WARN_SHADERS"
-msgid ""
-"Replaces shaders: the port translates the game's shaders during the setup, so this mod may not "
-"show, or may break the picture"
-msgstr "取代著色器：移植版在設定過程中轉換遊戲的著色器，因此此模組可能無法顯示，或導致畫面異常"
-
-#. Under a mod that changes the game's code (its .ips): the game code is built with it.
-msgctxt "UI_MOD_PLUGIN"
-msgid ""
-"Native plugin: runs its own program on your computer alongside the game. Enable it only if you "
-"trust where it comes from"
-msgstr "原生外掛：會在你的電腦上與遊戲一同執行它自己的程式。僅在信任其來源時啟用"
-
-msgctxt "UI_MOD_CODE_REBUILD"
-msgid "code: turning it on or off builds the game code again before you play (a few minutes)"
-msgstr "程式碼：開啟或關閉會在遊玩前重新建置遊戲程式碼（需幾分鐘）"
 
 #. Above every mod install and import.
 msgctxt "UI_MOD_RISK"
@@ -2277,6 +2965,34 @@ msgstr "模組由其他人製作，本專案並未測試。模組可能導致遊
 msgctxt "UI_MOD_RISK_ACK"
 msgid "I understand"
 msgstr "我了解了"
+
+#. Under a mod that changes the game's code (its .ips): the game code is built with it.
+msgctxt "UI_MOD_PLUGIN"
+msgid ""
+"Native plugin: runs its own program on your computer alongside the game. Enable it only if you "
+"trust where it comes from"
+msgstr "原生外掛：會在你的電腦上與遊戲一同執行它自己的程式。僅在信任其來源時啟用"
+
+#. A mod's button beside Delete: opens the options page its plugin draws (runtime/ui/launcher/mod_page.cpp).
+msgctxt "UI_MOD_OPTIONS"
+msgid "Options"
+msgstr "選項"
+
+#. The options page of a mod whose plugin has none for this system.
+msgctxt "UI_MOD_NO_OPTIONS"
+msgid "This mod has no options"
+msgstr "此模組沒有選項"
+
+msgctxt "UI_MOD_CODE_REBUILD"
+msgid "code: turning it on or off builds the game code again before you play (a few minutes)"
+msgstr "程式碼：開啟或關閉會在遊玩前重新建置遊戲程式碼（需幾分鐘）"
+
+#. Under an installed mod that ships shaders (Shader/ files).
+msgctxt "UI_MOD_WARN_SHADERS"
+msgid ""
+"Replaces shaders: the port translates the game's shaders during the setup, so this mod may not "
+"show, or may break the picture"
+msgstr "取代著色器：移植版在設定過程中轉換遊戲的著色器，因此此模組可能無法顯示，或導致畫面異常"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_UPDATE_FETCHING"
@@ -2310,16 +3026,6 @@ msgctxt "UI_LAUNCH_UPDATE_NOW"
 msgid "Update"
 msgstr "更新"
 
-#. Opens the release's notes on GitHub.
-msgctxt "UI_LAUNCH_WHATS_NEW"
-msgid "What's new"
-msgstr "新功能"
-
-#. After a failed download.
-msgctxt "UI_LAUNCH_RETRY"
-msgid "Try again"
-msgstr "重試"
-
 msgctxt "UI_LAUNCH_UPDATE_PREPARING"
 msgid "Setting up %s in the background. You can keep playing meanwhile."
 msgstr "正在背景準備 %s。在此期間可以繼續遊戲。"
@@ -2335,6 +3041,16 @@ msgstr "用它重新啟動"
 msgctxt "UI_LAUNCH_UPDATE_PREPARE_FAILED"
 msgid "It could not be set up in advance (%s): it will be set up when it starts."
 msgstr "無法提前準備（%s）：將在啟動時準備。"
+
+#. Opens the release's notes on GitHub.
+msgctxt "UI_LAUNCH_WHATS_NEW"
+msgid "What's new"
+msgstr "新功能"
+
+#. After a failed download.
+msgctxt "UI_LAUNCH_RETRY"
+msgid "Try again"
+msgstr "重試"
 
 #. The game files' state with the game version the setup installed.
 #. printf format: keep every %... conversion, in the same order.
@@ -2516,6 +3232,18 @@ msgctxt "UI_TOOLS_STEAM_RESTART"
 msgid "Added: restart Steam to see it"
 msgstr "已加入：重新啟動 Steam 即可看到"
 
+#. After Add to Steam, when only some profiles could be updated.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_STEAM_PARTIAL"
+msgid "Updated %d of %d Steam profiles"
+msgstr "已更新 %d/%d 個 Steam 使用者設定檔"
+
+#. After Add to Steam, when only some profiles could be updated and Steam is running.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_STEAM_PARTIAL_RESTART"
+msgid "Updated %d of %d Steam profiles. Restart Steam to see the shortcut."
+msgstr "已更新 %d/%d 個 Steam 使用者設定檔。請重新啟動 Steam 以查看捷徑。"
+
 #. Why Add to Steam failed.
 msgctxt "UI_TOOLS_STEAM_NONE"
 msgid "Steam is not installed for this user"
@@ -2541,6 +3269,11 @@ msgstr "立即檢查"
 msgctxt "UI_TOOLS_CHECKING"
 msgid "Checking for a new version..."
 msgstr "正在檢查新版本..."
+
+#. The manual update check found no newer version.
+msgctxt "UI_TOOLS_UPDATE_CURRENT"
+msgid "You're up to date."
+msgstr "已是最新版本。"
 
 #. Tools page row: %s is the version before the last update.
 #. printf format: keep every %... conversion, in the same order.
@@ -2645,13 +3378,13 @@ msgstr "啟動時向 GitHub 查詢此移植版的新版本，並在開始畫面�
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
-msgstr ""
+msgstr "Discord 狀態"
 
 msgctxt "UI_MENU_DISCORD_DESC"
 msgid ""
 "While the game runs, your Discord profile shows that you are playing, for how long, and whether "
 "you are racing or in the menus. Your Discord friends see it too."
-msgstr ""
+msgstr "遊戲執行時，你的 Discord 個人檔案會顯示你正在遊玩、已遊玩多久，以及你在比賽中還是在選單中。你的 Discord 好友也看得到。"
 
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
@@ -2697,11 +3430,11 @@ msgctxt "UI_SETUP_ERR_SPACE"
 msgid ""
 "not enough free space: the setup needs %s. Free some space, or choose \"Use it where it is\" for "
 "the RomFS, which needs no copy"
-msgstr ""
+msgstr "可用空間不足：設定需要 %s。請釋出空間，或為不需複製的 RomFS 選擇「在原位置使用」"
 
 msgctxt "UI_MENU_START_SCREEN"
 msgid "Start screen"
-msgstr ""
+msgstr "開始畫面"
 
 msgctxt "UI_MENU_START_SCREEN_DESC"
 msgid ""
@@ -2709,37 +3442,38 @@ msgid ""
 "It still opens when the game files need setting up, after an error, or when you hold View / "
 "Select (Minus) at start."
 msgstr ""
+"「自動」會在遊戲從 Steam 的 Big Picture 或遊戲模式啟動時略過它，就像在主機上一樣。當需要設定遊戲檔案、出錯之後，或啟動時按住 View / Select（減號）時，它仍會開啟。"
 
 msgctxt "UI_MENU_START_ALWAYS"
 msgid "Always"
-msgstr ""
+msgstr "總是"
 
 msgctxt "UI_MENU_START_SKIP"
 msgid "Skip"
-msgstr ""
+msgstr "略過"
 
 msgctxt "UI_LAUNCH_FILES_GONE"
 msgid "Game files not found"
-msgstr ""
+msgstr "找不到遊戲檔案"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_FILES_GONE_HELP"
 msgid ""
 "The setup left the game files at %s and they are not there now. If they are on a card or a drive, "
 "connect it; if you moved them, set the game up again below and pick where they are now."
-msgstr ""
+msgstr "設定曾把遊戲檔案放在 %s，但現在那裡沒有了。如果它們在記憶卡或磁碟機上，請連接；如果你移動了它們，請在下方重新設定遊戲並選擇它們現在的位置。"
 
 msgctxt "UI_LAUNCH_FOUND"
 msgid "Found on this device"
-msgstr ""
+msgstr "在此裝置上找到"
 
 msgctxt "UI_LAUNCH_FOUND_SEARCHING"
 msgid "Looking for your copy in the usual places..."
-msgstr ""
+msgstr "正在常用位置尋找你的副本..."
 
 msgctxt "UI_LAUNCH_FOUND_FOLDER"
 msgid "folder"
-msgstr ""
+msgstr "資料夾"
 
 msgctxt "UI_LAUNCH_GPU_NONE"
 msgid "No graphics card here can run the game"
@@ -2792,230 +3526,595 @@ msgstr ""
 "遊戲需要 Vulkan 1.3：請安裝顯示卡廠商（AMD、Intel 或 NVIDIA）的最新驅動程式（NVIDIA 需 510 "
 "或更新版本）。部分舊顯示卡完全無法支援。現在就可以進行設定：驅動程式更新後遊戲即可啟動。"
 
-#. A product name: keep it as Steam shows it in your language.
-msgctxt "UI_MENU_GROUP_RPT"
-msgid "Steam Remote Play Together"
-msgstr "Steam Remote Play Together"
+msgctxt "UI_BROWSE_USE"
+msgid "Use this folder"
+msgstr "使用此資料夾"
 
-msgctxt "UI_MENU_RPT_INVITE"
-msgid "Invite friends"
-msgstr "邀請好友"
+msgctxt "UI_BROWSE_EMPTY"
+msgid "Nothing to choose in this folder"
+msgstr "此資料夾中沒有可選擇的內容"
 
-msgctxt "UI_MENU_RPT_INVITE_DESC"
+msgctxt "UI_BROWSE_UNREADABLE"
+msgid "This folder cannot be read"
+msgstr "無法讀取此資料夾"
+
+#. The native start screen: the About page's title, in the header and where a page links to it
+msgctxt "UI_PAGE_ABOUT"
+msgid "About"
+msgstr "關於"
+
+#. A button that ends a page's work and goes back (the game files setup, once it has finished)
+msgctxt "UI_PAGE_DONE"
+msgid "Done"
+msgstr "完成"
+
+#. The first start's heading on the game files page, over the words that say what the setup needs
+msgctxt "UI_SETUP_WELCOME"
+msgid "Welcome"
+msgstr "歡迎"
+
+#. The Profiles page: the button that changes a profile's name (it opens the on-screen keyboard)
+msgctxt "UI_PLAYER_RENAME"
+msgid "Rename"
+msgstr "重新命名"
+
+#. The About page: this is a fan project and has none of the game's files
+msgctxt "UI_ABOUT_NOT_AFFILIATED"
 msgid ""
-"Opens Remote Play Together in the Steam overlay. Friends who join see and hear the game; each "
-"one's controller, or keyboard, becomes the next free player."
-msgstr "在 Steam 介面中開啟 Remote Play Together。加入的好友可以看到並聽到遊戲；每人的控制器或鍵盤會成為下一個空閒玩家。"
+"A fan project, not affiliated with or endorsed by the makers of the game. It contains none of the "
+"game's files."
+msgstr "這是玩家自製專案，與遊戲的製作者沒有關聯，也未獲其認可。它不包含任何遊戲檔案。"
 
-msgctxt "UI_MENU_RPT_LINK"
-msgid "Copy guest link"
-msgstr "複製訪客連結"
+#. The About page: the heading over the list of the licences of what the program is made of
+msgctxt "UI_ABOUT_LICENCES"
+msgid "Licences"
+msgstr "授權條款"
 
-msgctxt "UI_MENU_RPT_LINK_DESC"
+#. The About page: the button that opens the folder with the licence texts that come with the program
+msgctxt "UI_ABOUT_LICENCE_FILES"
+msgid "Open the licence texts"
+msgstr "開啟授權條款文字"
+
+#. The About page: the heading over who made what
+msgctxt "UI_ABOUT_CREDITS"
+msgid "Credits"
+msgstr "致謝"
+
+#. The About page: who made the recompilation this program is built on (the repository's own name stays as it is)
+msgctxt "UI_ABOUT_CREDIT_RECOMP"
 msgid ""
-"Copies a link that lets anyone join from a browser or the Steam Link app, without being your "
-"Steam friend."
-msgstr "複製一個連結，任何人都可以透過瀏覽器或 Steam Link 應用程式加入，無需是你的 Steam 好友。"
+"Built on mkw-recomp, the static recompilation of Mario Kart World by Adria and its contributors "
+"(MIT)"
+msgstr "基於 mkw-recomp，即 Adria 及其貢獻者對 Mario Kart World 的靜態重新編譯 (MIT)"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_CONNECTED"
-msgid "%d connected"
-msgstr "已連線 %d 人"
+#. The About page: where the look of this start screen comes from
+msgctxt "UI_ABOUT_CREDIT_UI"
+msgid "The look of this screen: UI ported from MKWMP (MIT)"
+msgstr "此畫面的外觀：移植自 MKWMP 的介面 (MIT)"
 
-msgctxt "UI_MENU_RPT_NO_OVERLAY"
-msgid "no Steam overlay"
-msgstr "沒有 Steam 介面"
+#. The What's new page: opens the list of every release on the project's web page
+msgctxt "UI_WHATS_NEW_ALL"
+msgid "All releases"
+msgstr "所有版本"
 
-msgctxt "UI_MENU_RPT_WAITING"
-msgid "waiting for Steam"
-msgstr "正在等待 Steam"
+#. The What's new page: the mark on the card of the version in use (a small pill, keep it short)
+msgctxt "UI_WHATS_NEW_THIS"
+msgid "This version"
+msgstr "目前版本"
 
-#. steam_appid and mkw.ini are a setting and a file name: keep them.
-msgctxt "UI_MENU_RPT_NEED_APPID"
-msgid "Needs steam_appid in mkw.ini"
-msgstr "需要在 mkw.ini 中設定 steam_appid"
+#. The What's new page: in place of a release's date, for a version that was never published (a build in testing)
+msgctxt "UI_WHATS_NEW_UNRELEASED"
+msgid "Not released"
+msgstr "未發布"
 
-msgctxt "UI_MENU_RPT_AT_START"
-msgid "Starts with the game"
-msgstr "隨遊戲一起啟動"
+#. The What's new page: the mark on a release published as a test version (a small pill, keep it short)
+msgctxt "UI_WHATS_NEW_PRERELEASE"
+msgid "Pre-release"
+msgstr "預先發行"
 
-msgctxt "UI_MENU_RPT_FAILED"
-msgid "Steam is not available: see the log"
-msgstr "Steam 無法使用：請查看記錄"
+#. The What's new page: beside a spinner while the release notes are fetched for the first time
+msgctxt "UI_WHATS_NEW_LOADING"
+msgid "Getting the release notes…"
+msgstr "正在取得更新說明…"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_JOINED"
-msgid "%s joined Remote Play Together"
-msgstr "%s 加入了 Remote Play Together"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_LEFT"
-msgid "%s left Remote Play Together"
-msgstr "%s 離開了 Remote Play Together"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_PAD"
-msgid "A Remote Play guest's controller is player %d"
-msgstr "一位 Remote Play 訪客的控制器是玩家 %d"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_KEYBOARD"
-msgid "%s plays on the keyboard as player %d"
-msgstr "%s 使用鍵盤作為玩家 %d"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_FULL"
-msgid "%s: no free player for the keyboard"
-msgstr "%s：沒有空閒玩家給鍵盤"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_FAILED"
-msgid "Remote Play Together is off: %s"
-msgstr "Remote Play Together 已關閉：%s"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_INVITE"
+#. The What's new page: no release notes could be read (offline, and none were kept from an earlier visit)
+msgctxt "UI_WHATS_NEW_EMPTY"
 msgid ""
-"%d players need a controller each: %d connected. Steam's invite list is open: once your friends' "
-"controllers are in, pick the mode again."
-msgstr "%d 名玩家各需要一個控制器：已連線 %d 個。Steam 邀請清單已開啟：好友的控制器接入後，請再次選擇該模式。"
+"No release notes yet. They are fetched from the project's releases the next time this computer is "
+"online."
+msgstr "尚無更新說明。下次這台電腦連上網路時，會從專案的發行頁面取得。"
 
-msgctxt "UI_NOTICE_RPT_NO_OVERLAY"
+#. The native Mods page: the filter that shows every installed mod (a small button, keep it short)
+msgctxt "UI_MODS_FILTER_ALL"
+msgid "All"
+msgstr "全部"
+
+#. The native Mods page: the filter that shows the mods with a newer file (a small button)
+msgctxt "UI_MODS_FILTER_UPDATES"
+msgid "Updates"
+msgstr "有更新"
+
+#. The native Mods page: the list when the chosen filter shows no mod
+msgctxt "UI_MODS_FILTER_NONE"
+msgid "No mods here."
+msgstr "這裡沒有模組。"
+
+#. The native Mods page: under the list and under a mod's switch
+msgctxt "UI_MODS_RESTART"
+msgid "Changes count the next time the game starts."
+msgstr "變更會在下次啟動遊戲時生效。"
+
+#. The native Mods page: the mark of a mod that is a theme of the new interface (beside "Code")
+msgctxt "UI_MODS_THEME"
+msgid "Theme"
+msgstr "主題"
+
+#. The native Mods page: under a theme mod's switch (on: it is the theme in use, applied at once)
+msgctxt "UI_MODS_THEME_NOW"
+msgid "Turned on, it is the interface's theme, at once."
+msgstr "開啟後立即成為介面的主題。"
+
+#. The native Mods page: the button on a mod's line that installs its newer file
+msgctxt "UI_MODS_UPDATE"
+msgid "Update"
+msgstr "更新"
+
+#. The native Mods page: the mark of a mod that runs code or changes the game's code (a small pill)
+msgctxt "UI_MODS_CODE"
+msgid "Code"
+msgstr "程式碼"
+
+#. The native Mods page: the hint of the button that turns the focused mod on or off
+msgctxt "UI_MODS_HINT_TOGGLE"
+msgid "On / Off"
+msgstr "ON / OFF"
+
+#. The native Mods page: the hint of the button that turns every mod off
+msgctxt "UI_MODS_ALL_OFF"
+msgid "Turn All Off"
+msgstr "全部停用"
+
+#. The native Mods page: the hint of the button that turns back on the mods Turn All Off turned off
+msgctxt "UI_MODS_ALL_ON"
+msgid "Turn All Back On"
+msgstr "全部恢復啟用"
+
+#. A mod's details: the label of its switch
+msgctxt "UI_MODS_ENABLED"
+msgid "Turned On"
+msgstr "啟用"
+
+#. A mod's details: the heading over what it ships
+msgctxt "UI_MODS_ABOUT"
+msgid "About This Mod"
+msgstr "關於這個模組"
+
+#. A mod's details: the row that says what the mod ships (game files, code)
+msgctxt "UI_MODS_CONTENTS"
+msgid "Contents"
+msgstr "內容"
+
+#. The home's tile that opens the Mods page to find and install mods
+msgctxt "UI_HOME_GET_MODS"
+msgid "Get Mods"
+msgstr "取得模組"
+
+#. The home: a mark on the Play and Game files tiles when the game can start (keep it short)
+msgctxt "UI_HOME_READY"
+msgid "Ready"
+msgstr "已就緒"
+
+#. The home: the Game files tile's mark when the files are missing or gone (keep it short)
+msgctxt "UI_HOME_ATTENTION"
+msgid "Needs attention"
+msgstr "需要處理"
+
+#. The home: the mark on the update's tile (keep it short)
+msgctxt "UI_HOME_NEW"
+msgid "New"
+msgstr "新"
+
+#. The home's dock: leaves fullscreen (the other state of Fullscreen)
+msgctxt "UI_HOME_WINDOW"
+msgid "Window"
+msgstr "視窗"
+
+#. A notice under a mod's name when its code crashed in the start screen
+msgctxt "UI_SHELL_MOD_FAULT"
+msgid "This mod stopped working, so its pages were closed."
+msgstr "此模組已停止運作，其頁面已關閉。"
+
+#. The Get Mods page's mod page: the heading over a mod's files
+msgctxt "UI_GB_FILES"
+msgid "Files"
+msgstr "檔案"
+
+#. The Get Mods page's mod page: the heading over a mod's description
+msgctxt "UI_GB_DESCRIPTION"
+msgid "Description"
+msgstr "說明"
+
+#. The Get Mods page: the button to the previous page of mods, and the enlarged picture's
+msgctxt "UI_GB_PREV"
+msgid "Previous"
+msgstr "上一頁"
+
+#. The Get Mods page: the button to the next page of mods, and the enlarged picture's
+msgctxt "UI_GB_NEXT"
+msgid "Next"
+msgstr "下一頁"
+
+#. The Get Mods page: under a mature mod's pictures when they are blurred
+msgctxt "UI_GB_BLURRED"
+msgid "The pictures are blurred: GameBanana marks this mod as mature."
+msgstr "圖片已模糊：GameBanana 將這個模組標示為成人內容。"
+
+#. The Get Mods page: the label of the order the mods are listed in
+msgctxt "UI_GB_SORT"
+msgid "Sort By"
+msgstr "排序方式"
+
+#. The Get Mods page: the title of the card shown while a mod's file downloads
+msgctxt "UI_GB_DOWNLOADING"
+msgid "Downloading"
+msgstr "正在下載"
+
+#. The Get Mods page: the title of the card shown while a downloaded mod is put in the game
+msgctxt "UI_GB_INSTALLING"
+msgid "Installing the Mod"
+msgstr "正在安裝模組"
+
+#. The Get Mods page: the notice when a mod was installed
+msgctxt "UI_GB_INSTALLED"
+msgid "Mod installed"
+msgstr "模組已安裝"
+
+#. The Get Mods page: the notice when a mod was not installed
+msgctxt "UI_GB_FAILED"
+msgid "The mod was not installed"
+msgstr "模組未安裝"
+
+#. The in-game overlay: the first tab, with the game's picture, Continue and Quit game
+msgctxt "UI_OVERLAY_GAME"
+msgid "Game"
+msgstr "遊戲"
+
+#. The in-game overlay's Game tab: the title on the tile that shows the game's picture; pressing it closes the overlay
+msgctxt "UI_OVERLAY_BACK_TO_GAME"
+msgid "Back to the Game"
+msgstr "返回遊戲"
+
+#. The in-game overlay's Game tab: the small mark on the tile with the game's picture (the game is running)
+msgctxt "UI_OVERLAY_IN_GAME"
+msgid "In game"
+msgstr "遊戲中"
+
+#. The in-game overlay: the line under the question "Quit game", before the game closes
+msgctxt "UI_OVERLAY_QUIT_BODY"
+msgid "Progress since the last save is lost."
+msgstr "上次儲存之後的進度將會遺失。"
+
+#. The in-game overlay's Mods tab: over the list of mods, which cannot be changed while the game runs
+msgctxt "UI_OVERLAY_MODS_NOTE"
+msgid "Mods are turned on and off on the start screen."
+msgstr "模組在開始畫面中開啟或關閉。"
+
+#. The in-game overlay's question "Quit game": the button that ends the game only, the start screen comes back
+msgctxt "UI_OVERLAY_CLOSE_GAME"
+msgid "Close game"
+msgstr "關閉遊戲"
+
+#. The same question: the button that ends everything, the game and the start screen (the whole program)
+msgctxt "UI_OVERLAY_QUIT_APP"
+msgid "Quit application"
+msgstr "結束應用程式"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr "自上次存檔以來的進度將會遺失。需要重新啟動才能生效的設定將會生效。"
+
+#. A card over the page when a mod's link could not be opened in the browser: its title, over the address
+msgctxt "UI_SHELL_URL_TITLE"
+msgid "Open this address in a browser"
+msgstr "請在瀏覽器中開啟此位址"
+
+#. The same card: the button that copies the address
+msgctxt "UI_SHELL_URL_COPY"
+msgid "Copy the address"
+msgstr "複製位址"
+
+#. The file explorer: the button that opens the folder above
+msgctxt "UI_EXPL_UP"
+msgid "Up"
+msgstr "上一層"
+
+#. The file explorer: the button that opens the path typed in the box beside it
+msgctxt "UI_EXPL_GO"
+msgid "Go"
+msgstr "前往"
+
+#. The file explorer: the on-screen keyboard's title when a path is typed
+msgctxt "UI_EXPL_PATH_TITLE"
+msgid "Go to a folder"
+msgstr "前往資料夾"
+
+#. The file explorer: the heading of the quick places at the left (home, Downloads, drives)
+msgctxt "UI_EXPL_PLACES"
+msgid "Places"
+msgstr "位置"
+
+#. The file explorer: the list's column of names
+msgctxt "UI_EXPL_COL_NAME"
+msgid "Name"
+msgstr "名稱"
+
+#. The file explorer: the list's column of the date a file last changed
+msgctxt "UI_EXPL_COL_MODIFIED"
+msgid "Modified"
+msgstr "修改日期"
+
+#. The file explorer: the list's column of sizes
+msgctxt "UI_EXPL_COL_SIZE"
+msgid "Size"
+msgstr "大小"
+
+#. The file explorer: the button that shows the open folder in the system's own file manager (Windows Explorer, Dolphin, Files...)
+msgctxt "UI_EXPL_OPEN_SYSTEM"
+msgid "Open in file manager"
+msgstr "在檔案管理員中開啟"
+
+#. The file explorer, a mod's files: a folder with nothing in it
+msgctxt "UI_EXPL_EMPTY_FOLDER"
+msgid "This folder is empty"
+msgstr "此資料夾是空的"
+
+#. The file explorer: nothing listed, %d hidden entries or files that cannot be picked here; Y is the controller button
+msgctxt "UI_EXPL_EMPTY_HIDDEN"
+msgid "%d items are hidden: Y shows them"
+msgstr "%d 個項目已隱藏：按 Y 顯示"
+
+#. The file explorer: a folder the system does not let the program list
+msgctxt "UI_EXPL_DENIED"
+msgid "You do not have permission to open this folder"
+msgstr "你沒有開啟此資料夾的權限"
+
+#. The file explorer: the open folder was deleted or its drive taken out
+msgctxt "UI_EXPL_MISSING"
+msgid "This folder is not there any more"
+msgstr "此資料夾已不存在"
+
+#. The file explorer: a typed path that does not exist (%s: the path)
+msgctxt "UI_EXPL_NOT_FOUND"
+msgid "Not found: %s"
+msgstr "找不到：%s"
+
+#. The file explorer: a folder with too many entries (%d: how many are listed)
+msgctxt "UI_EXPL_TRUNCATED"
+msgid "Only the first %d items are shown"
+msgstr "只顯示前 %d 個項目"
+
+#. The file explorer, when a folder is asked for and a file was pressed
+msgctxt "UI_EXPL_FOLDER_ONLY"
+msgid "Pick a folder: open it, then use this folder"
+msgstr "請選擇資料夾：開啟它，然後使用此資料夾"
+
+#. The file explorer's places: the user's home folder
+msgctxt "UI_EXPL_HOME"
+msgid "Home"
+msgstr "家目錄"
+
+#. The file explorer's places: the Downloads folder
+msgctxt "UI_EXPL_DOWNLOADS"
+msgid "Downloads"
+msgstr "下載"
+
+#. The file explorer's places: the Desktop folder
+msgctxt "UI_EXPL_DESKTOP"
+msgid "Desktop"
+msgstr "桌面"
+
+#. The file explorer's places: the Documents folder
+msgctxt "UI_EXPL_DOCUMENTS"
+msgid "Documents"
+msgstr "文件"
+
+#. The file explorer's places: a Steam library's games folder
+msgctxt "UI_EXPL_STEAM"
+msgid "Steam library"
+msgstr "Steam 收藏庫"
+
+#. The file explorer's places: the root of a Linux file system (/)
+msgctxt "UI_EXPL_ROOT"
+msgid "File system"
+msgstr "檔案系統"
+
+#. The file explorer's places: every drive and card of the machine
+msgctxt "UI_EXPL_COMPUTER"
+msgid "This computer"
+msgstr "本機"
+
+#. The file explorer's places: a drive without a name (%s: its letter, C:)
+msgctxt "UI_EXPL_DRIVE"
+msgid "Drive %s"
+msgstr "磁碟機 %s"
+
+#. The file explorer's places: an SD card or a USB drive without a name
+msgctxt "UI_EXPL_REMOVABLE"
+msgid "Removable drive"
+msgstr "卸除式磁碟機"
+
+#. The file explorer's places: a network drive (%s: its letter)
+msgctxt "UI_EXPL_NETWORK"
+msgid "Network drive %s"
+msgstr "網路磁碟機 %s"
+
+#. The file explorer's places: a drive's free space (%s: 187.4 GB)
+msgctxt "UI_EXPL_FREE"
+msgid "%s free"
+msgstr "可用 %s"
+
+#. The file explorer's hint bar: LB jumps to the places
+msgctxt "UI_EXPL_HINT_PLACES"
+msgid "Places"
+msgstr "位置"
+
+#. The file explorer's hint bar: RB jumps to the list
+msgctxt "UI_EXPL_HINT_LIST"
+msgid "List"
+msgstr "清單"
+
+#. The file explorer's hint bar: Y lists hidden files and files that cannot be picked
+msgctxt "UI_EXPL_HINT_ALL"
+msgid "Show all"
+msgstr "全部顯示"
+
+#. The file explorer's hint bar: Y hides them again
+msgctxt "UI_EXPL_HINT_FEWER"
+msgid "Show fewer"
+msgstr "顯示較少"
+
+#. The file explorer's hint bar: X picks the open folder
+msgctxt "UI_EXPL_HINT_USE"
+msgid "Use folder"
+msgstr "使用資料夾"
+
+#. The file explorer's hint bar: Start opens the folder in the system's file manager
+msgctxt "UI_EXPL_HINT_SYSTEM"
+msgid "File manager"
+msgstr "檔案管理員"
+
+#. The file explorer's footer when a mod archive is picked
+msgctxt "UI_EXPL_NOTE_ZIP"
+msgid "A mod archive: a .zip, .rar or .7z file."
+msgstr "模組壓縮檔：.zip、.rar 或 .7z 檔案。"
+
+#. The file explorer's footer when a mod folder is picked (romfs, exefs, plugin are folder names: not translated)
+msgctxt "UI_EXPL_NOTE_FOLDER"
+msgid "A mod's folder: the one with romfs, exefs or plugin inside."
+msgstr "模組資料夾：裡面有 romfs、exefs 或 plugin 的資料夾。"
+
+#. The file explorer's footer when the player's copy of the game is picked (exefs, romfs: folder names)
+msgctxt "UI_EXPL_NOTE_GAME"
 msgid ""
-"The Steam overlay did not open: start the game from Steam, or send a guest link (menu > Game)."
-msgstr "Steam 介面未能開啟：請從 Steam 啟動遊戲，或傳送訪客連結（選單 > 遊戲）。"
+"A .nup or .nx file, or the folder that holds exefs and romfs. It is read where it is and sent "
+"nowhere."
+msgstr ".nup 或 .nx 檔案，或包含 exefs 與 romfs 的資料夾。它在原處讀取，不會傳送到任何地方。"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_CHOICE"
-msgid "Local multiplayer for %d players: %d controllers connected. How do the other players join?"
-msgstr "%d 人本機多人遊戲：已連接 %d 個控制器。其他玩家要如何加入？"
+#. The file explorer's footer when a mod's files are shown
+msgctxt "UI_EXPL_NOTE_CONTENT"
+msgid "This mod's files, as they are on your disk."
+msgstr "此模組的檔案，與磁碟上的相同。"
 
-msgctxt "UI_MENU_RPT_CHOICE_LOCAL"
-msgid "Local players (connect more controllers)"
-msgstr "本機玩家（連接更多控制器）"
+#. A mod's details: its version, as GameBanana gives it
+msgctxt "UI_MODS_VERSION"
+msgid "Version"
+msgstr "版本"
 
-msgctxt "UI_MENU_RPT_CHOICE_STEAM"
-msgid "Steam Remote Play Together (invite friends)"
-msgstr "Steam 遠端同樂（邀請好友）"
+#. A mod's details: its GameBanana category (Tracks, Karts...)
+msgctxt "UI_MODS_CATEGORY"
+msgid "Category"
+msgstr "分類"
 
-msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
-msgid "Friend in a browser (copy a link)"
-msgstr "瀏覽器中的好友（複製連結）"
+#. A mod's details: the GameBanana file that was installed
+msgctxt "UI_MODS_INSTALLED_FILE"
+msgid "Installed file"
+msgstr "已安裝的檔案"
 
-msgctxt "UI_MENU_RPT_APPID"
-msgid "Steam App ID"
-msgstr "Steam 應用程式 ID"
+#. A mod's details: the date it was installed
+msgctxt "UI_MODS_INSTALLED_ON"
+msgid "Installed on"
+msgstr "安裝日期"
 
-msgctxt "UI_MENU_RPT_APPID_DESC"
+#. A mod's details: how many people liked it on GameBanana
+msgctxt "UI_MODS_LIKES"
+msgid "Likes"
+msgstr "喜歡"
+
+#. A mod's details: how many times it was downloaded from GameBanana
+msgctxt "UI_MODS_DOWNLOADS"
+msgid "Downloads"
+msgstr "下載次數"
+
+#. A mod's details: how many times its GameBanana page was seen
+msgctxt "UI_MODS_VIEWS"
+msgid "Views"
+msgstr "瀏覽次數"
+
+#. Settings, General: which start screen and in-game menu are used
+msgctxt "UI_MENU_SHELL"
+msgid "Interface"
+msgstr "介面"
+
+msgctxt "UI_MENU_SHELL_DESC"
 msgid ""
-"The Steam game mkw runs as for Remote Play Together. Automatic: the game whose launch options "
-"start mkw (\"C:\\...\\mkw.exe\" %command%), so any Steam game you own with Remote Play Together "
-"works. Another number: steam_appid in mkw.ini. Takes effect at the next start."
-msgstr ""
-"mkw 在遠端同樂中所使用的 Steam 遊戲。自動：透過啟動選項啟動 mkw 的遊戲 (\"C:\\...\\mkw.exe\" %command%)，因此你擁有的任何支援遠端同樂的 "
-"Steam 遊戲都可以。其他編號：mkw.ini 中的 steam_appid。下次啟動時生效。"
+"Classic is the start screen and menu you know. New is a controller-first design, still a preview: "
+"try it and tell us what you think. Changes at once."
+msgstr "經典是熟悉的開始畫面和選單。新版是為手把設計的介面，目前仍是預覽版：歡迎試用並告訴我們你的想法。立即生效。"
 
-msgctxt "UI_MENU_RPT_APPID_OFF"
-msgid "Off"
-msgstr "關閉"
+msgctxt "UI_MENU_SHELL_CLASSIC"
+msgid "Classic"
+msgstr "經典"
 
-msgctxt "UI_MENU_RPT_APPID_AUTO"
-msgid "Automatic (the game Steam started)"
-msgstr "自動（Steam 啟動的遊戲）"
+msgctxt "UI_MENU_SHELL_NATIVE"
+msgid "New (preview)"
+msgstr "新版（預覽）"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_APPID_CUSTOM"
-msgid "%s (mkw.ini)"
-msgstr "%s（mkw.ini）"
+#. Settings, General: the new interface's colours
+msgctxt "UI_MENU_UI_THEME"
+msgid "Theme"
+msgstr "主題"
 
-msgctxt "UI_MENU_RPT_APPID_ADD"
-msgid "Enter a Steam App ID"
-msgstr "輸入 Steam 應用程式 ID"
-
-msgctxt "UI_MENU_RPT_APPID_ADD_DESC"
+msgctxt "UI_MENU_UI_THEME_DESC"
 msgid ""
-"Type the App ID of a Steam game you own that has Remote Play Together, with the keyboard's number "
-"keys (it is the number in the game's store address, store.steampowered.com/app/<number>/), then "
-"press Enter or A. mkw runs as that game from the next start, and the Steam App ID row above keeps "
-"it in its list (steam_appids in mkw.ini). Backspace deletes a digit."
-msgstr ""
-"用鍵盤的數字鍵輸入你擁有且支援遠端同樂的 Steam 遊戲的應用程式 ID（即該遊戲商店網址中的數字，store.steampowered.com/app/<number>/），然後按 "
-"Enter 或 A。下次啟動起 mkw 會以該遊戲執行，上方的 Steam 應用程式 ID 一列會把它保留在清單中（mkw.ini 中的 steam_appids）。Backspace "
-"刪除一位數字。"
+"The colours and shapes of the new interface. A mod can bring its own theme (theme.ini, or a "
+"Base16 theme.yaml)."
+msgstr "新版介面的顏色和形狀。模組可以帶有自己的主題（theme.ini，或 Base16 的 theme.yaml）。"
 
-msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
-msgid "type the number"
-msgstr "輸入數字"
+msgctxt "UI_MENU_THEME_LIGHT"
+msgid "Light"
+msgstr "淺色"
 
-msgctxt "UI_NOTICE_STREAM_STARTING"
-msgid "Online play: making a link for your friend (Cloudflare)…"
-msgstr "線上遊戲：正在為好友建立連結（Cloudflare）…"
+msgctxt "UI_MENU_THEME_DARK"
+msgid "Dark"
+msgstr "深色"
 
-#. %s: the link (https://...trycloudflare.com)
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_STREAM_LINK"
+#. Settings, General: how strongly the new interface sets text apart from its background
+msgctxt "UI_MENU_UI_CONTRAST"
+msgid "Contrast"
+msgstr "對比度"
+
+msgctxt "UI_MENU_UI_CONTRAST_DESC"
+msgid "How strongly the new interface sets text and edges apart from the background."
+msgstr "新版介面中文字和邊框與背景的區分程度。"
+
+msgctxt "UI_MENU_CONTRAST_LOW"
+msgid "Low"
+msgstr "低"
+
+msgctxt "UI_MENU_CONTRAST_NORMAL"
+msgid "Normal"
+msgstr "標準"
+
+msgctxt "UI_MENU_CONTRAST_HIGH"
+msgid "High"
+msgstr "高"
+
+msgctxt "UI_MENU_CONTRAST_HIGHER"
+msgid "Higher"
+msgstr "更高"
+
+#. The classic start screen's card that offers the new interface
+msgctxt "UI_LAUNCH_NEWUI_TITLE"
+msgid "Try the new interface"
+msgstr "試試新版介面"
+
+msgctxt "UI_LAUNCH_NEWUI_BODY"
 msgid ""
-"Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
-"local multiplayer again."
-msgstr ""
+"A new start screen and in-game menu, made for controllers. It is a preview: you can go back to "
+"this one at any time."
+msgstr "為手把設計的新開始畫面和遊戲內選單。這是預覽版：隨時可以切換回目前介面。"
 
-msgctxt "UI_NOTICE_STREAM_JOINED"
-msgid "Your friend joined from their browser as a player."
-msgstr ""
-
-msgctxt "UI_NOTICE_STREAM_LEFT"
-msgid "Your friend left the browser stream."
-msgstr "你的好友已離開瀏覽器串流。"
-
-msgctxt "UI_NOTICE_STREAM_FULL"
-msgid "Your friend could not join: every player already has a controller."
-msgstr ""
-
-#. %s: why, in English
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_STREAM_FAILED"
-msgid "Online play is not available: %s."
-msgstr "線上遊戲無法使用：%s。"
-
-msgctxt "UI_MENU_GROUP_STREAM"
-msgid "Online play in a browser (Cloudflare)"
-msgstr "瀏覽器線上遊戲（Cloudflare）"
-
-msgctxt "UI_MENU_STREAM_START"
-msgid "Start and copy the link"
-msgstr "開始並複製連結"
-
-msgctxt "UI_MENU_STREAM_START_DESC"
-msgid ""
-"Streams the game to a friend's browser through a Cloudflare link, copied to the clipboard; their "
-"gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
-"start downloads cloudflared (55 MB)."
-msgstr ""
-
-msgctxt "UI_MENU_STREAM_STOP"
-msgid "Stop"
-msgstr "停止"
-
-msgctxt "UI_MENU_STREAM_STOP_DESC"
-msgid "Ends the stream and its link: your friend is disconnected."
-msgstr "結束串流及其連結：好友會中斷連線。"
-
-msgctxt "UI_MENU_STREAM_OFF"
-msgid "off"
-msgstr "關閉"
-
-msgctxt "UI_MENU_STREAM_STARTING"
-msgid "starting…"
-msgstr "正在開始…"
-
-msgctxt "UI_MENU_STREAM_READY"
-msgid "link ready"
-msgstr "連結已就緒"
-
-msgctxt "UI_MENU_STREAM_PLAYING"
-msgid "friend connected"
-msgstr "好友已連線"
-
-msgctxt "UI_MENU_STREAM_FAILED"
-msgid "failed (see the log)"
-msgstr "失敗（見記錄）"
+msgctxt "UI_LAUNCH_NEWUI_TRY"
+msgid "Try it"
+msgstr "試用"

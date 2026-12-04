@@ -16,8 +16,14 @@ where it is the only target and ninja comes from PATH or else MSYS2 UCRT64 (C:/m
 Objects go to build/obj-win. The window, input, keyboard and menu are SDL3 on both systems; platform/win32.c replaces
 platform/linux.c.
 
+--pgo (profile-guided game code, tools/build/pgo.py): "gen" instruments the generated C (objects in build/obj-pgogen,
+build/obj-win-pgogen; build/mkw or build/mkw.exe writes build/pgo/raw/mkw-<pid>.profraw when it exits), a .profdata
+file compiles it at -O2 with that profile (objects in build/obj-pgo, build/obj-win-pgo). The runtime stays as it is.
+On Windows "gen" builds build/mkw.exe only (not --dist: the game code DLL's counts are not written at exit); a profile
+also builds --dist, being compile flags alone.
+
 Usage: uv run tools/build/build.py [--target linux|windows] [--gen DIR] [--exefs DIR] [--romfs DIR]
-       [--jobs N] [--frame-pointers] [--dry-run]
+       [--jobs N] [--frame-pointers] [--pgo gen|FILE.profdata] [--dry-run]
 Heavy (all cores, several GB): our runs go through tools/run/job.sh. --gen defaults to the dump's version
 (recomp/versions.py: build/generated, build/generated-180).
 """
@@ -47,15 +53,22 @@ WIN = ROOT / "build/win"  # tools/build/windeps.py
 # returns through it.
 ARCH_FLAGS = {"x86_64": ["-march=x86-64-v3"], "aarch64": ["-march=armv8.2-a+fp16+rcpc+dotprod+crc"]}
 GEN_ARCH_FLAGS = {"x86_64": [], "aarch64": ["-ffixed-x18"]}
+# --cpu noavx2 (x86-64 only): SSE4.2 without AVX2, FMA or BMI2, for an AMD FX or an Intel Core before Haswell (#82). Its own
+# object and dist folders (build/dist/<target>-noavx2); runtime/cpu/fma.c then supplies the correctly rounded fma.
+NOAVX2_FLAGS = ["-march=x86-64-v2"]
 HOST_ARCH = {"amd64": "x86_64", "x64": "x86_64", "arm64": "aarch64"}.get(platform.machine().lower(),
                                                                           platform.machine().lower())  # fmt: skip
 ARCH = HOST_ARCH if HOST_ARCH in ARCH_FLAGS else "x86_64"
-GEN_FLAGS = ["-O1", "-fno-strict-aliasing", "-Wno-return-type", "-Wno-unused-label", "-fvisibility=hidden",
-             *ARCH_FLAGS[ARCH], *GEN_ARCH_FLAGS[ARCH]]  # fmt: skip
-RT_FLAGS = ["-O2", "-g", "-Wall", "-fno-strict-aliasing", *ARCH_FLAGS[ARCH]]
+GEN_BASE_FLAGS = ["-O1", "-fno-strict-aliasing", "-Wno-return-type", "-Wno-unused-label", "-fvisibility=hidden"]
+# -fdeclspec: the FFX SDK's ffx_api.h (vk_tmp_ffx.cpp) marks its entry points __declspec(dllexport) on every platform,
+# which Clang only takes off Windows with this flag (SavageCore, PR 462: Linux, clang 22)
+RT_BASE_FLAGS = ["-O2", "-g", "-Wall", "-fdeclspec", "-fno-strict-aliasing"]
+GEN_FLAGS = [*GEN_BASE_FLAGS, *ARCH_FLAGS[ARCH], *GEN_ARCH_FLAGS[ARCH]]
+RT_FLAGS = [*RT_BASE_FLAGS, *ARCH_FLAGS[ARCH]]
 sys.path.insert(0, str(ROOT / "recomp"))
 import versions  # noqa: E402  (the game version of a dump: generated dir, patches, RtGame.version)
 from versions import detect as detect_version  # noqa: E402
+import patches  # noqa: E402  (recomp/patches.py: the patch file's hash in patches.h)
 import hud_layouts  # noqa: E402  (the screen-edge HUD's layout table, written to build/obj/rt/hud_layouts.h)
 
 
@@ -70,21 +83,29 @@ def check_gen(gen: Path, exefs: Path) -> None:
     layout = gen / "layout.json"
     if not layout.is_file():
         sys.exit(f"{gen} has no layout.json: run `make generated EXEFS={exefs}` first"
-                 + (f" (1.8.0 writes {versions.gen_dir_for(v)})" if v.number != 100 else ""))
+                 + (f" ({v.name} writes {versions.gen_dir_for(v)})" if v.number != 100 else ""))
     gen_mods, exefs_mods = set(gen_modules(gen)), set(versions.modules(exefs))
     if gen_mods != exefs_mods:
         want = versions.gen_dir_for(v)
         sys.exit(f"{gen} has {', '.join(sorted(gen_mods))} but {exefs} is {v.name}"
                  f" ({', '.join(sorted(exefs_mods))}): run `make generated EXEFS={exefs}`"
                  + (f" (writes {want})" if gen != want else ""))
+    # its patch sites are compiled into the C, the host functions they call are the runtime's: both from one file
+    # (19/11/2026: two runs with recomp/patches-mkw.txt's new sites in the runtime and the old ones in the game code)
+    header = gen / "patches.h"
+    line = patches.source_line(v.patches)
+    if header.is_file() and line not in header.read_text().splitlines():
+        sys.exit(f"{gen}/patches.h was generated from another {v.patches.name}: run "
+                 f"`uv run recomp/gen.py --exefs {exefs}` first (only the changed chunks recompile)")
 
 
-def set_arch(arch: str) -> None:
+def set_arch(arch: str, noavx2: bool = False) -> None:
     """Builds for arch from here on (GEN_FLAGS, RT_FLAGS and game_id() follow; the lists change in place)."""
     global ARCH
     ARCH = arch
-    GEN_FLAGS[5:] = [*ARCH_FLAGS[arch], *GEN_ARCH_FLAGS[arch]]
-    RT_FLAGS[4:] = ARCH_FLAGS[arch]
+    flags = NOAVX2_FLAGS if noavx2 else ARCH_FLAGS[arch]
+    GEN_FLAGS[len(GEN_BASE_FLAGS):] = [*flags, *GEN_ARCH_FLAGS[arch]]
+    RT_FLAGS[len(RT_BASE_FLAGS):] = flags
 
 
 # Built on Windows itself (not cross-compiled from Linux): Ninja runs each command with CreateProcess, no shell, and
@@ -110,7 +131,10 @@ LINUX = Target(
     "clang", "clang++", "llvm-ar", ROOT / "build/mkw",
     ["-D_GNU_SOURCE"],
     # -no-pie: the function tables (hundreds of thousands of pointers) need no load-time relocation.
-    ["-fuse-ld=lld", "-no-pie", "-Wl,-z,noexecstack", "-Wl,-Map=$builddir/mkw.map"],
+    # -rpath $ORIGIN/lib: ./mkw finds the lib/ beside it (libvpx.so.6, SDL3 ...) without the AppRun's LD_LIBRARY_PATH, as a
+    # launcher that unpacks the AppImage and runs mkw itself does (#825, #839, #840: code 127 on a distro without libvpx.so.6).
+    # Quoted for the shell, $$ for ninja; LD_LIBRARY_PATH still comes first (a RUNPATH, not an RPATH).
+    ["-fuse-ld=lld", "-no-pie", "-Wl,-z,noexecstack", "-Wl,-Map=$builddir/mkw.map", "'-Wl,-rpath,$$ORIGIN/lib'"],
     ["-lvulkan", "-lSDL3", "-lopus", "-lvpx", "-lzstd", "-l:libstdc++.a", "-lm", "-lpthread", "-ldl"],
     ROOT / "scratchpad/vma",  # vk_mem_alloc.h 3.4.0 (AUR only on Arch); fetched as in tools/build/README.md
 )  # fmt: skip
@@ -170,12 +194,71 @@ def c_string(s: str) -> str:
 def game_id() -> str:
     """RT_GAME_ID: the headers the generated code is compiled against and its flags. A game code library built with
     another id is not loaded (runtime/core/boot/gamelib.c)."""
-    h = hashlib.sha256(" ".join(GEN_FLAGS).encode())
+    # the noavx2 level counts as v3: the id ties a library to the runtime's headers, and the package of each level
+    # builds its own game code (tools/prepare/gamecode.py compiles for v2 and writes the same id as a v3 build)
+    h = hashlib.sha256(" ".join(f.replace("x86-64-v2", "x86-64-v3") for f in GEN_FLAGS).encode())
     for p in sorted([*(RUNTIME / "cpu").glob("*.h"), RUNTIME / "core/boot/gamelib.h"]):
         # without CRs: Git for Windows checks out with CRLF (core.autocrlf=true), and a runtime built from such a clone
         # refused the release's mkwgame.dll of the same headers as "built for another version" (16/11/2026)
         h.update(p.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()[:16]
+
+
+def profile_runtime(target: "Target") -> Path:
+    """clang's profile runtime: MKW_PROFILE_RT, else for Windows llvm-mingw's libclang_rt.profile-x86_64.a (build/win,
+    windeps.py), else clang's resource directory, else build/toolchain/compiler-rt/lib (extracted from the
+    distribution's compiler-rt package without installing it)."""
+    cands = [Path(os.environ["MKW_PROFILE_RT"])] if os.environ.get("MKW_PROFILE_RT") else []
+    if target is WINDOWS:
+        cands += sorted((WIN / "llvm-mingw/lib/clang").glob("*/lib/windows/libclang_rt.profile-x86_64.a"))
+    else:
+        rd = subprocess.run(["clang", "-print-resource-dir"], capture_output=True, text=True, check=False)
+        rd = rd.stdout.strip()
+        if rd:
+            # this machine's only: a multilib clang lists lib/i386-pc-linux-gnu first, which lld rejects (26/11/2026)
+            cands += sorted(Path(rd).glob(f"lib/{platform.machine()}*/libclang_rt.profile.a"))
+        cands.append(ROOT / "build/toolchain/compiler-rt/lib/libclang_rt.profile.a")
+    for c in cands:
+        if c.is_file():
+            return c
+    sys.exit("--pgo gen: no clang profile runtime (install compiler-rt, or set MKW_PROFILE_RT to it)")
+
+
+def pgo_flags(pgo: str, target: "Target", dist: bool) -> tuple[list[str], list[str]]:
+    """--pgo: the game code's flags (GEN_FLAGS, in place, so game_id() follows), and the link flags and the libraries
+    after the objects it needs. gen: instrumented (-fprofile-instr-generate), each run writing
+    build/pgo/raw/mkw-<pid>.profraw at exit (plat_exit calls __llvm_profile_write_file: it ends with _exit or
+    ExitProcess, which skip the atexit handler that would). The driver puts its own runtime path on the link line,
+    absent without compiler-rt installed, so only the compiles carry the flag and the link names the runtime itself.
+    On Windows the runtime goes after the objects (the PE linker resolves in order) and MKW_PGO_GEN tells plat_exit to
+    call it (COFF has no weak symbol to test); only build/mkw.exe for now: with --dist the game code is mkwgame.dll and
+    its counts would be the DLL's own runtime's, which plat_exit in mkw.exe does not write. A profile: -O2 with it
+    (totk-pc-recomp docs/pgo.md: -O2 and a trained profile, 11-12 % a frame there), from a copy named after its
+    digest, so a new profile changes the flags and Ninja rebuilds every chunk (a function whose code changed loses its
+    counts silently: the warnings say so, and are off)."""
+    if pgo == "gen":
+        if target is WINDOWS and dist:
+            sys.exit("--pgo gen: Windows builds build/mkw.exe only for now (no --dist: the game code DLL's counts are "
+                     "not written at exit)")  # fmt: skip
+        raw = ROOT / "build/pgo/raw"
+        raw.mkdir(parents=True, exist_ok=True)
+        GEN_FLAGS.append(f"-fprofile-instr-generate={(raw / 'mkw-%p.profraw').as_posix()}")
+        if target is WINDOWS:
+            RT_FLAGS.append("-DMKW_PGO_GEN=1")
+            return ["-Wl,-u,__llvm_profile_runtime"], [str(profile_runtime(target))]
+        return ["-u", "__llvm_profile_runtime", str(profile_runtime(target))], []
+    src = Path(pgo)
+    if not src.is_file():
+        sys.exit(f"--pgo: {src} not found")
+    data = src.read_bytes()
+    dst = ROOT / "build/pgo" / f"use-{hashlib.sha256(data).hexdigest()[:16]}.profdata"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if not dst.exists():
+        dst.write_bytes(data)
+    GEN_FLAGS[0] = "-O2"
+    GEN_FLAGS.extend([f"-fprofile-instr-use={dst.as_posix()}", "-Wno-profile-instr-unprofiled",
+                      "-Wno-profile-instr-out-of-date", "-Wno-backend-plugin"])  # fmt: skip
+    return [], []
 
 
 def module_glue(gen: Path, exefs: Path, library: bool) -> str:
@@ -246,11 +329,16 @@ RT_EXPORTS = ("rt_dispatch", "rt_sj_owner", "rt_svc", "rt_udf", "rt_ticks", "rt_
 
 def ninja_file(target: Target, gen: Path | None, out: Path, rt_extra: list[str], dist: Path | None,
                runtime_only: bool = False, ld_extra: list[str] | None = None,
-               sys_flags: list[str] | None = None) -> str:  # fmt: skip
+               sys_flags: list[str] | None = None, ld_libs: list[str] | None = None) -> str:  # fmt: skip
     """dist: the player's build into that folder, the runtime (mkw, mkw.exe) and the game code apart (mkwgame.so,
     mkwgame.dll); else build/mkw with the game code linked in. runtime_only (with dist): the runtime alone, what a
-    release ships and the CI builds, without the game's generated C."""
+    release ships and the CI builds, without the game's generated C. ld_libs: libraries the link names after the
+    objects (the PE linker resolves in order: clang's profile runtime of --pgo gen on Windows)."""
+    libs = " ".join([*(ld_libs or []), *target.link_libs])
     inc = " ".join(f"-I{d}" for d in sorted({RUNTIME} | {p.parent for p in RUNTIME.rglob("*.h")}))
+    # the FidelityFX SDK's FSR 3 upscaler built into the Linux runtime (runtime/gfx/vk/exec/vk_ffxsdk_*.cpp)
+    ffx = ROOT / "third_party/FidelityFX"
+    inc += "".join(f" -I{ffx / d}" for d in ("sdk/include", "sdk/src/shared", "sdk/src/backends/shared", "spirv"))
     gen_inc = f"-I{gen}" if gen else ""  # --runtime-only has no generated C (it wrote -INone)
     gid = f'-DRT_GAME_ID=\\"{game_id()}\\"'
     pic = ["-fPIC"] if dist and target is LINUX else []
@@ -289,7 +377,7 @@ def ninja_file(target: Target, gen: Path | None, out: Path, rt_extra: list[str],
             "  depfile = $out.d\n  deps = gcc\n  description = cc $in"
         ),
         *(
-            windows_host_rules(target)
+            windows_host_rules(target, libs)
             if HOST_WINDOWS
             else [
                 f"rule ar\n  command = rm -f $out && {target.ar} rcs $out $in\n  description = ar $out",
@@ -298,7 +386,7 @@ def ninja_file(target: Target, gen: Path | None, out: Path, rt_extra: list[str],
                     "\n  description = link $out"
                 ),
                 (
-                    f"rule link\n  command = {target.cxx} $ldflags -o $out $in {' '.join(target.link_libs)}"
+                    f"rule link\n  command = {target.cxx} $ldflags -o $out $in {libs}"
                     "\n  description = link $out"
                 ),
             ]
@@ -354,7 +442,7 @@ def ninja_file(target: Target, gen: Path | None, out: Path, rt_extra: list[str],
     return "\n".join(lines) + "\n"
 
 
-def windows_host_rules(target: Target) -> list[str]:
+def windows_host_rules(target: Target, libs: str) -> list[str]:
     """ar, solink and link when Ninja runs on Windows. No shell: "rm -f $out && ..." would hand rm the "&&", the
     archiver and every object as files to delete. The object lists go through response files (the game's archive and
     the link pass the 32 K command-line limit); clang reads a response file the GNU way by default, where a backslash
@@ -369,7 +457,7 @@ def windows_host_rules(target: Target) -> list[str]:
         ),
         (
             f"rule link\n  command = {target.cxx} $ldflags --rsp-quoting=windows -o $out @$out.rsp"
-            f" {' '.join(target.link_libs)}{rsp}\n  description = link $out"
+            f" {libs}{rsp}\n  description = link $out"
         ),
     ]
 
@@ -386,6 +474,8 @@ def main() -> None:
                     help="generated C dir (default: the dump's version: build/generated, build/generated-180)")
     ap.add_argument("--target", choices=("linux", "windows"), default="linux")
     ap.add_argument("--arch", choices=tuple(ARCH_FLAGS), default=ARCH, help="Linux: the CPU (default: this machine's)")
+    ap.add_argument("--cpu", choices=("v3", "noavx2"), default="v3",
+                    help="x86-64: v3 (AVX2, the default) or noavx2 (x86-64-v2: the package for CPUs without AVX2, #82)")  # fmt: skip
     ap.add_argument("--out", type=Path, help="object directory (default build/obj, build/obj-win for windows)")
     ap.add_argument(
         "--dist", action="store_true",
@@ -405,13 +495,18 @@ def main() -> None:
         "--sysroot", type=Path,
         help="Linux: compile and link against this sysroot (tools/build/sysroot.py: glibc 2.31, the release)",
     )  # fmt: skip
+    ap.add_argument("--gen-opt", choices=("1", "2", "3"), default="1",
+                    help="optimization level of the generated C (a measurement; with its own --out: the default "
+                         "objects stay for the next default build)")  # fmt: skip
     ap.add_argument("--dry-run", action="store_true", help="write build.ninja and show what would run")
     ap.add_argument(
         "--frame-pointers",
         action="store_true",
         help="runtime with frame pointers: perf call graphs (-g) of where threads block, e.g. -e cs",
     )
+    ap.add_argument("--pgo", help="gen: game code instrumented for a profile; FILE.profdata: compiled with it (-O2)")
     args = ap.parse_args()
+    GEN_BASE_FLAGS[0] = GEN_FLAGS[0] = f"-O{args.gen_opt}"
     if args.gen is None and not args.runtime_only:
         try:
             args.gen = versions.default_gen(args.exefs)
@@ -429,16 +524,24 @@ def main() -> None:
     target = WINDOWS if args.target == "windows" else LINUX
     if args.arch != "x86_64" and target is WINDOWS:
         ap.error("--target windows is x86_64 only")
-    set_arch(args.arch)
+    if args.cpu == "noavx2" and args.arch != "x86_64":
+        ap.error("--cpu noavx2 is x86_64 only")
+    set_arch(args.arch, args.cpu == "noavx2")
+    pgo_ld, pgo_libs = pgo_flags(args.pgo, target, args.dist) if args.pgo else ([], [])
+    if args.pgo and not args.out:  # its own objects: the plain -O1 ones stay for the next plain build
+        win = "-win" if target is WINDOWS else ""
+        args.out = ROOT / (f"build/obj{win}-pgogen" if args.pgo == "gen" else f"build/obj{win}-pgo")
     if args.sysroot and target is WINDOWS:
         ap.error("--sysroot is for Linux")
     # zstd and xxhash.h of the sysroot sit in its usr/local (tools/build/sysroot.py), whose include clang already reads
     sys_flags = [f"--target={ARCH}-linux-gnu", f"--sysroot={args.sysroot.resolve()}"] if args.sysroot else []
     sys_ld = [*sys_flags, f"-L{args.sysroot.resolve()}/usr/local/lib"] if args.sysroot else []
+    sys_ld += pgo_ld
     cross = ARCH != HOST_ARCH and target is LINUX  # another CPU's build: its own dist and object folders
-    dist = ROOT / "build/dist" / (args.target + (f"-{ARCH}" if cross else "")) if args.dist else None
+    nov = "-noavx2" if args.cpu == "noavx2" else ""
+    dist = ROOT / "build/dist" / (args.target + (f"-{ARCH}" if cross else "") + nov) if args.dist else None
     args.out = args.out or ROOT / ("build/obj" + ("-dist" if dist else "") + ("-win" if target is WINDOWS else "")
-                                   + (f"-{ARCH}" if cross else ""))  # fmt: skip
+                                   + (f"-{ARCH}" if cross else "") + nov)  # fmt: skip
     if HOST_WINDOWS and not shutil.which("ninja") and (MSYS2_UCRT64_BIN / "ninja.exe").is_file():
         # at the end, as windeps.py does: what PATH already has stays first
         os.environ["PATH"] = f"{os.environ['PATH']}{os.pathsep}{MSYS2_UCRT64_BIN}"
@@ -469,8 +572,9 @@ def main() -> None:
     ninja = (
         # the lifted code and its library take the sysroot only for another CPU: an x86-64 release's stay as they were
         ninja_file(
-            target, args.gen, args.out, fp + sys_flags, dist, args.runtime_only, sys_ld, sys_flags if cross else None
-        )
+            target, args.gen, args.out, fp + sys_flags, dist, args.runtime_only, sys_ld, sys_flags if cross else None,
+            pgo_libs,
+        )  # fmt: skip
     )
     (args.out / "build.ninja").write_text(windows_host_ninja(ninja) if HOST_WINDOWS else ninja)
     if target is LINUX and not dist:

@@ -38,9 +38,10 @@
     {{"ReadyRace", ready, RT_RACE_ARM}, {"StartIntroMovie", start_movie, RT_RACE_ARM},                       \
      {"WaitIntroMovie", wait_movie, RT_RACE_ARM}, {"IsSequenceFlag", flag, RT_RACE_START},                   \
      {"RaceFinishFaderOpenCheck", finish, RT_RACE_LEAVE}, {"GrandprixEndMovie", gp_end, RT_RACE_LEAVE},      \
-     {"GrandprixListup", gp_list, RT_RACE_LEAVE}, {"TitleMenuMain", title, RT_RACE_LEAVE},                   \
-     {"VSCourseSelect", vs, RT_RACE_LEAVE}, {"MenuTimeAttackMain", tt, RT_RACE_LEAVE},                       \
-     {"ReturnToTitleMenu", to_title, RT_RACE_LEAVE}, {"PartsSelectEx", parts, RT_RACE_LEAVE},                \
+     {"GrandprixListup", gp_list, RT_RACE_LEAVE}, {"TitleMenuMain", title, RT_RACE_LEAVE | RT_RACE_TT_OFF},  \
+     {"VSCourseSelect", vs, RT_RACE_LEAVE | RT_RACE_TT_OFF},                                                 \
+     {"MenuTimeAttackMain", tt, RT_RACE_LEAVE | RT_RACE_TT_ON},                                              \
+     {"ReturnToTitleMenu", to_title, RT_RACE_LEAVE | RT_RACE_TT_OFF}, {"PartsSelectEx", parts, RT_RACE_LEAVE}, \
      {"ChatUIReady", chat, RT_RACE_CHAT}, {"ReadyFreeRun", free, RT_RACE_FREE_ARM}}
 
 static const RtVersion versions[] = {
@@ -69,6 +70,7 @@ static const RtVersion versions[] = {
         .aspect_first_lr = 0x460d44,
         .fov_entry_x = 24,   // main+0x45fba4: fmul s8, s0, s13, entry in x24
         .fov_half_v = 13,
+        .pane_matrix_fn = 0x168defc,   // 1.8.0's 17f89f0: its three callers, as there (#959)
         .ui_focus_fn = 0xce8564,
         .race_events = RACE_EVENTS(0x316e2a0, 0x3172538, 0x3177780, 0x316ac10, 0x316dfb0, 0x31697c0, 0x3169910,
                                    0x3174f08, 0x3176490, 0x316c268, 0x316f400, 0x316cf10, 0x3165fe0, 0x316e100),
@@ -119,6 +121,54 @@ static const RtVersion versions[] = {
         .sdk_pointers = 0xe45aa8,
         .sdk_last_index = 0x2da,
         .inits = {{"main", 2960}, {"subsdk0", 0}, {"subsdk1", 4}, {"sdk", 88}},
+    },
+    {
+        // 1.9.0 (02/12/2026): only main differs from 1.8.0 (sdk, subsdk0 and subsdk1 are byte-identical, so the sdk
+        // rows are 1.8.0's). Each main address is the 1.8.0 one's twin, matched by the code around it (the functions
+        // moved, their code is the same; recomp/patches-mkw-190.txt says how) and checked by the same features as
+        // above: "shadow_map_depth", "agl::utl::DynamicTextureAllocator(DL)" and "RootHeap" name the same functions
+        // at the same offsets; game_clock is the u32 the frame update adds [+0x214] to (main+0x1b2b70); frame_slot and
+        // the race events are the RELATIVE slots holding the twins of 1.8.0's (each AIGlobalSeq* name getter returns
+        // the same string); camera_service is the RELATIVE at main+0x3727108 that the twins of its loaders read.
+        .number = 190,
+        .display = "1.9.0",
+        .output_lines = 2160,
+        .final_at_screen = 1,
+        .nvn_ret = 0xf141cc,
+        .frame_update = 0x1b29f0,
+        .frame_slot = 0x36ad948,
+        .game_clock = 0x37f9b98,
+        .zstd_multiframe = 0xf340,
+        .zstd_stream = 0xbc90,
+        .rb_create = 0x100100,
+        .rb_alloc_init = 0xed8480,
+        .rb_pool_new = 0x38c720,
+        .rb_pool_init = 0xed8a70,
+        .expheap_create = 0xcf7210,
+        .random_ctor_lr = 0xcf4b08,
+        .random_ctor2_lr = 0x16e23f0,
+        .ui_text_lr = 0x1847420,
+        .fx_group_lr = 0x1c5f7c,    // 1.8.0's 137f4c: bl main+0x16e3d0 (1.8.0's 139570), the view copy in main+0x16e900
+        .fx_group_frame = 1,
+        .fx_group_word = 6,
+        .fx_screen_group = 0x80,
+        .aspect_first_lr = 0x7c928,
+        .fov_entry_x = 20,          // main+0x7b6f4, the same block as 1.8.0's 894a4
+        .fov_half_v = 14,
+        .display_store = 0x43dce4,
+        .display_set_fn = 0xe85b20,
+        .display_value_reg = 12,
+        .display_base_reg = 9,
+        .pane_matrix_fn = 0x1839ef0,
+        .ui_focus_fn = 0x7e7820,
+        .camera_service = 0x37becf8,
+        .race_events = RACE_EVENTS(0x35715e8, 0x3576a70, 0x357c788, 0x356d3c8, 0x35711a8, 0x356bc90, 0x356bde0,
+                                   0x3579848, 0x357b498, 0x356eea0, 0x3572b70, 0x356ff38, 0x3566db8, 0x3571448),
+        .sdk_name_pool = 0xc26452,
+        .sdk_name_offsets = 0xc2b870,
+        .sdk_pointers = 0xe45aa8,
+        .sdk_last_index = 0x2da,
+        .inits = {{"main", 2965}, {"subsdk0", 0}, {"subsdk1", 4}, {"sdk", 88}},
     },
 };
 

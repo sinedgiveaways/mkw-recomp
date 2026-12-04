@@ -18,6 +18,7 @@
 #include <unistd.h>
 #endif
 
+#include "ui/launcher/launcher_proc.h"
 #include "ui/launcher/launcher_update.h"
 #include "ui/launcher/launcher_setup.h"
 
@@ -32,6 +33,7 @@ static SDL_Mutex *g_lock;
 static UpdateState g_state;
 static SDL_Process *g_proc;
 static bool g_preparing;    // g_proc is the new package's prepare.py --next, not update.py
+static bool g_manual_check;
 static char g_dest[1200];   // where the download goes
 static char g_game[1200];   // the game folder the update is set up in, beside the version played
 
@@ -107,13 +109,13 @@ static void on_line(char *line) {
         long long b = 0;
         if (sscanf(arg, "%95s %lld", s.tag, &b) == 2) s.bytes = b, s.phase = UPDATE_OFFER;
     } else if (!strcmp(line, "latest")) {
-        s.phase = UPDATE_IDLE;
+        s.phase = g_manual_check ? UPDATE_CURRENT : UPDATE_IDLE;
     } else if (!strcmp(line, "progress") && arg) {
         sscanf(arg, "%lld %lld", &s.done, &s.total);
     } else if (!strcmp(line, "ready") && arg) {
         snprintf(s.path, sizeof s.path, "%s", arg);
         s.phase = UPDATE_READY;
-    } else if (!strcmp(line, "error") && arg) {
+    } else if (!strcmp(line, "error") && arg && (s.phase != UPDATE_CHECKING || g_manual_check)) {
         char *why = strchr(arg, ' ');
         fail(s, why ? why + 1 : arg);
     }
@@ -177,21 +179,23 @@ static int SDLCALL reader(void *) {
         on_line(line);
     }
     int code = -1;
-    SDL_WaitProcess(g_proc, true, &code);
+    proc_wait(g_proc, true, &code);
     SDL_DestroyProcess(g_proc);
-    g_proc = nullptr;
     bool prepare = false;
     char mark[1300], tag[96], path[1200];
     ready_mark(mark, sizeof mark);
     SDL_LockMutex(g_lock);
+    g_proc = nullptr;
     if (g_preparing) {   // done or not, the update can be installed: a failure leaves its start to set up as before
         g_state.phase = UPDATE_PREPARED;
         if (code && !g_state.error[0]) snprintf(g_state.error, sizeof g_state.error, "stopped (code %d)", code);
     } else {
-        // A check that fails (offline, GitHub down) offers nothing and says nothing: only a download's failure is shown.
-        if (g_state.phase == UPDATE_CHECKING) g_state.phase = UPDATE_IDLE;
+        // Unexpected EOF or a failed automatic check stays quiet. The Tools page keeps a manual result.
+        if (g_state.phase == UPDATE_CHECKING) {
+            if (g_manual_check) fail(g_state, "the update check stopped");
+            else g_state.phase = UPDATE_IDLE;
+        }
         if (g_state.phase == UPDATE_FETCHING) fail(g_state, code ? "the download stopped" : "no package came");
-        if (g_state.phase == UPDATE_FAILED && !g_state.tag[0]) g_state.phase = UPDATE_IDLE;
         // offered a release already downloaded by an earlier start: set up beside again, no download
         if (g_state.phase == UPDATE_OFFER && read_lines(mark, tag, sizeof tag, path, sizeof path) &&
             !strcmp(tag, g_state.tag) && SDL_GetPathInfo(path, nullptr)) {
@@ -212,7 +216,7 @@ static int SDLCALL reader(void *) {
 
 static bool spawn(const char *const *args, bool preparing) {
     g_preparing = preparing;
-    g_proc = SDL_CreateProcess(args, true);
+    g_proc = proc_spawn(args, true);
     if (!g_proc) {
         rt_log("update: cannot start %s: %s", args[0], SDL_GetError());
         return false;
@@ -221,18 +225,41 @@ static bool spawn(const char *const *args, bool preparing) {
     return true;
 }
 
-void update_check_start(const char *exe_dir) {
+bool updates_managed_externally(void) {
+    const char *launcher = SDL_getenv("RECOMPLAUNCHER");
+    return launcher && !strcmp(launcher, "1");
+}
+
+void update_check_start(const char *exe_dir, bool manual) {
+    if (updates_managed_externally()) return;
+    if (!manual && !cfg_bool("MKW_UPDATE_CHECK")) return;
     if (!g_lock) g_lock = SDL_CreateMutex();
-    char python[1200], script[1200];
-    if (g_proc || !cfg_bool("MKW_UPDATE_CHECK") || !installable(exe_dir, g_dest, sizeof g_dest) ||
-        !find_tools(exe_dir, python, script, sizeof python))
+    SDL_LockMutex(g_lock);
+    if (g_proc || g_state.phase == UPDATE_READY || g_state.phase == UPDATE_PREPARING ||
+        g_state.phase == UPDATE_PREPARED) {
+        SDL_UnlockMutex(g_lock);
         return;
+    }
+    char python[1200], script[1200];
+    if (!installable(exe_dir, g_dest, sizeof g_dest) || !find_tools(exe_dir, python, script, sizeof python)) {
+        if (manual) {
+            g_state = UpdateState{};
+            fail(g_state, "this installation cannot check for updates");
+        }
+        SDL_UnlockMutex(g_lock);
+        return;
+    }
     snprintf(g_game, sizeof g_game, "%s", cfg_game_dir() ? cfg_game_dir() : "");
+    g_manual_check = manual;
     g_state = UpdateState{};
     g_state.phase = UPDATE_CHECKING;
     g_state.step = -1;
+    SDL_UnlockMutex(g_lock);
     const char *args[] = {python, "-I", script, "check", "--version", rt_port_version, nullptr};
-    if (!spawn(args, false)) g_state.phase = UPDATE_IDLE;
+    if (!spawn(args, false)) {
+        if (manual) set_state(fail, SDL_GetError());
+        else g_state.phase = UPDATE_IDLE;
+    }
 }
 
 void update_fetch_start(const char *exe_dir) {
@@ -398,6 +425,7 @@ int update_apply(const char *exe_dir) {
 }
 
 int update_previous(const char *exe_dir, char *tag, unsigned cap) {
+    if (updates_managed_externally()) return 0;
     char p[1200];
 #ifdef _WIN32
     snprintf(p, sizeof p, "%s/update-previous/version", exe_dir);
@@ -425,9 +453,24 @@ int update_revert(const char *exe_dir, char *why, unsigned cap) {
     char kept[1200], kept_tag[1200], next[1300];
     kept_appimage(app, kept, kept_tag, sizeof kept);
     snprintf(next, sizeof next, "%s.next", app);
-    if (!SDL_RenamePath(app, next) || !SDL_RenamePath(kept, app) || !SDL_RenamePath(next, kept)) {
+    if (plat_file_exists(next)) {
+        snprintf(why, cap, "recovery file %.300s already exists", next);
+        rt_log("update: Undo stopped because %s already exists", next);
+        return 0;
+    }
+    if (!SDL_RenamePath(app, next)) {
         snprintf(why, cap, "%s", SDL_GetError());
-        if (!plat_file_exists(app)) SDL_RenamePath(plat_file_exists(next) ? next : kept, app);
+        return 0;
+    }
+    bool previous_installed = SDL_RenamePath(kept, app);
+    if (!previous_installed || !SDL_RenamePath(next, kept)) {
+        snprintf(why, cap, "%s", SDL_GetError());
+        // Put the previous version back first so that restoring the current one cannot overwrite it.
+        if ((previous_installed && !SDL_RenamePath(app, kept)) || !SDL_RenamePath(next, app)) {
+            rt_log("update: Undo failed (%s), rollback failed (%s); check %s, %s and %s",
+                   why, SDL_GetError(), app, kept, next);
+            snprintf(why, cap, "rollback failed; check the AppImage and its .previous and .next files");
+        }
         return 0;
     }
     write_lines(kept_tag, rt_port_version, "");
@@ -442,7 +485,7 @@ void update_relaunch(const char *exe_dir) {
     char exe[1200];
     snprintf(exe, sizeof exe, "%s/mkw-together.exe", exe_dir);   // MKW Together's name (tools/build/release.py)
     const char *args[] = {exe, nullptr};
-    SDL_Process *p = SDL_CreateProcess(args, false);
+    SDL_Process *p = proc_spawn(args, false);
     if (!p) rt_log("update: cannot start %s: %s", exe, SDL_GetError());
     else SDL_DestroyProcess(p);   // it keeps running: only our handle goes
 #else
@@ -456,6 +499,7 @@ void update_relaunch(const char *exe_dir) {
 }
 
 int update_just_installed(const char *exe_dir, char *tag, unsigned cap) {
+    if (updates_managed_externally()) return 0;
     char p[1200];
     snprintf(p, sizeof p, "%s/update-done", exe_dir);
     char replaced[96];   // the version the update replaced: its *.old files are kept for Undo
@@ -465,7 +509,7 @@ int update_just_installed(const char *exe_dir, char *tag, unsigned cap) {
     if (find_tools(exe_dir, python, script, sizeof python)) {   // the *.old files: nobody waits for it
         const char *args[] = {python, "-I",   script, "clean", "--game", exe_dir, replaced[0] ? "--previous" : nullptr,
                               replaced, nullptr};
-        SDL_Process *c = SDL_CreateProcess(args, false);
+        SDL_Process *c = proc_spawn(args, false);
         if (c) SDL_DestroyProcess(c);
     }
     rt_log("update: %s installed by the previous run", tag);

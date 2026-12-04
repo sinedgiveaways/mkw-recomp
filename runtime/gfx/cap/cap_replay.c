@@ -80,6 +80,33 @@ static void save_png(const GfxBackend *b, const tex_t *t, const char *path) {
     free(px);
 }
 
+// The pools the replay made (CAP_POOL_INIT, less CAP_POOL_FINI): a MapVirtual request naming another one unmaps its
+// pages. Captures recorded before the recorder dropped such requests (cap_record.c w_pool_fini) kept MapVirtual
+// requests naming physical pools the game had freed, and the replay stopped at "cap: MapVirtual refused" (bridge58,
+// 1.8.0, the third race of a Grand Prix).
+static uintptr_t *live_pools;
+static int nlive, cap_live;
+static int64_t n_dead_maps;
+
+static void live_add(uintptr_t p) {
+    if (nlive == cap_live) {
+        cap_live = cap_live ? cap_live * 2 : 256;
+        if (!(live_pools = realloc(live_pools, sizeof *live_pools * (size_t)cap_live))) rt_fatal("cap: out of memory");
+    }
+    live_pools[nlive++] = p;
+}
+
+static void live_del(uintptr_t p) {
+    for (int i = 0; i < nlive; i++)
+        if (live_pools[i] == p) { live_pools[i] = live_pools[--nlive]; return; }
+}
+
+static int live_has(uintptr_t p) {
+    for (int i = 0; i < nlive; i++)
+        if (live_pools[i] == p) return 1;
+    return 0;
+}
+
 static int usage(void) {
     fprintf(stderr, "usage: mkw --replay DIR [--out DIR] [--tag NAME]\n");
     return 2;
@@ -91,6 +118,7 @@ static void env_default(const char *name, const char *value) {
 
 int cap_replay_main(int argc, char **argv) {
     if (argc < 1) return usage();
+    vk_tex_prefetch_replay();
     const char *dir = argv[0], *outdir = NULL, *tag = NULL;
     for (int i = 1; i < argc; i++) {
         if (i + 1 < argc && !strcmp(argv[i], "--out")) outdir = argv[++i];
@@ -127,9 +155,18 @@ int cap_replay_main(int argc, char **argv) {
     cap_in_read(in, &m, sizeof m);
     const RtGuestLayout *L = mem_layout();
     if (m.magic != CAP_MAGIC || m.version != CAP_VERSION) rt_fatal("cap: %s is not a version %u capture", path, CAP_VERSION);
-    if (m.heap_base != L->heap.base || m.alias_base != L->alias.base || m.stack_base != L->stack.base)
-        rt_fatal("cap: guest layout differs from the capture's (heap %#llx here, %#llx there)",
-                 (unsigned long long)L->heap.base, (unsigned long long)m.heap_base);
+    if (m.heap_base != L->heap.base || m.alias_base != L->alias.base || m.stack_base != L->stack.base) {
+        // The low block and alias region are searched at the boot, so another process can land them elsewhere
+        // (storm2, 30/11/2026, Windows: a game run's capture against a fresh replay run, every retry): start over
+        // asking for the capture's bases (MKW_MEM_AT) before giving up.
+        rt_log("cap: guest layout differs from the capture's (heap %#llx here, %#llx there; alias %#llx/%#llx): "
+               "starting over with the capture's bases",
+               (unsigned long long)L->heap.base, (unsigned long long)m.heap_base,
+               (unsigned long long)L->alias.base, (unsigned long long)m.alias_base);
+        if (!mem_relayout_reexec(m.heap_base, m.alias_base))
+            rt_fatal("cap: guest layout differs from the capture's (heap %#llx here, %#llx there)",
+                     (unsigned long long)L->heap.base, (unsigned long long)m.heap_base);
+    }
     // DeviceSetDepthMode runs once at the boot: without it a z = -w full-screen quad (the final upscale) is clipped
     // and the frame is black (the title and race captures, 07/11/2026).
     nvn_depth_minus_w_set((int)m.depth_minus_w);
@@ -183,8 +220,9 @@ int cap_replay_main(int argc, char **argv) {
                 uint64_t lo = (uintptr_t)p->mem & ~0xfffull, hi = ((uintptr_t)p->mem + p->size + 0xfff) & ~0xfffull;
                 if (!nvn_gpu_only((uintptr_t)p->mem) && p->size) cap_mem_commit(lo, hi - lo);
                 if (!b->pool_init((pool_t *)(uintptr_t)a)) rt_fatal("cap: pool_init of %#llx refused", (unsigned long long)a);
+                live_add((uintptr_t)a);
             }
-            if (h.type == CAP_POOL_FINI) b->pool_fini((pool_t *)(uintptr_t)a);
+            if (h.type == CAP_POOL_FINI) b->pool_fini((pool_t *)(uintptr_t)a), live_del((uintptr_t)a);
             if (h.type == CAP_PROGREL) b->program_release((const prog_t *)(uintptr_t)a);
             break;
         }
@@ -192,6 +230,15 @@ int cap_replay_main(int argc, char **argv) {
             uint64_t a[2];
             cap_in_read(in, a, sizeof a);
             cap_in_read(in, buf, a[1] * 0x28);
+            for (uint64_t k = 0; k < a[1]; k++) {
+                nvn_mapping_t *r = (nvn_mapping_t *)(void *)(buf + k * sizeof *r);
+                if (r->physical_pool && !live_has((uintptr_t)r->physical_pool)) {
+                    if (!n_dead_maps++)
+                        rt_log("cap: MapVirtual requests naming a pool the capture never made unmap their pages (first: "
+                               "%p; a capture recorded before cap_record.c dropped them)", (const void *)r->physical_pool);
+                    r->physical_pool = NULL;
+                }
+            }
             if (!b->pool_map_virtual((pool_t *)(uintptr_t)a[0], (int)a[1], buf)) rt_fatal("cap: MapVirtual refused");
             break;
         }
@@ -287,6 +334,7 @@ int cap_replay_main(int argc, char **argv) {
             rt_log("cap: frame %llu: submits %.1f ms (CPU %.1f ms)%s", (unsigned long long)(m.first_frame + presents),
                    (double)(sub_ns - frame_sub0) / 1e6, (double)(sub_cpu - frame_cpu0) / 1e6, gs);
             frame_cpu0 = sub_cpu;
+            vk_tex_timing_frame(m.first_frame + presents);
             // And what holds the GPU memory, with the objects waiting for their submission: the chunked replay peaked at
             // ~12 GB against the serial one (ht1: destroyed objects tied to the value being recorded).
             if (rt_trace & RT_TRACE_PERF) {
@@ -392,6 +440,7 @@ int cap_replay_main(int argc, char **argv) {
                           (unsigned long long)type_n[t]);
     printf("replay: %s: time by record:%s\n", tag, times);
     vk_usnap_summary();   // the uniform snapshot's per-submission costs, which a run logs every 3600 submissions
+    vk_tex_dup_log();     // MKW_TEX_DUP: the replay ends without shutting the device down
     {   // MKW_LOCK_PROF=1: the lock waits of the whole replay (a run logs them every 1200 submissions, vk_sync.c)
         char lb[1024];
         if (plat_lock_report(0, lb, sizeof lb)) printf("replay: %s: lock waits (MKW_LOCK_PROF):%s\n", tag, lb);

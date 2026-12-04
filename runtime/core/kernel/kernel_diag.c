@@ -7,6 +7,7 @@
 
 #include "cfg.h"
 #include "kernel_int.h"
+#include "prof.h"
 #include "platform/platform.h"
 
 
@@ -317,6 +318,45 @@ static void crit_frame(RtThread *self, uint64_t frame) {
            (unsigned long long)g_crit_hi, g_crit_n >= CRIT_N ? " (buffer full: the last frames are incomplete)" : "");
 }
 
+// MKW_GUEST_PRIO (default 0; "ab" in the B blocks): the guest threads' host threads above normal priority. With the game
+// running ahead of the recording (MKW_FENCE_EARLY) the frame's critical path was one guest thread running (guest 0x105c
+// in a 24-kart Grand Prix, 9 ms of an 18 ms frame, fe-crit 27/11/2026) while the 7 chunk threads, the replay and the
+// driver's threads competed with it for 8 cores at the same priority. Applied at a present when the switch changes and
+// every 60 presents for threads made since. Called from perf_present.
+void kern_prio_frame(uint64_t frame) {
+    static int mode = -1, applied = -1;
+    static uint32_t n_applied;
+    if (mode < 0) {
+        mode = rt_knob("GUEST_PRIO", "0");
+        if (mode) rt_log("kernel: guest threads above normal priority%s (MKW_GUEST_PRIO)", mode == 2 ? " in the B blocks" : "");
+    }
+    if (!mode) return;
+    int on = RT_KNOB_ON(mode);
+    uint32_t tids[512], n = 0;
+    lock();
+    uint32_t all = 0;
+    for (RtThread *t = g_all; t; t = t->all) all++;
+    if (on == applied && (all == n_applied || frame % 60)) {
+        unlock();
+        return;
+    }
+    for (RtThread *t = g_all; t && n < 512; t = t->all)
+        if (t->tid) tids[n++] = t->tid;
+    unlock();
+    for (uint32_t i = 0; i < n; i++) plat_thread_set_priority_tid(tids[i], on ? PLAT_PRIO_ABOVE_NORMAL : PLAT_PRIO_NORMAL);
+    applied = on, n_applied = all;
+}
+
+// prof.h: the sampler's MKW_PROFILE_HANDLE (the guest thread tools/run/crit_path.py names, as a role of its own).
+uint32_t kern_thread_tid(uint32_t handle) {
+    uint32_t tid = 0;
+    lock();
+    for (RtThread *t = g_all; t && !tid; t = t->all)
+        if (t->handle == handle) tid = t->tid;
+    unlock();
+    return tid;
+}
+
 void kern_sched_report(uint64_t frame) {
     static uint64_t last;
     typedef struct {
@@ -441,4 +481,37 @@ void kern_sched_report(uint64_t frame) {
             rt_log("sched: %s wait %d: %s on %s%#llx%s: %.1f%%", k ? "main" : "render", j + 1, s_name[rw[k][j].st],
                    rw[k][j].st == S_HOST ? "exe+" : "", (unsigned long long)rw[k][j].obj, by, 100.0 * rw[k][j].ns / span);
         }
+}
+
+// ctl `threads` (any thread, no lock: a snapshot for a hung run, where every guest thread sleeps and ptrace is not
+// allowed): each guest thread's wait (kind, address or key, object) and its guest return addresses from lr and the
+// frame-pointer chain, main+off for main. lhz120tt2 (19/11/2026): the race stopped at frame 1097 with every thread in
+// a futex and nothing said where.
+void kern_dump_threads(void) {
+    static const char *const wk[] = {"run", "lock", "condvar", "address", "sync"};
+    const uint64_t main_base = 0x7000000000ull, main_end = main_base + 0x10000000ull;
+    for (RtThread *t = __atomic_load_n(&g_all, __ATOMIC_ACQUIRE); t; t = t->all) {
+        Cpu *c = t->cur ? t->cur : t->cpu;
+        char bt[256];
+        int n = 0;
+        uint64_t ra[9];
+        int k = 0;
+        ra[k++] = c->x[30];
+        uint64_t fp = c->x[29];
+        for (; k < 9 && fp && !(fp & 7) && t->stack_top && fp < t->stack_top && fp + 0x1000000 > t->stack_top; k++) {
+            ra[k] = ((const uint64_t *)(uintptr_t)fp)[1];
+            uint64_t up = ((const uint64_t *)(uintptr_t)fp)[0];
+            if (up <= fp) { k++; break; }
+            fp = up;
+        }
+        for (int i = 0; i < k && n < (int)sizeof bt - 32; i++)
+            n += ra[i] >= main_base && ra[i] < main_end
+                     ? snprintf(bt + n, sizeof bt - n, " main+%#llx", (unsigned long long)(ra[i] - main_base))
+                     : snprintf(bt + n, sizeof bt - n, " %#llx", (unsigned long long)ra[i]);
+        int w = t->wkind;
+        rt_log("threads: h %#x prio %d core %d %s host %d addr %#llx key %#llx obj %#llx svc %#x exited %d; lr/fp:%s",
+               t->handle, t->prio, t->cur_core, w >= 0 && w < 5 ? wk[w] : "?",
+               __atomic_load_n(&t->host_depth, __ATOMIC_RELAXED), (unsigned long long)t->waddr,
+               (unsigned long long)t->wkey, (unsigned long long)t->wobj, t->dg_svc, t->exited, n ? bt : "");
+    }
 }

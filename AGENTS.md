@@ -5,7 +5,7 @@ this file says how to work by them without wasting runs.
 
 ## What this is
 
-A static recompilation of Mario Kart World 1.0.0 and 1.8.0 (Switch 2) to x86-64: the game's AArch64 code becomes C
+A static recompilation of Mario Kart World 1.0.0, 1.8.0 and 1.9.0 (Switch 2) to x86-64: the game's AArch64 code becomes C
 ([recomp/](recomp/README.md)), the runtime ([runtime/](runtime/README.md)) replaces the console (kernel, SDK by
 function name, NVN2 over Vulkan), and the game's SM86 shaders become SPIR-V offline ([sm86/](sm86/README.md)). Every
 folder has a README that names each file: read it before opening the code. The open work is in
@@ -66,7 +66,16 @@ A game run takes minutes; most changes can be checked in seconds:
 
 - C for the runtime, Python (run with `uv`) for the tools; `ruff` for Python. Comments say why, with the measurement or
   source behind a choice. Every script starts with what it does, why, and how to run it.
+- A new tool reuses the shared helpers instead of writing its own (12 groups of tools had rewritten them, 29/11/2026):
+  `tools/runner/paths.py` (repo root, `build/run` or `MKW_RUN_DIR`), `tools/runner/logread.py` (a run log's end,
+  phases, race start, last frame; `tail` for its whole lines past an offset), `tools/runner/abstat.py` `read_rows`
+  (`NAME.frames.tsv`), `tools/runner/report.py` `pct`, `tools/github/ghapi.py` (`gh api`, REST pages and GraphQL,
+  UTF-8), `tools/build/dist.py` `fetch` (a pinned download checked by sha256) and `hashlib.file_digest` for a file's
+  hash. `tools/git/shared_helpers.py` refuses the commonest rewrites in the pre-commit.
 - A change that adds, moves or removes a file updates its folder's README in the same commit;
   `uv run tools/docs/check.py` checks it.
 - Settings the player sees need a row in `runtime/core/base/cfg.c` (`tools/git/cfg_rows.py` checks it).
+- Validate input where it enters (env vars, files): a bad value warns and falls back to the default, never changes
+  meaning silently; size buffers from the longest accepted input; an optional step warns instead of aborting the run.
+- Before pushing: `ruff check`, a warning-free build and `uv run tools/docs/check.py`.
 - Conventional Commits in English. Say in the pull request that the change was AI-assisted and what was tested.

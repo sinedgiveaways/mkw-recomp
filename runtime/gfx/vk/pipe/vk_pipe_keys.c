@@ -207,7 +207,9 @@ static void pipe_worker(void *arg) {
             }
         }
         plat_mutex_unlock(&P.lock);
+        gfx_shader_spirv_quiet(j->prebuild);   // a prewarm job's read, done before K.left counts it (the release waits)
         VkPipeline pipe = create_graphics(&j->s, &j->k, j->l, j->fs_off);
+        gfx_shader_spirv_quiet(0);
         plat_mutex_lock(&P.lock);
         if (pipe || !j->p->fast) j->p->info.pipeline = pipe;   // a failed optimised build keeps the fast-linked one
         if (pipe && j->p->fast) P.g.swaps++;
@@ -613,6 +615,7 @@ static int id_cmp(const void *x, const void *y) { return memcmp(x, y, 32); }
 static void warm_builder(void *arg) {
     plat_thread_background();   // off the frame's fast cores (MKW_FAST_CORES)
     (void)arg;
+    gfx_shader_spirv_quiet(1);   // the prewarm's reads: its shaders' SPIR-V may be released after it
     plat_mutex_lock(&P.lock);
     while (A.low) {
         Job *j = A.low;
@@ -640,12 +643,17 @@ static void warm_builder(void *arg) {
         free(j);
     }
     plat_mutex_unlock(&P.lock);
+    gfx_shader_spirv_quiet(0);   // run inline when no thread was made: the caller's reads count again
     return;
 }
 
 // A mark next to the keys while the boot builds them, naming the GPU and driver. One left by a start that died there
 // (a driver that crashes on one of these pipelines would kill every start) skips the prewarm on that GPU and driver
 // from then on: the pipelines are built as the game draws them. Another driver tries again. (NX2navi's idea.)
+// The mark counts the starts that died there in a row (its second line, `died N`) and the prewarm is skipped from the
+// second: a start closed from outside during the long first prewarm leaves the same mark a crash does, and with one
+// death a Steam Deck skipped it in 25 of the next 36 starts (#983). A crashing driver costs one more start.
+#define PREWARM_DEATHS 2
 static int prewarm_mark(char *path, size_t cap) {
     const VkPhysicalDeviceProperties *p = &vk_ctx()->props;
     char who[320];
@@ -655,15 +663,27 @@ static int prewarm_mark(char *path, size_t cap) {
     if (dot) snprintf(dot, cap - (size_t)(dot - path), ".prewarm");
     uint64_t n = 0;
     char *old = (char *)plat_file_read(path, &n);
-    int same = old && n == strlen(who) && !memcmp(old, who, n);
+    size_t wl = strlen(who);
+    int died = 0;   // a mark of this GPU and driver without the count (before #983) is one death
+    if (old && n >= wl && !memcmp(old, who, wl)) {
+        char tail[32] = {0};
+        memcpy(tail, old + wl, n - wl < sizeof tail - 1 ? n - wl : sizeof tail - 1);
+        if (sscanf(tail, "died %d", &died) != 1 || died < 1) died = 1;
+    }
     free(old);
-    if (same) {
-        rt_log("vk_pipeline: prewarm skipped: the last start died building pipelines on this GPU and driver (%s)", path);
+    if (died >= PREWARM_DEATHS) {
+        rt_log("vk_pipeline: prewarm skipped: the last %d starts died building pipelines on this GPU and driver (%s; "
+               "delete it to try the prewarm again)", died, path);
         return 0;
     }
-    if (!plat_file_write_atomic(path, who, strlen(who))) rt_log("vk_pipeline: cannot write %s", path);
+    if (died) rt_log("vk_pipeline: prewarm: the last start died or was closed while it built pipelines; trying again");
+    char buf[sizeof who + 32];
+    int len = snprintf(buf, sizeof buf, "%sdied %d\n", who, died + 1);
+    if (!plat_file_write_atomic(path, buf, (size_t)len)) rt_log("vk_pipeline: cannot write %s", path);
     return 1;
 }
+
+static void prewarm_unmark(const char *mark) { plat_file_delete(mark); }   // the boot got through the prewarm
 
 static void prewarm_run(void) {
     const char *gpu = rt_config()->gpu;
@@ -681,7 +701,9 @@ static void prewarm_run(void) {
     if (ok)
         rt_log("vk_pipeline: prewarm: device ready in %.0f ms, %.0f ms after process start", now_ms() - t0,
                (double)plat_process_uptime_ns() / 1e6);
+    double tj = now_ms();
     gfx_shader_preload_join(pre);
+    if (ok && pre) rt_log("vk_pipeline: prewarm: the pack's programs loaded %.0f ms after the device", now_ms() - tj);
     char mark[sizeof K.path + 16];
     if (!ok || !prewarm_mark(mark, sizeof mark)) {
         if (pre) gfx_shader_spirv_release();   // no prewarm reads what the preload loaded
@@ -690,7 +712,7 @@ static void prewarm_run(void) {
     pairs_prewarm();   // vk_pipe_pairs.c: every program pair of the game copy, before the records of earlier runs
     if (!K.file_n) {
         rt_log("vk_pipeline: prewarm: no pipeline keys (%s)", K.path);
-        plat_file_delete(mark);
+        prewarm_unmark(mark);
         return;
     }
     t0 = now_ms();
@@ -700,7 +722,7 @@ static void prewarm_run(void) {
     const GfxShader **sh = calloc(2 * n, sizeof *sh);
     if (!ids || !sh) {
         free(ids), free(sh);
-        plat_file_delete(mark);
+        prewarm_unmark(mark);
         return;
     }
     for (size_t i = 0; i < n; i++) {
@@ -730,6 +752,7 @@ static void prewarm_run(void) {
                VO.n, VO.n ? (double)uni / VO.n : 0.0, (unsigned long long)pairs, pairs ? (double)pair / pairs : 0.0);
     }
     uint32_t queued = 0, dropped = 0, known = 0;
+    gfx_shader_spirv_quiet(1);   // the records' variants and layout checks below are the prewarm's reads
     plat_mutex_lock(&P.lock);
     K.t0 = t1;
     K.loading = 1;
@@ -759,7 +782,7 @@ static void prewarm_run(void) {
     }
     K.loading = 0;
     plat_mutex_unlock(&P.lock);
-    free(ids), free(sh);
+    gfx_shader_spirv_quiet(0);
 
     PlatThread *t[64];
     int nt = 0;
@@ -800,12 +823,22 @@ static void prewarm_run(void) {
     free(K.file);
     K.file = NULL;
     plat_mutex_unlock(&P.lock);
-    plat_file_delete(mark);   // the boot got through: a stall above left the rest to the background, not a crash
+    // Builds left running after a stall read the records' shaders quietly: those keep their SPIR-V through the
+    // release, which then frees what only the pairs prewarm read, as before the records' reads were quiet.
+    if (stalled)
+        for (size_t j = 0; j < u; j++)
+            if (sh[j]) gfx_shader_spirv_keep(sh[j]);
+    free(ids), free(sh);
+    prewarm_unmark(mark);   // the boot got through: a stall above left the rest to the background, not a crash
 }
 
+// The release after both prewarms: the records' builds read quietly too, so their shaders' SPIR-V goes as well. The
+// hash and the bindings a draw checks are on the shader; a new pipeline's build reads its shaders back on its worker.
+// Before, the records' reads kept their 5,549 shaders for the session: 210 of the pack's 340 MiB (Windows, 1.8.0,
+// 23/11/2026: 'released 128 MiB' against 340). After a stall prewarm_run keeps the records' shaders.
 void vk_pipeline_prewarm(void) {
     prewarm_run();
-    pairs_release();   // after the records too: their shaders, drawn in earlier runs, stay
+    pairs_release();
 }
 
 // ensure_init's hook: without a prewarm (MKW_PIPE_PREBUILD=0, or the device came up first elsewhere) the records
@@ -936,6 +969,7 @@ int vk_pipeline_compute_warm(const GfxShader *cs, uint32_t first) {
     if (why) return 0;
     plat_mutex_unlock(&P.lock);
     VkPipeline pipe = compute_create(cs, l, first);
+    pairs_build_returned();
     plat_mutex_lock(&P.lock);
     if (!pipe) return 0;
     if (pipe_find(&k, sizeof k, h)) {   // a dispatch built it while the lock was free

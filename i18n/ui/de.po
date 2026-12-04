@@ -31,6 +31,11 @@ msgctxt "UI_MENU_TAB_SCREEN"
 msgid "Screen"
 msgstr "Bildschirm"
 
+#. The settings tab with the game's and the menu's language, LAN play and the update check.
+msgctxt "UI_MENU_TAB_GENERAL"
+msgid "General"
+msgstr "Allgemein"
+
 msgctxt "UI_MENU_TAB_SOUND"
 msgid "Sound"
 msgstr "Ton"
@@ -38,11 +43,6 @@ msgstr "Ton"
 msgctxt "UI_MENU_TAB_CONTROLS"
 msgid "Controls"
 msgstr "Steuerung"
-
-#. The settings tab with the game's and the menu's language, LAN play and the update check.
-msgctxt "UI_MENU_TAB_GENERAL"
-msgid "General"
-msgstr "Allgemein"
 
 msgctxt "UI_MENU_TAB_ADVANCED"
 msgid "Advanced"
@@ -52,6 +52,253 @@ msgctxt "UI_MENU_TAB_GRAPHICS"
 msgid "Graphics"
 msgstr "Grafik"
 
+msgctxt "UI_MENU_TAB_HACKS"
+msgid "Hacks"
+msgstr "Hacks"
+
+msgctxt "UI_MENU_HACKS_WARNING"
+msgid ""
+"Experimental: shortcuts the console does not have, for playing and testing faster. They can "
+"change how the game behaves."
+msgstr ""
+"Experimentell: Abkürzungen, die die Konsole nicht hat, um schneller zu spielen und zu testen. Sie "
+"können das Spielverhalten verändern."
+
+msgctxt "UI_MENU_HACKS_LOCKED"
+msgid "Off while a mod locks it."
+msgstr "Aus, solange ein Mod es sperrt."
+
+msgctxt "UI_MENU_TURBO"
+msgid "Turbo"
+msgstr "Turbo"
+
+msgctxt "UI_MENU_TURBO_DESC"
+msgid ""
+"The whole game runs faster: menus, movies, loads and races. Hold or press F2. The screen shows at "
+"most 60 frames a second."
+msgstr ""
+"Das ganze Spiel läuft schneller: Menüs, Filme, Ladezeiten und Rennen. F2 halten oder drücken. Der "
+"Bildschirm zeigt höchstens 60 Bilder pro Sekunde."
+
+msgctxt "UI_MENU_TURBO_HOLD"
+msgid "Hold F2"
+msgstr "F2 halten"
+
+msgctxt "UI_MENU_TURBO_TOGGLE"
+msgid "F2 on/off"
+msgstr "F2 Ein/Aus"
+
+msgctxt "UI_MENU_TURBO_SPEED"
+msgid "Turbo speed"
+msgstr "Turbo-Tempo"
+
+msgctxt "UI_MENU_TURBO_SPEED_DESC"
+msgid "How many times faster. A slow PC may not reach it."
+msgstr "Um welchen Faktor es schneller läuft. Ein langsamer PC schafft das evtl. nicht."
+
+msgctxt "UI_MENU_SKIP_MOVIES"
+msgid "Skip movies"
+msgstr "Filme überspringen"
+
+msgctxt "UI_MENU_SKIP_MOVIES_DESC"
+msgid "Skips the cup and course openings as soon as they start."
+msgstr "Überspringt die Cup- und Streckenintros, sobald sie beginnen."
+
+msgctxt "UI_MENU_SEED"
+msgid "Same randomness every time"
+msgstr "Immer derselbe Zufall"
+
+msgctxt "UI_MENU_SEED_DESC"
+msgid ""
+"The game draws the same random numbers in every session: the same title course, the same items. "
+"For testing."
+msgstr ""
+"Das Spiel zieht in jeder Sitzung dieselben Zufallszahlen: dieselbe Titelstrecke, dieselben Items. "
+"Zum Testen."
+
+msgctxt "UI_MENU_FREEZE_KEYS"
+msgid "Freeze keys"
+msgstr "Standbild-Tasten"
+
+msgctxt "UI_MENU_FREEZE_KEYS_DESC"
+msgid ""
+"F3 stops the game on the frame on screen and starts it again; F4 moves it on by one frame. To "
+"look at a moment closely."
+msgstr ""
+"F3 hält das Spiel auf dem aktuellen Bild an und setzt es fort; F4 geht ein Bild weiter. Um einen "
+"Moment genau zu betrachten."
+
+msgctxt "UI_MENU_HACK_PAD"
+msgid "Controller shortcuts"
+msgstr "Controller-Kürzel"
+
+msgctxt "UI_MENU_HACK_PAD_DESC"
+msgid ""
+"Turbo and the freeze keys without a keyboard: hold this button and press ZR (RT) for turbo, ZL "
+"(LT) to freeze, R (RB) for one more frame. The game does not see the pair. Only while those hacks "
+"are on."
+msgstr ""
+"Turbo und die Standbild-Tasten ohne Tastatur: Halte diese Taste und drücke ZR (RT) für den Turbo, "
+"ZL (LT) für das Standbild, R (RB) für ein weiteres Bild. Das Spiel bekommt das Paar nicht. Nur, "
+"solange diese Hacks an sind."
+
+msgctxt "UI_MENU_HACK_PAD_MINUS"
+msgid "Select + ZR, ZL, R"
+msgstr "Select + ZR, ZL, R"
+
+msgctxt "UI_MENU_HACK_PAD_LSTICK"
+msgid "Left stick click + ZR, ZL, R"
+msgstr "Linker Stick (Klick) + ZR, ZL, R"
+
+msgctxt "UI_MENU_UNLOCK_ALL"
+msgid "Unlock everything"
+msgstr "Alles freischalten"
+
+msgctxt "UI_MENU_UNLOCK_ALL_DESC"
+msgid ""
+"Every driver and outfit, vehicle and sticker, the Special Cup and Mirror. It goes into your save "
+"when the game saves: turning it off does not lock them again."
+msgstr ""
+"Alle Fahrer und Outfits, Fahrzeuge und Sticker sowie den Spezial-Cup und „Gespiegelt“. Es landet "
+"im Spielstand, wenn das Spiel speichert: Ausschalten sperrt sie nicht wieder."
+
+msgctxt "UI_MENU_QUICK_RACE"
+msgid "Straight to"
+msgstr "Direkt zu"
+
+msgctxt "UI_MENU_QUICK_RACE_DESC"
+msgid ""
+"Goes through the menus by itself at start. Time trial: Mario, standard kart and the course the "
+"game offers (always the same with «Same randomness every time»), no rivals. Free roam: the open "
+"world. The controller still works."
+msgstr ""
+"Geht beim Start von allein durch die Menüs. Zeitfahren: Mario, Standard-Kart und die vom Spiel "
+"vorgeschlagene Strecke (mit «Immer derselbe Zufall» immer dieselbe), ohne Rivalen. Freies Fahren: "
+"die offene Welt. Der Controller funktioniert weiterhin."
+
+msgctxt "UI_MENU_QUICK_RACE_TT"
+msgid "Time trial"
+msgstr "Zeitfahren"
+
+msgctxt "UI_MENU_QUICK_RACE_GP"
+msgid "Grand Prix"
+msgstr "Grand Prix"
+
+msgctxt "UI_MENU_QUICK_RACE_FREE"
+msgid "Free roam"
+msgstr "Freies Fahren"
+
+msgctxt "UI_MENU_CLASSIC_GP"
+msgid "Classic Grand Prix"
+msgstr "Klassischer Grand Prix"
+
+msgctxt "UI_MENU_CLASSIC_GP_DESC"
+msgid ""
+"Grand Prix races take place on each course instead of the road to it. Knockout Tour is unchanged. "
+"Changes take several seconds and affect races started afterward."
+msgstr ""
+"Im Grand Prix fährst du auf jeder Strecke Runden statt auf dem Weg zur nächsten. Die K.-o.-Tour "
+"bleibt unverändert. Änderungen brauchen einige Sekunden und gelten für danach gestartete Rennen."
+
+msgctxt "UI_MENU_CLASSIC_VS"
+msgid "Classic VS races"
+msgstr "Klassische VS-Rennen"
+
+msgctxt "UI_MENU_CLASSIC_VS_DESC"
+msgid ""
+"VS races after the first take place on the next course instead of the road to it, whatever the "
+"course rule. Changes take several seconds and affect races started afterward."
+msgstr ""
+"VS-Rennen nach dem ersten finden auf der nächsten Strecke statt, nicht auf dem Weg dorthin, egal "
+"mit welcher Streckenregel. Änderungen brauchen einige Sekunden und gelten für danach gestartete "
+"Rennen."
+
+msgctxt "UI_MENU_ANISO"
+msgid "Texture filtering"
+msgstr "Texturfilter"
+
+msgctxt "UI_MENU_ANISO_DESC"
+msgid ""
+"Sharpness of textures seen far away or at a low angle, such as the road ahead. Game uses what "
+"each texture asks for. Impact on frame rate: low."
+msgstr ""
+"Schärfe von Texturen, die weit weg oder in flachem Winkel zu sehen sind, z. B. die Straße vor "
+"dir. „Spiel“ nutzt, was jede Textur verlangt. Einfluss auf die Bildrate: gering."
+
+msgctxt "UI_MENU_ANISO_GAME"
+msgid "Game"
+msgstr "Spiel"
+
+msgctxt "UI_MENU_TEX_QUALITY"
+msgid "Texture quality"
+msgstr "Texturqualität"
+
+msgctxt "UI_MENU_TEX_QUALITY_DESC"
+msgid ""
+"Detail of the game's own textures. Half and Quarter skip their finest levels: less memory traffic "
+"on the graphics card, blurrier surfaces up close. Impact on frame rate: low."
+msgstr ""
+"Detailgrad der spieleigenen Texturen. Halb und Viertel lassen die feinsten Stufen aus: weniger "
+"Speicherverkehr auf der Grafikkarte, aus der Nähe unschärfere Flächen. Einfluss auf die Bildrate: "
+"gering."
+
+msgctxt "UI_MENU_TEX_QUALITY_FULL"
+msgid "Full"
+msgstr "Voll"
+
+msgctxt "UI_MENU_TEX_QUALITY_HALF"
+msgid "Half"
+msgstr "Halb"
+
+msgctxt "UI_MENU_TEX_QUALITY_QUARTER"
+msgid "Quarter"
+msgstr "Viertel"
+
+msgctxt "UI_MENU_DETAIL"
+msgid "Detail distance"
+msgstr "Detailweite"
+
+msgctxt "UI_MENU_DETAIL_DESC"
+msgid ""
+"How far objects keep their detailed models before switching to simpler ones. Console is the "
+"Switch 2's. Impact on frame rate: low."
+msgstr ""
+"Wie weit Objekte ihre detaillierten Modelle behalten, bevor sie durch einfachere ersetzt werden. "
+"Konsole entspricht der Switch 2. Einfluss auf die Bildrate: gering."
+
+msgctxt "UI_MENU_DETAIL_LOW"
+msgid "Low"
+msgstr "Niedrig"
+
+msgctxt "UI_MENU_DETAIL_MEDIUM"
+msgid "Medium"
+msgstr "Mittel"
+
+msgctxt "UI_MENU_DETAIL_CONSOLE"
+msgid "Console"
+msgstr "Konsole"
+
+msgctxt "UI_MENU_DETAIL_HIGH"
+msgid "High"
+msgstr "Hoch"
+
+msgctxt "UI_MENU_DETAIL_ULTRA"
+msgid "Very high"
+msgstr "Sehr hoch"
+
+msgctxt "UI_MENU_SHADOW"
+msgid "Shadow quality"
+msgstr "Schattenqualität"
+
+msgctxt "UI_MENU_SHADOW_DESC"
+msgid ""
+"Size of the map the game draws shadows from. Smaller is lighter for the graphics card, with "
+"blurrier shadow edges. Console is 3072 docked and 2048 handheld. Impact on frame rate: low."
+msgstr ""
+"Größe der Karte, aus der das Spiel Schatten zeichnet. Kleiner schont die Grafikkarte, die "
+"Schattenkanten werden unschärfer. Konsole ist 3072 im TV-Modus und 2048 im Handheld-Modus. "
+"Einfluss auf die Bildrate: gering."
+
 msgctxt "UI_MENU_CONTINUE"
 msgid "Continue"
 msgstr "Weiter"
@@ -59,6 +306,12 @@ msgstr "Weiter"
 msgctxt "UI_MENU_QUIT"
 msgid "Quit game"
 msgstr "Spiel beenden"
+
+#. The in-game menu: the button that ends the game as Quit game does and starts it again at once, so settings
+#. read at start apply
+msgctxt "UI_MENU_RESTART"
+msgid "Restart game"
+msgstr "Spiel neu starten"
 
 msgctxt "UI_MENU_ON"
 msgid "On"
@@ -108,6 +361,24 @@ msgstr "Fenstergröße"
 msgctxt "UI_MENU_WINDOW_SIZE_DESC"
 msgid "Size of the game window when not fullscreen."
 msgstr "Größe des Spielfensters, wenn nicht im Vollbild."
+
+msgctxt "UI_MENU_QUALITY"
+msgid "Quality"
+msgstr "Qualität"
+
+msgctxt "UI_MENU_QUALITY_DESC"
+msgid ""
+"Sets the rows below at once. Console looks like the Switch 2; Low and Medium are lighter for the "
+"graphics card, High and Very high sharper. Changing a row makes it Custom. The internal "
+"resolution is what changes the frame rate most."
+msgstr ""
+"Stellt die Zeilen darunter auf einmal ein. Konsole sieht aus wie die Switch 2; Niedrig und Mittel "
+"schonen die Grafikkarte, Hoch und Sehr hoch sind schärfer. Wird eine Zeile geändert, wechselt es "
+"auf Benutzerdefiniert. Die interne Auflösung beeinflusst die Bildrate am meisten."
+
+msgctxt "UI_MENU_QUALITY_CUSTOM"
+msgid "Custom"
+msgstr "Benutzerdef."
 
 msgctxt "UI_MENU_RESOLUTION"
 msgid "Internal resolution"
@@ -162,24 +433,6 @@ msgstr "16:9-Bereich"
 msgctxt "UI_MENU_HUD_POSITION_EDGES"
 msgid "Screen edges"
 msgstr "Bildschirmränder"
-
-msgctxt "UI_MENU_QUALITY"
-msgid "Quality"
-msgstr "Qualität"
-
-msgctxt "UI_MENU_QUALITY_DESC"
-msgid ""
-"Sets the rows below at once. Console looks like the Switch 2; Low and Medium are lighter for the "
-"graphics card, High and Very high sharper. Changing a row makes it Custom. The internal "
-"resolution is what changes the frame rate most."
-msgstr ""
-"Stellt die Zeilen darunter auf einmal ein. Konsole sieht aus wie die Switch 2; Niedrig und Mittel "
-"schonen die Grafikkarte, Hoch und Sehr hoch sind schärfer. Wird eine Zeile geändert, wechselt es "
-"auf Benutzerdefiniert. Die interne Auflösung beeinflusst die Bildrate am meisten."
-
-msgctxt "UI_MENU_QUALITY_CUSTOM"
-msgid "Custom"
-msgstr "Benutzerdef."
 
 msgctxt "UI_MENU_PRESENT"
 msgid "Presentation"
@@ -273,6 +526,24 @@ msgctxt "UI_MENU_FPS_AUTO"
 msgid "Automatic"
 msgstr "Automatisch"
 
+msgctxt "UI_MENU_FPS_LOCKED"
+msgid "Automatic while a mod locks it."
+msgstr "Automatisch, solange ein Mod es sperrt."
+
+msgctxt "UI_MENU_LOGIC_HZ"
+msgid "Logic rate"
+msgstr "Logikrate"
+
+msgctxt "UI_MENU_LOGIC_HZ_DESC"
+msgid ""
+"How many times a second the game updates karts, physics and timers. 60 is the console's rate; "
+"120, 144 or 240 make movement smoother on a high refresh rate screen but need a faster PC. Time "
+"trials and LAN games always run at 60."
+msgstr ""
+"Wie oft pro Sekunde das Spiel Karts, Physik und Zeitmesser aktualisiert. 60 ist der Wert der "
+"Konsole; 120, 144 oder 240 machen Bewegungen auf einem Bildschirm mit hoher Bildwiederholrate "
+"flüssiger, brauchen aber einen schnelleren PC. Zeitfahren und LAN-Spiele laufen immer mit 60."
+
 msgctxt "UI_MENU_FRAMEGEN"
 msgid "Frame generation"
 msgstr "Bildgenerierung"
@@ -294,6 +565,14 @@ msgid ""
 msgstr ""
 "Bei der aktuellen Bildrate des Spiels teilt dieser Faktor die Bildwiederholrate deines "
 "Bildschirms nicht gleichmäßig: Bewegungen ruckeln. „Automatisch“ vermeidet das."
+
+msgctxt "UI_MENU_VRAM_FULL"
+msgid ""
+"Your graphics card's memory is full, so the game slows down. A lower internal resolution needs "
+"less."
+msgstr ""
+"Der Grafikspeicher ist voll, deshalb wird das Spiel langsamer. Eine niedrigere interne Auflösung "
+"braucht weniger."
 
 msgctxt "UI_MENU_VRR"
 msgid "Variable refresh screen"
@@ -320,6 +599,134 @@ msgstr ""
 "Startet jeden Frame so spät, wie es dein Computer erlaubt, damit das, was du drückst, schneller "
 "auf dem Bildschirm ankommt. Am wichtigsten ist das bei 20 oder 15 fps und mit Bildgenerierung. "
 "Schalte es aus, wenn das Bild ruckelt."
+
+msgctxt "UI_MENU_FG_ENGINE"
+msgid "Frame generation by"
+msgstr "Bildgenerierung durch"
+
+msgctxt "UI_MENU_FG_ENGINE_DESC"
+msgid ""
+"Who makes the frames between the game's own. The port's own works everywhere. NVIDIA DLSS Frame "
+"Generation (RTX 40 and 50) and AMD FSR 3.1 use the scene's depth and motion and need DLSS or FSR "
+"3.1 upscaling on."
+msgstr ""
+"Wer die Bilder zwischen denen des Spiels erzeugt. Die eigene des Ports funktioniert überall. "
+"NVIDIA DLSS Frame Generation (RTX 40 und 50) und AMD FSR 3.1 nutzen Tiefe und Bewegung der Szene "
+"und brauchen KI-Hochskalierung mit DLSS oder FSR 3.1."
+
+msgctxt "UI_MENU_REFLEX"
+msgid "NVIDIA Reflex"
+msgstr "NVIDIA Reflex"
+
+msgctxt "UI_MENU_REFLEX_DESC"
+msgid ""
+"Starts each frame as late as the GPU allows, so what you press reaches the screen sooner. Boost "
+"also keeps the GPU's clocks up. NVIDIA GPUs only."
+msgstr ""
+"Startet jeden Frame so spät, wie es die GPU erlaubt, damit das, was du drückst, schneller auf dem "
+"Bildschirm ankommt. Boost hält außerdem die Taktraten der GPU hoch. Nur NVIDIA-GPUs."
+
+msgctxt "UI_MENU_REFLEX_BOOST"
+msgid "On + Boost"
+msgstr "Ein + Boost"
+
+msgctxt "UI_MENU_TEMPORAL"
+msgid "AI upscaling"
+msgstr "KI-Hochskalierung"
+
+msgctxt "UI_MENU_NOT_AVAILABLE"
+msgid "Not available on this PC: the game's own picture stays."
+msgstr "Auf diesem PC nicht verfügbar: Das Spiel behält sein eigenes Bild."
+
+msgctxt "UI_MENU_LIB_FETCHING"
+msgid "Downloading %s from its official source: %d %%"
+msgstr "%s wird von der offiziellen Quelle heruntergeladen: %d %%"
+
+msgctxt "UI_MENU_LIB_FAILED"
+msgid "Could not download %s (%s). Pick it again to try once more."
+msgstr ""
+"%s konnte nicht heruntergeladen werden (%s). Wähle es erneut, um es noch einmal zu versuchen."
+
+msgctxt "UI_MENU_LIB_READY"
+msgid "%s downloaded: it works after a restart."
+msgstr "%s heruntergeladen: Es wirkt nach einem Neustart."
+
+msgctxt "UI_MENU_TEMPORAL_DESC"
+msgid ""
+"Renders the race at a lower resolution and rebuilds it from several frames: NVIDIA DLSS (RTX "
+"GPUs) or AMD FSR 3.1 (any GPU). Sharper and steadier edges than the game's own scaling; the HUD "
+"stays sharp."
+msgstr ""
+"Berechnet das Rennen in niedrigerer Auflösung und setzt es aus mehreren Bildern neu zusammen: "
+"NVIDIA DLSS (RTX-GPUs) oder AMD FSR 3.1 (jede GPU). Schärfere und ruhigere Kanten als die "
+"Skalierung des Spiels; das HUD bleibt scharf."
+
+msgctxt "UI_MENU_TEMPORAL_QUALITY"
+msgid "Upscaling quality"
+msgstr "Hochskalierungsqualität"
+
+msgctxt "UI_MENU_TEMPORAL_QUALITY_DESC"
+msgid ""
+"The share of the screen's resolution the race renders at: Native (DLAA) 100 %, Quality 67 %, "
+"Balanced 58 %, Performance 50 %, Ultra performance 33 %. Applies at the next start."
+msgstr ""
+"Der Anteil der Bildschirmauflösung, in dem das Rennen berechnet wird: Nativ (DLAA) 100 %, "
+"Qualität 67 %, Ausgewogen 58 %, Leistung 50 %, Ultra-Leistung 33 %. Gilt ab dem nächsten Start."
+
+msgctxt "UI_MENU_TQ_NATIVE"
+msgid "Native (DLAA)"
+msgstr "Nativ (DLAA)"
+
+msgctxt "UI_MENU_TQ_QUALITY"
+msgid "Quality"
+msgstr "Qualität"
+
+msgctxt "UI_MENU_TQ_BALANCED"
+msgid "Balanced"
+msgstr "Ausgewogen"
+
+msgctxt "UI_MENU_TQ_PERFORMANCE"
+msgid "Performance"
+msgstr "Leistung"
+
+msgctxt "UI_MENU_TQ_ULTRA"
+msgid "Ultra performance"
+msgstr "Ultra-Leistung"
+
+msgctxt "UI_MENU_DLSS_PRESET"
+msgid "DLSS model"
+msgstr "DLSS-Modell"
+
+msgctxt "UI_MENU_DLSS_PRESET_DESC"
+msgid ""
+"NVIDIA's model DLSS uses: the default of the DLSS version next to the game, or presets J, K, L, M."
+msgstr ""
+"Das Modell, das NVIDIA DLSS nutzt: der Standard der DLSS-Version neben dem Spiel oder die Presets "
+"J, K, L, M."
+
+msgctxt "UI_MENU_DLSS_PRESET_DEFAULT"
+msgid "Default"
+msgstr "Standard"
+
+msgctxt "UI_MENU_CAS"
+msgid "CAS sharpening"
+msgstr "CAS-Schärfung"
+
+msgctxt "UI_MENU_CAS_DESC"
+msgid ""
+"AMD's contrast adaptive sharpening of the race after DLSS or FSR 3.1, before the HUD is drawn. "
+"Needs AI upscaling on."
+msgstr ""
+"AMDs kontrastadaptive Schärfung des Rennens nach DLSS oder FSR 3.1, bevor das HUD gezeichnet "
+"wird. Braucht KI-Hochskalierung."
+
+msgctxt "UI_MENU_CAS_SHARPNESS"
+msgid "CAS strength"
+msgstr "CAS-Stärke"
+
+msgctxt "UI_MENU_CAS_SHARPNESS_DESC"
+msgid "How strongly CAS sharpens: 0 is the lightest touch, 100 the strongest."
+msgstr "Wie stark CAS schärft: 0 ist am sanftesten, 100 am stärksten."
 
 msgctxt "UI_MENU_GRAPHICS"
 msgid "Picture"
@@ -380,6 +787,72 @@ msgstr ""
 "Einstellungen > Anzeige > HDR verwenden), wie die Konsole; die Helligkeit folgt den "
 "HDR-Einstellungen des Systems. Aus zeigt immer das Standardbild. Wirkt sofort."
 
+msgctxt "UI_MENU_HDR_TONEMAP"
+msgid "HDR tone mapper"
+msgstr "HDR-Tonemapping"
+
+msgctxt "UI_MENU_HDR_TONEMAP_DESC"
+msgid ""
+"How the scene's brightness is fitted to the display in HDR. Vanilla is the game's own curve, "
+"which never goes above 1.5 times paper white. PsychoV35 is RenoDX's: the same mid-tones and "
+"colour grade, with highlights that roll off smoothly up to the display's peak. Applies after a "
+"restart, as do peak and paper white changes while it is on."
+msgstr ""
+"Wie die Helligkeit der Szene in HDR an das Display angepasst wird. Vanilla ist die eigene Kurve "
+"des Spiels, die nie über das 1,5-Fache des Papierweiß hinausgeht. PsychoV35 stammt von RenoDX: "
+"dieselben Mitteltöne und dieselbe Farbabstimmung, aber Lichter, die sanft bis zur "
+"Spitzenhelligkeit des Displays auslaufen. Gilt nach einem Neustart, ebenso Änderungen von "
+"Spitzenhelligkeit und Papierweiß, solange es aktiv ist."
+
+msgctxt "UI_MENU_HDR_TONEMAP_VANILLA"
+msgid "Vanilla"
+msgstr "Vanilla"
+
+msgctxt "UI_MENU_HDR_TONEMAP_PSYCHOV"
+msgid "PsychoV35"
+msgstr "PsychoV35"
+
+msgctxt "UI_MENU_HDR_TONEMAP_MISSING"
+msgid "Its programs are made by the setup. Set the game up again (an update does it) to add them."
+msgstr ""
+"Die Programme dafür erstellt das Setup. Richte das Spiel erneut ein (ein Update erledigt das), um "
+"sie hinzuzufügen."
+
+msgctxt "UI_MENU_HDR_NEEDS_PSYCHOV"
+msgid "Only with the PsychoV35 tone mapper. Vanilla uses the display's own values, as the console."
+msgstr ""
+"Nur mit dem PsychoV35-Tonemapping. Vanilla nutzt die eigenen Werte des Displays, wie die Konsole."
+
+msgctxt "UI_MENU_HDR_PEAK"
+msgid "HDR peak brightness"
+msgstr "HDR-Spitzenhelligkeit"
+
+msgctxt "UI_MENU_HDR_PEAK_DESC"
+msgid ""
+"The brightest the game draws. Automatic uses the display's peak as Windows reports it. Applies at "
+"once."
+msgstr ""
+"Das Hellste, was das Spiel zeichnet. Automatisch nutzt die Spitzenhelligkeit des Displays, wie "
+"Windows sie meldet. Gilt sofort."
+
+msgctxt "UI_MENU_HDR_WHITE"
+msgid "HDR paper white"
+msgstr "HDR-Papierweiß"
+
+msgctxt "UI_MENU_HDR_WHITE_DESC"
+msgid ""
+"How bright white menus and the scene's mid-tones are. Automatic uses Windows' SDR content "
+"brightness, which is often much brighter than a game wants; 203 nits is the HDR reference. Lower "
+"values leave the highlights more room. Applies at once."
+msgstr ""
+"Wie hell das Weiß der Menüs und die Mitteltöne der Szene sind. Automatisch nutzt die "
+"SDR-Inhaltshelligkeit von Windows, die oft viel heller ist, als ein Spiel braucht; 203 Nits ist "
+"die HDR-Referenz. Niedrigere Werte lassen den Lichtern mehr Spielraum. Gilt sofort."
+
+msgctxt "UI_MENU_HDR_NITS"
+msgid "%s nits"
+msgstr "%s Nits"
+
 msgctxt "UI_MENU_SHARPNESS"
 msgid "FSR sharpness"
 msgstr "FSR-Schärfe"
@@ -426,227 +899,6 @@ msgstr "Beste Einstellungen rückgängig machen"
 msgctxt "UI_MENU_AUTOSET_UNDO_DESC"
 msgid "Puts back the rows Best settings for this PC changed."
 msgstr "Setzt die Zeilen zurück, die „Die besten Einstellungen für diesen PC“ geändert hat."
-
-msgctxt "UI_MENU_ANISO"
-msgid "Texture filtering"
-msgstr "Texturfilter"
-
-msgctxt "UI_MENU_ANISO_DESC"
-msgid ""
-"Sharpness of textures seen far away or at a low angle, such as the road ahead. Game uses what "
-"each texture asks for. Impact on frame rate: low."
-msgstr ""
-"Schärfe von Texturen, die weit weg oder in flachem Winkel zu sehen sind, z. B. die Straße vor "
-"dir. „Spiel“ nutzt, was jede Textur verlangt. Einfluss auf die Bildrate: gering."
-
-msgctxt "UI_MENU_ANISO_GAME"
-msgid "Game"
-msgstr "Spiel"
-
-msgctxt "UI_MENU_TEX_QUALITY"
-msgid "Texture quality"
-msgstr "Texturqualität"
-
-msgctxt "UI_MENU_TEX_QUALITY_DESC"
-msgid ""
-"Detail of the game's own textures. Half and Quarter skip their finest levels: less memory traffic "
-"on the graphics card, blurrier surfaces up close. Impact on frame rate: low."
-msgstr ""
-"Detailgrad der spieleigenen Texturen. Halb und Viertel lassen die feinsten Stufen aus: weniger "
-"Speicherverkehr auf der Grafikkarte, aus der Nähe unschärfere Flächen. Einfluss auf die Bildrate: "
-"gering."
-
-msgctxt "UI_MENU_TEX_QUALITY_FULL"
-msgid "Full"
-msgstr "Voll"
-
-msgctxt "UI_MENU_TEX_QUALITY_HALF"
-msgid "Half"
-msgstr "Halb"
-
-msgctxt "UI_MENU_TEX_QUALITY_QUARTER"
-msgid "Quarter"
-msgstr "Viertel"
-
-msgctxt "UI_MENU_DETAIL"
-msgid "Detail distance"
-msgstr "Detailweite"
-
-msgctxt "UI_MENU_DETAIL_DESC"
-msgid ""
-"How far objects keep their detailed models before switching to simpler ones. Console is the "
-"Switch 2's. Impact on frame rate: low."
-msgstr ""
-"Wie weit Objekte ihre detaillierten Modelle behalten, bevor sie durch einfachere ersetzt werden. "
-"Konsole entspricht der Switch 2. Einfluss auf die Bildrate: gering."
-
-msgctxt "UI_MENU_DETAIL_LOW"
-msgid "Low"
-msgstr "Niedrig"
-
-msgctxt "UI_MENU_DETAIL_MEDIUM"
-msgid "Medium"
-msgstr "Mittel"
-
-msgctxt "UI_MENU_DETAIL_CONSOLE"
-msgid "Console"
-msgstr "Konsole"
-
-msgctxt "UI_MENU_DETAIL_HIGH"
-msgid "High"
-msgstr "Hoch"
-
-msgctxt "UI_MENU_DETAIL_ULTRA"
-msgid "Very high"
-msgstr "Sehr hoch"
-
-msgctxt "UI_MENU_SHADOW"
-msgid "Shadow quality"
-msgstr "Schattenqualität"
-
-msgctxt "UI_MENU_SHADOW_DESC"
-msgid ""
-"Size of the map the game draws shadows from. Smaller is lighter for the graphics card, with "
-"blurrier shadow edges. Console is 3072 docked and 2048 handheld. Impact on frame rate: low."
-msgstr ""
-"Größe der Karte, aus der das Spiel Schatten zeichnet. Kleiner schont die Grafikkarte, die "
-"Schattenkanten werden unschärfer. Konsole ist 3072 im TV-Modus und 2048 im Handheld-Modus. "
-"Einfluss auf die Bildrate: gering."
-
-msgctxt "UI_MENU_TAB_HACKS"
-msgid "Hacks"
-msgstr "Hacks"
-
-msgctxt "UI_MENU_HACKS_WARNING"
-msgid ""
-"Experimental: shortcuts the console does not have, for playing and testing faster. They can "
-"change how the game behaves."
-msgstr ""
-"Experimentell: Abkürzungen, die die Konsole nicht hat, um schneller zu spielen und zu testen. Sie "
-"können das Spielverhalten verändern."
-
-msgctxt "UI_MENU_TURBO"
-msgid "Turbo"
-msgstr "Turbo"
-
-msgctxt "UI_MENU_TURBO_DESC"
-msgid ""
-"The whole game runs faster: menus, movies, loads and races. Hold or press F2. The screen shows at "
-"most 60 frames a second."
-msgstr ""
-"Das ganze Spiel läuft schneller: Menüs, Filme, Ladezeiten und Rennen. F2 halten oder drücken. Der "
-"Bildschirm zeigt höchstens 60 Bilder pro Sekunde."
-
-msgctxt "UI_MENU_TURBO_HOLD"
-msgid "Hold F2"
-msgstr "F2 halten"
-
-msgctxt "UI_MENU_TURBO_TOGGLE"
-msgid "F2 on/off"
-msgstr "F2 Ein/Aus"
-
-msgctxt "UI_MENU_TURBO_SPEED"
-msgid "Turbo speed"
-msgstr "Turbo-Tempo"
-
-msgctxt "UI_MENU_TURBO_SPEED_DESC"
-msgid "How many times faster. A slow PC may not reach it."
-msgstr "Um welchen Faktor es schneller läuft. Ein langsamer PC schafft das evtl. nicht."
-
-msgctxt "UI_MENU_SKIP_MOVIES"
-msgid "Skip movies"
-msgstr "Filme überspringen"
-
-msgctxt "UI_MENU_SKIP_MOVIES_DESC"
-msgid "Skips the cup and course openings as soon as they start."
-msgstr "Überspringt die Cup- und Streckenintros, sobald sie beginnen."
-
-msgctxt "UI_MENU_SEED"
-msgid "Same randomness every time"
-msgstr "Immer derselbe Zufall"
-
-msgctxt "UI_MENU_SEED_DESC"
-msgid ""
-"The game draws the same random numbers in every session: the same title course, the same items. "
-"For testing."
-msgstr ""
-"Das Spiel zieht in jeder Sitzung dieselben Zufallszahlen: dieselbe Titelstrecke, dieselben Items. "
-"Zum Testen."
-
-msgctxt "UI_MENU_UNLOCK_ALL"
-msgid "Unlock everything"
-msgstr "Alles freischalten"
-
-msgctxt "UI_MENU_UNLOCK_ALL_DESC"
-msgid ""
-"Every driver and outfit, vehicle and sticker, the Special Cup and Mirror. It goes into your save "
-"when the game saves: turning it off does not lock them again."
-msgstr ""
-"Alle Fahrer und Outfits, Fahrzeuge und Sticker sowie den Spezial-Cup und „Gespiegelt“. Es landet "
-"im Spielstand, wenn das Spiel speichert: Ausschalten sperrt sie nicht wieder."
-
-msgctxt "UI_MENU_QUICK_RACE"
-msgid "Straight to"
-msgstr "Direkt zu"
-
-msgctxt "UI_MENU_QUICK_RACE_DESC"
-msgid ""
-"Goes through the menus by itself at start. Time trial: Mario, standard kart and the course the "
-"game offers (always the same with «Same randomness every time»), no rivals. Free roam: the open "
-"world. The controller still works."
-msgstr ""
-"Geht beim Start von allein durch die Menüs. Zeitfahren: Mario, Standard-Kart und die vom Spiel "
-"vorgeschlagene Strecke (mit «Immer derselbe Zufall» immer dieselbe), ohne Rivalen. Freies Fahren: "
-"die offene Welt. Der Controller funktioniert weiterhin."
-
-msgctxt "UI_MENU_QUICK_RACE_TT"
-msgid "Time trial"
-msgstr "Zeitfahren"
-
-msgctxt "UI_MENU_QUICK_RACE_GP"
-msgid "Grand Prix"
-msgstr ""
-
-msgctxt "UI_MENU_QUICK_RACE_FREE"
-msgid "Free roam"
-msgstr "Freies Fahren"
-
-msgctxt "UI_MENU_FREEZE_KEYS"
-msgid "Freeze keys"
-msgstr "Standbild-Tasten"
-
-msgctxt "UI_MENU_FREEZE_KEYS_DESC"
-msgid ""
-"F3 stops the game on the frame on screen and starts it again; F4 moves it on by one frame. To "
-"look at a moment closely."
-msgstr ""
-"F3 hält das Spiel auf dem aktuellen Bild an und setzt es fort; F4 geht ein Bild weiter. Um einen "
-"Moment genau zu betrachten."
-
-msgctxt "UI_MENU_CLASSIC_GP"
-msgid "Classic Grand Prix"
-msgstr "Klassischer Grand Prix"
-
-msgctxt "UI_MENU_CLASSIC_GP_DESC"
-msgid ""
-"Grand Prix races take place on each course instead of the road to it. Knockout Tour is unchanged. "
-"Changes take several seconds and affect races started afterward."
-msgstr ""
-"Im Grand Prix fährst du auf jeder Strecke Runden statt auf dem Weg zur nächsten. Die K.-o.-Tour "
-"bleibt unverändert. Änderungen brauchen einige Sekunden und gelten für danach gestartete Rennen."
-
-msgctxt "UI_MENU_CLASSIC_VS"
-msgid "Classic VS races"
-msgstr "Klassische VS-Rennen"
-
-msgctxt "UI_MENU_CLASSIC_VS_DESC"
-msgid ""
-"VS races after the first take place on the next course instead of the road to it, whatever the "
-"course rule. Changes take several seconds and affect races started afterward."
-msgstr ""
-"VS-Rennen nach dem ersten finden auf der nächsten Strecke statt, nicht auf dem Weg dorthin, egal "
-"mit welcher Streckenregel. Änderungen brauchen einige Sekunden und gelten für danach gestartete "
-"Rennen."
 
 msgctxt "UI_MENU_GAME_LANG"
 msgid "Game language"
@@ -696,6 +948,18 @@ msgstr ""
 "Netzwerk zu fahren (UDP-Ports 49152 und 35000). Es erreicht nur Adressen im lokalen Netzwerk, nie "
 "das Internet. Gilt ab dem nächsten Start."
 
+msgctxt "UI_MENU_LAN_NET"
+msgid "LAN network"
+msgstr "LAN-Netzwerk"
+
+msgctxt "UI_MENU_LAN_NET_DESC"
+msgid ""
+"The network LAN play uses, for ZeroTier, N2N, Tailscale or a VPN: pick the one the other players "
+"are on. Automatic picks the best network by itself. Applies at the next start."
+msgstr ""
+"Das Netzwerk für LAN-Spiele, z. B. ZeroTier, N2N, Tailscale oder VPN: wähle das der anderen "
+"Spieler. Automatisch wählt das beste. Gilt ab dem nächsten Start."
+
 msgctxt "UI_MENU_VOLUME"
 msgid "Volume"
 msgstr "Lautstärke"
@@ -707,14 +971,6 @@ msgstr "Gesamtlautstärke des Spiels."
 msgctxt "UI_MENU_SPEAKERS"
 msgid "Speakers"
 msgstr "Lautsprecher"
-
-msgctxt "UI_MENU_SPEAKERS_DESC"
-msgid ""
-"Automatic gives the game's 5.1 surround mix when the system's sound output has 6 channels or "
-"more, and stereo otherwise. Applies at the next start."
-msgstr ""
-"Automatisch liefert den 5.1-Surround-Mix des Spiels, wenn der Klangausgang des Systems 6 oder "
-"mehr Kanäle hat, sonst Stereo. Wirkt ab dem nächsten Start."
 
 msgctxt "UI_MENU_SPEAKERS_STEREO"
 msgid "Stereo"
@@ -731,6 +987,25 @@ msgstr "Im Hintergrund stumm"
 msgctxt "UI_MENU_BACKGROUND_MUTE_DESC"
 msgid "No sound while the game window is not in front."
 msgstr "Kein Ton, solange das Spielfenster nicht im Vordergrund ist."
+
+msgctxt "UI_MENU_MUTE"
+msgid "Mute"
+msgstr "Stumm"
+
+msgctxt "UI_MENU_MUTE_DESC"
+msgid ""
+"No sound. The Mute Toggle key (\\ by default, in the Controls tab) turns it on and off at any "
+"time."
+msgstr ""
+"Kein Ton. Die Taste Ton an/aus (standardmäßig \\, im Tab Steuerung) schaltet ihn jederzeit um."
+
+msgctxt "UI_MENU_SPEAKERS_DESC"
+msgid ""
+"Automatic gives the game's 5.1 surround mix when the system's sound output has 6 channels or "
+"more, and stereo otherwise. Applies at the next start."
+msgstr ""
+"Automatisch liefert den 5.1-Surround-Mix des Spiels, wenn der Klangausgang des Systems 6 oder "
+"mehr Kanäle hat, sonst Stereo. Wirkt ab dem nächsten Start."
 
 msgctxt "UI_MENU_MOTION"
 msgid "Motion controls"
@@ -764,6 +1039,20 @@ msgctxt "UI_MENU_RUMBLE_TRIGGERS_DESC"
 msgid "Vibrates the triggers of an Xbox controller too."
 msgstr "Lässt auch die Trigger eines Xbox-Controllers vibrieren."
 
+msgctxt "UI_MENU_RENHDRUM"
+msgid "HD vibration (RenHDrum)"
+msgstr "HD-Vibration (RenHDrum)"
+
+msgctxt "UI_MENU_RENHDRUM_DESC"
+msgid ""
+"Plays the game's own HD vibration on player 1's DualSense, Pro Controller, Xbox One S or Steam "
+"Controller through RenHDrum, downloaded from its official release when you turn it on. Applies at "
+"the next start."
+msgstr ""
+"Gibt die HD-Vibration des Spiels auf dem DualSense, Pro Controller, Xbox One S oder Steam "
+"Controller von Spieler 1 über RenHDrum wieder, das beim Einschalten aus seiner offiziellen "
+"Version heruntergeladen wird. Wirkt beim nächsten Start."
+
 msgctxt "UI_MENU_PAD_LAYOUT"
 msgid "Button layout"
 msgstr "Tastenbelegung"
@@ -795,6 +1084,18 @@ msgctxt "UI_MENU_PAD_LAYOUT_IN_USE"
 msgid "in use: %s"
 msgstr "in Verwendung: %s"
 
+msgctxt "UI_MENU_KEYBOARD_MOUSE"
+msgid "Keyboard and mouse"
+msgstr "Tastatur und Maus"
+
+msgctxt "UI_MENU_KEYBOARD_MOUSE_DESC"
+msgid ""
+"Off: the game ignores the keyboard and the mouse (controllers only) and the mouse cursor stays "
+"free. Esc still opens this menu."
+msgstr ""
+"Aus: Das Spiel ignoriert Tastatur und Maus (nur Controller) und der Mauszeiger bleibt frei. Esc "
+"öffnet dieses Menü weiterhin."
+
 msgctxt "UI_MENU_MOUSE_SENS"
 msgid "Mouse camera sensitivity"
 msgstr "Maus-Kameraempfindl."
@@ -802,17 +1103,6 @@ msgstr "Maus-Kameraempfindl."
 msgctxt "UI_MENU_MOUSE_SENS_DESC"
 msgid "How fast the mouse turns the camera."
 msgstr "Wie schnell die Maus die Kamera dreht."
-
-msgctxt "UI_MENU_STICK_DEADZONE"
-msgid "Stick dead zone"
-msgstr "Stick-Totzone"
-
-msgctxt "UI_MENU_STICK_DEADZONE_DESC"
-msgid ""
-"How far a stick must tilt before it counts. Raise it if the kart drifts with the stick at rest."
-msgstr ""
-"Wie weit ein Stick geneigt werden muss, bevor er zählt. Erhöhen, wenn sich das Kart bei "
-"losgelassenem Stick bewegt."
 
 msgctxt "UI_MENU_SWITCH2"
 msgid "Switch 2 controllers (Bluetooth)"
@@ -828,13 +1118,52 @@ msgstr ""
 
 msgctxt "UI_MENU_DSU"
 msgid "Motion from a DSU server"
+msgstr "Bewegung von einem DSU-Server"
+
+msgctxt "UI_MENU_JOYCON_COMBINE"
+msgid "Join left and right Joy-Con"
+msgstr "Linkes und rechtes Joy-Con verbinden"
+
+msgctxt "UI_MENU_PAD_P2"
+msgid "Keyboard + one controller"
+msgstr "Tastatur + ein Controller"
+
+msgctxt "UI_MENU_PAD_P2_DESC"
+msgid ""
+"On: the keyboard is player 1 and the first controller is player 2, so two players need only one "
+"controller. Off: the first controller is player 1 too."
 msgstr ""
+"Ein: Die Tastatur ist Spieler 1 und der erste Controller Spieler 2, zwei Spieler brauchen also "
+"nur einen Controller. Aus: Der erste Controller ist ebenfalls Spieler 1."
+
+msgctxt "UI_MENU_JOYCON_COMBINE_DESC"
+msgid ""
+"On: a left and a right Joy-Con paired together act as one controller. Off: each Joy-Con stays its "
+"own small controller, so two players can share the pair. Applies at the next start."
+msgstr ""
+"An: ein gekoppeltes linkes und rechtes Joy-Con arbeiten als ein Controller. Aus: jedes Joy-Con "
+"bleibt ein eigener kleiner Controller, so können zwei Spieler sich das Paar teilen. Gilt ab dem "
+"nächsten Start."
 
 msgctxt "UI_MENU_DSU_DESC"
 msgid ""
 "The gyro of a controller that gives none to the game, such as one in XInput mode, read from a "
 "Cemuhook / DSU server (DS4Windows, BetterJoy...) at 127.0.0.1:26760 (dsu_server in mkw.ini)."
 msgstr ""
+"Das Gyroskop eines Controllers, der dem Spiel keines liefert, z. B. im XInput-Modus, gelesen von "
+"einem Cemuhook-/DSU-Server (DS4Windows, BetterJoy...) unter 127.0.0.1:26760 (dsu_server in "
+"mkw.ini)."
+
+msgctxt "UI_MENU_STICK_DEADZONE"
+msgid "Stick dead zone"
+msgstr "Stick-Totzone"
+
+msgctxt "UI_MENU_STICK_DEADZONE_DESC"
+msgid ""
+"How far a stick must tilt before it counts. Raise it if the kart drifts with the stick at rest."
+msgstr ""
+"Wie weit ein Stick geneigt werden muss, bevor er zählt. Erhöhen, wenn sich das Kart bei "
+"losgelassenem Stick bewegt."
 
 msgctxt "UI_MENU_BUTTON_ICONS"
 msgid "Button icons"
@@ -901,6 +1230,416 @@ msgstr ""
 "(Einstellungen -> Controller -> Erweiterte Einstellungen).\n\nUnter Windows zusätzlich 'Allow "
 "your controller to open Game Bar' deaktivieren (Einstellungen -> Gaming -> Game Bar)."
 
+msgctxt "UI_MENU_MENU_TOUCHPAD"
+msgid "Touchpad opens the menu"
+msgstr "Touchpad öffnet das Menü"
+
+msgctxt "UI_MENU_MENU_TOUCHPAD_DESC"
+msgid ""
+"On: pressing the touchpad of a DualShock 4 or DualSense opens or closes this menu. Off: the "
+"touchpad does nothing."
+msgstr ""
+"An: Ein Druck auf das Touchpad eines DualShock 4 oder DualSense öffnet oder schließt dieses Menü. "
+"Aus: Das Touchpad tut nichts."
+
+msgctxt "UI_MENU_WHEEL"
+msgid "Racing wheel"
+msgstr "Rennlenkrad"
+
+msgctxt "UI_MENU_WHEEL_DEVICE_DESC"
+msgid ""
+"The wheel playing for this player: how far it is turned, the steering the game gets, and each "
+"pedal's travel."
+msgstr ""
+"Das Lenkrad dieses Spielers: wie weit es gedreht ist, die Lenkung, die das Spiel erhält, und der "
+"Weg jedes Pedals."
+
+msgctxt "UI_MENU_WHEEL_LIVE"
+msgid "%.0f° (%+.0f %%)"
+msgstr "%.0f° (%+.0f %%)"
+
+msgctxt "UI_MENU_WHEEL_PEDALS_LIVE"
+msgid "Accelerator %s, brake %s, clutch %s"
+msgstr "Gas %s, Bremse %s, Kupplung %s"
+
+msgctxt "UI_MENU_WHEEL_NOT_SET"
+msgid "not calibrated"
+msgstr "nicht kalibriert"
+
+msgctxt "UI_MENU_WHEEL_FFB_YES"
+msgid "force feedback on"
+msgstr "Force Feedback an"
+
+msgctxt "UI_MENU_WHEEL_FFB_NO"
+msgid "no force feedback"
+msgstr "kein Force Feedback"
+
+msgctxt "UI_MENU_WHEEL_NO_FFB"
+msgid ""
+"No force feedback: the steering has no weight, resistance or road feel. Usually the wheel's PC "
+"driver is missing (a wheel named by numbers, such as 44F B696, is seen as a generic controller). "
+"Thrustmaster: install PC - DRIVERS FORCE FEEDBACK from support.thrustmaster.com. Logitech: G HUB. "
+"Fanatec, MOZA: their own driver. Then restart the game."
+msgstr ""
+"Kein Force Feedback: Die Lenkung hat kein Gewicht, keinen Widerstand und kein Fahrbahngefühl. "
+"Meist fehlt der PC-Treiber des Lenkrads (ein Lenkrad mit Zahlen als Namen, z. B. 44F B696, wird "
+"als generischer Controller erkannt). Thrustmaster: PC - DRIVERS FORCE FEEDBACK von "
+"support.thrustmaster.com installieren. Logitech: G HUB. Fanatec, MOZA: der eigene Treiber. Danach "
+"das Spiel neu starten."
+
+msgctxt "UI_MENU_WHEEL_ON"
+msgid "Steer with the wheel"
+msgstr "Mit dem Lenkrad lenken"
+
+msgctxt "UI_MENU_WHEEL_ON_DESC"
+msgid ""
+"Reads the wheel's angle against the steering lock, with its pedals and paddles. Off: the wheel "
+"works as its controller mapping makes it, a stick and buttons."
+msgstr ""
+"Liest den Winkel des Lenkrads gegenüber dem Lenkeinschlag, samt Pedalen und Schaltwippen. Aus: "
+"Das Lenkrad arbeitet wie in seiner Controller-Zuordnung, als Stick und Tasten."
+
+msgctxt "UI_MENU_WHEEL_CALIBRATE"
+msgid "Calibrate pedals, paddles and buttons"
+msgstr "Pedale, Schaltwippen und Tasten kalibrieren"
+
+msgctxt "UI_MENU_WHEEL_CALIBRATE_DESC"
+msgid ""
+"Finds which axis each pedal is, how far it travels, and which button each paddle is. Until then "
+"the pedals do nothing, so a wrong guess can never hold the accelerator down."
+msgstr ""
+"Findet heraus, welche Achse jedes Pedal ist, wie weit es sich bewegt und welche Taste jede "
+"Schaltwippe ist. Bis dahin tun die Pedale nichts, sodass ein falscher Tipp nie das Gas gedrückt "
+"hält."
+
+msgctxt "UI_MENU_WHEEL_CAL_REST"
+msgid "Centre the wheel and take your feet off the pedals, then choose Next."
+msgstr "Lenkrad zentrieren, Füße von den Pedalen nehmen und Weiter wählen."
+
+msgctxt "UI_MENU_WHEEL_CAL_THROTTLE"
+msgid ""
+"Press the accelerator all the way down and let it up again. The wheel's buttons do nothing in the "
+"menu until the calibration ends; Skip and Cancel take the mouse, the keyboard or the D-pad."
+msgstr ""
+"Gaspedal ganz durchtreten und wieder loslassen. Die Tasten des Lenkrads tun im Menü nichts, bis "
+"die Kalibrierung endet; Überspringen und Abbrechen gehen mit Maus, Tastatur oder Steuerkreuz."
+
+msgctxt "UI_MENU_WHEEL_CAL_BRAKE"
+msgid "Press the brake all the way down and let it up again."
+msgstr "Bremse ganz durchtreten und wieder loslassen."
+
+msgctxt "UI_MENU_WHEEL_CAL_CLUTCH"
+msgid "Press the clutch all the way down and let it up again. No clutch: Skip."
+msgstr "Kupplung ganz durchtreten und wieder loslassen. Keine Kupplung: Überspringen."
+
+msgctxt "UI_MENU_WHEEL_CAL_PADDLE_R"
+msgid "Pull the right paddle and let it go."
+msgstr "Rechte Schaltwippe ziehen und loslassen."
+
+msgctxt "UI_MENU_WHEEL_CAL_PADDLE_L"
+msgid "Pull the left paddle and let it go."
+msgstr "Linke Schaltwippe ziehen und loslassen."
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_A"
+msgid ""
+"Press the wheel button you want for accept in menus (Cross on a PlayStation wheel, A on an Xbox "
+"one)."
+msgstr ""
+"Drücke die Lenkradtaste, die in Menüs bestätigen soll (Kreuz bei einem PlayStation-Lenkrad, A bei "
+"einem Xbox-Lenkrad)."
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_B"
+msgid "Press the button you want for back (Circle or B)."
+msgstr "Drücke die Taste, die zurückgehen soll (Kreis oder B)."
+
+msgctxt "UI_MENU_WHEEL_CAL_BTN_PLUS"
+msgid "Press the button you want for pause (Options or Menu)."
+msgstr "Drücke die Taste, die pausieren soll (Options oder Menü)."
+
+msgctxt "UI_MENU_WHEEL_BUTTONS_HELD"
+msgid "Buttons held"
+msgstr "Gedrückte Tasten"
+
+msgctxt "UI_MENU_WHEEL_BUTTONS_HELD_DESC"
+msgid ""
+"The number of each wheel button you hold now. The calibration asks for the ones the game needs."
+msgstr ""
+"Die Nummer jeder Lenkradtaste, die du gerade hältst. Die Kalibrierung fragt die ab, die das Spiel "
+"braucht."
+
+msgctxt "UI_MENU_WHEEL_AXES"
+msgid "Axes"
+msgstr "Achsen"
+
+msgctxt "UI_MENU_WHEEL_AXES_DESC"
+msgid ""
+"Each axis of the wheel as it reads now, from -32768 to 32767. Press a pedal to see which axis it "
+"moves."
+msgstr ""
+"Jede Achse des Lenkrads, wie sie gerade gelesen wird, von -32768 bis 32767. Tritt ein Pedal, um "
+"zu sehen, welche Achse sich bewegt."
+
+msgctxt "UI_MENU_WHEEL_USES"
+msgid ""
+"Accelerate and brake: the pedals. Drift: right paddle (button %s). Item: left paddle (button %s); "
+"hold the D-pad down to throw it back, up to throw it ahead. Accept: button %s. Back: button %s. "
+"Steering: the wheel; menus also take the D-pad."
+msgstr ""
+"Gas und Bremse: die Pedale. Driften: rechte Schaltwippe (Taste %s). Item: linke Schaltwippe "
+"(Taste %s); Steuerkreuz nach unten halten, um es nach hinten zu werfen, nach oben für nach vorn. "
+"Bestätigen: Taste %s. Zurück: Taste %s. Lenken: das Lenkrad; Menüs nehmen auch das Steuerkreuz."
+
+msgctxt "UI_MENU_WHEEL_CAL_DONE"
+msgid "Calibrated: the pedals, paddles and buttons are saved."
+msgstr "Kalibriert: Pedale, Schaltwippen und Tasten sind gespeichert."
+
+msgctxt "UI_MENU_WHEEL_CAL_NONE"
+msgid ""
+"Nothing has moved far enough yet. Watch the Axes row while you press it; Skip leaves this pedal "
+"out."
+msgstr ""
+"Noch hat sich nichts weit genug bewegt. Beobachte die Zeile Achsen, während du es trittst; "
+"Überspringen lässt dieses Pedal weg."
+
+msgctxt "UI_MENU_WHEEL_CAL_AXIS"
+msgid "axis %d, %.0f %% of its span"
+msgstr "Achse %d, %.0f %% des Wegs"
+
+msgctxt "UI_MENU_WHEEL_CAL_BUTTON"
+msgid "button %d"
+msgstr "Taste %d"
+
+msgctxt "UI_MENU_WHEEL_NEXT"
+msgid "Next"
+msgstr "Weiter"
+
+msgctxt "UI_MENU_WHEEL_SKIP"
+msgid "Skip"
+msgstr "Überspringen"
+
+msgctxt "UI_MENU_WHEEL_CANCEL"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgctxt "UI_MENU_WHEEL_STEERING"
+msgid "Wheel steering"
+msgstr "Lenkradlenkung"
+
+msgctxt "UI_MENU_WHEEL_RANGE"
+msgid "Wheel rotation"
+msgstr "Lenkraddrehung"
+
+msgctxt "UI_MENU_WHEEL_RANGE_DESC"
+msgid ""
+"The rotation your wheel's driver is set to, lock to lock (Thrustmaster Control Panel, Logitech G "
+"HUB, Fanatec or MOZA software). Set the same here so the angle reads true."
+msgstr ""
+"Die Drehung, auf die der Treiber deines Lenkrads eingestellt ist, von Anschlag zu Anschlag "
+"(Thrustmaster Control Panel, Logitech G HUB, Software von Fanatec oder MOZA). Stelle hier "
+"denselben Wert ein, damit der Winkel stimmt."
+
+msgctxt "UI_MENU_WHEEL_LOCK"
+msgid "Steering lock"
+msgstr "Lenkeinschlag"
+
+msgctxt "UI_MENU_WHEEL_LOCK_DESC"
+msgid ""
+"How far you turn the wheel for the game's full steering, lock to lock. Lower is quicker; past it "
+"the soft lock pushes back."
+msgstr ""
+"Wie weit du das Lenkrad für den vollen Lenkeinschlag im Spiel drehst, von Anschlag zu Anschlag. "
+"Niedriger ist schneller; darüber hinaus drückt die Soft-Lock zurück."
+
+msgctxt "UI_MENU_WHEEL_DZ_IN"
+msgid "Steering dead zone inside"
+msgstr "Innere Lenk-Totzone"
+
+msgctxt "UI_MENU_WHEEL_DZ_IN_DESC"
+msgid "Turn around the centre that does nothing, as a share of half the lock."
+msgstr "Die Drehung um die Mitte, die nichts bewirkt, als Anteil des halben Lenkeinschlags."
+
+msgctxt "UI_MENU_WHEEL_LINEARITY"
+msgid "Steering linearity"
+msgstr "Lenk-Linearität"
+
+msgctxt "UI_MENU_WHEEL_LINEARITY_DESC"
+msgid ""
+"1 is straight. Higher is finer around the centre and quicker towards the lock; lower is the "
+"opposite."
+msgstr ""
+"1 ist linear. Höher ist feiner um die Mitte und schneller zum Anschlag hin; niedriger ist das "
+"Gegenteil."
+
+msgctxt "UI_MENU_WHEEL_INVERT"
+msgid "Reverse steering"
+msgstr "Lenkung umkehren"
+
+msgctxt "UI_MENU_WHEEL_INVERT_DESC"
+msgid "For a wheel that reads left as right."
+msgstr "Für ein Lenkrad, das links als rechts liest."
+
+msgctxt "UI_MENU_WHEEL_PEDALS"
+msgid "Pedals and paddles"
+msgstr "Pedale und Schaltwippen"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_ON"
+msgid "Accelerator threshold"
+msgstr "Gas-Schwelle"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_ON_DESC"
+msgid ""
+"How far the accelerator goes down before the kart accelerates. Mario Kart's accelerator is on or "
+"off."
+msgstr ""
+"Wie weit das Gaspedal durchgetreten sein muss, bevor das Kart beschleunigt. Das Gas in Mario Kart "
+"ist entweder an oder aus."
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_PULSE"
+msgid "Partial throttle"
+msgstr "Teilgas"
+
+msgctxt "UI_MENU_WHEEL_THROTTLE_PULSE_DESC"
+msgid ""
+"Part throttle presses the accelerator for that share of the time, so half travel gives about half "
+"the acceleration. Off: on or off at the threshold."
+msgstr ""
+"Teilgas drückt das Gas für diesen Anteil der Zeit, sodass halber Pedalweg etwa halbe "
+"Beschleunigung ergibt. Aus: an oder aus an der Schwelle."
+
+msgctxt "UI_MENU_WHEEL_BRAKE_ON"
+msgid "Brake threshold"
+msgstr "Brems-Schwelle"
+
+msgctxt "UI_MENU_WHEEL_BRAKE_ON_DESC"
+msgid "How far the brake goes down before the kart brakes or reverses."
+msgstr "Wie weit die Bremse durchgetreten sein muss, bevor das Kart bremst oder rückwärts fährt."
+
+msgctxt "UI_MENU_WHEEL_CLUTCH"
+msgid "Clutch pedal"
+msgstr "Kupplungspedal"
+
+msgctxt "UI_MENU_WHEEL_CLUTCH_DESC"
+msgid "What the clutch does in the game. Drift makes a clutch kick start a drift."
+msgstr "Was die Kupplung im Spiel bewirkt. Bei Drift löst ein Kupplungstritt einen Drift aus."
+
+msgctxt "UI_MENU_WHEEL_PADDLE_RIGHT"
+msgid "Right paddle"
+msgstr "Rechte Schaltwippe"
+
+msgctxt "UI_MENU_WHEEL_PADDLE_LEFT"
+msgid "Left paddle"
+msgstr "Linke Schaltwippe"
+
+msgctxt "UI_MENU_WHEEL_PADDLE_DESC"
+msgid "What the paddle does in the game. Calibrate first, so the game knows which button it is."
+msgstr ""
+"Was die Schaltwippe im Spiel bewirkt. Zuerst kalibrieren, damit das Spiel weiß, welche Taste es "
+"ist."
+
+msgctxt "UI_MENU_WHEEL_ACT_NONE"
+msgid "Nothing"
+msgstr "Nichts"
+
+msgctxt "UI_MENU_WHEEL_ACT_DRIFT"
+msgid "Drift / hop"
+msgstr "Drift / Hüpfer"
+
+msgctxt "UI_MENU_WHEEL_ACT_ITEM"
+msgid "Item"
+msgstr "Item"
+
+msgctxt "UI_MENU_WHEEL_ACT_BRAKE"
+msgid "Brake"
+msgstr "Bremsen"
+
+msgctxt "UI_MENU_WHEEL_ACT_ACCEL"
+msgid "Accelerate"
+msgstr "Beschleunigen"
+
+msgctxt "UI_MENU_WHEEL_FFB_GROUP"
+msgid "Wheel force feedback"
+msgstr "Lenkrad-Force-Feedback"
+
+msgctxt "UI_MENU_WHEEL_FFB_ON"
+msgid "Force feedback"
+msgstr "Force Feedback"
+
+msgctxt "UI_MENU_WHEEL_FFB_ON_DESC"
+msgid "The road, the soft lock and the game's own rumble through the wheel's motor."
+msgstr "Die Straße, die Soft-Lock und das eigene Rumble des Spiels über den Motor des Lenkrads."
+
+msgctxt "UI_MENU_WHEEL_FFB"
+msgid "Overall strength"
+msgstr "Gesamtstärke"
+
+msgctxt "UI_MENU_WHEEL_FFB_DESC"
+msgid "Scales every force. Lower it if the wheel clips (its strongest forces all feel the same)."
+msgstr ""
+"Skaliert alle Kräfte. Verringere sie, wenn das Lenkrad clippt (seine stärksten Kräfte fühlen sich "
+"gleich an)."
+
+msgctxt "UI_MENU_WHEEL_FFB_SPRING"
+msgid "Centring"
+msgstr "Zentrierung"
+
+msgctxt "UI_MENU_WHEEL_FFB_SPRING_DESC"
+msgid "The pull back to centre: light when slow, strong at speed, almost gone in the air."
+msgstr ""
+"Der Zug zurück zur Mitte: leicht bei langsamer Fahrt, stark bei hohem Tempo, in der Luft fast weg."
+
+msgctxt "UI_MENU_WHEEL_FFB_ROAD"
+msgid "Road feel"
+msgstr "Fahrbahngefühl"
+
+msgctxt "UI_MENU_WHEEL_FFB_ROAD_DESC"
+msgid ""
+"The slide's pull through corners and drifts, from the kart's speed and turn, read from the game's "
+"camera."
+msgstr ""
+"Der Zug des Rutschens in Kurven und Drifts, aus Tempo und Lenkung des Karts, aus der Kamera des "
+"Spiels gelesen."
+
+msgctxt "UI_MENU_WHEEL_FFB_BUMPS"
+msgid "Bumps and hits"
+msgstr "Stöße und Treffer"
+
+msgctxt "UI_MENU_WHEEL_FFB_BUMPS_DESC"
+msgid "A thud for landings and for hitting a wall, a kart or an item."
+msgstr "Ein dumpfer Schlag bei Landungen und beim Aufprall auf eine Wand, ein Kart oder ein Item."
+
+msgctxt "UI_MENU_WHEEL_FFB_RUMBLE"
+msgid "Game rumble"
+msgstr "Spiel-Rumble"
+
+msgctxt "UI_MENU_WHEEL_FFB_RUMBLE_DESC"
+msgid "The game's own vibration (items, boosts, hits, rough ground) played on the wheel."
+msgstr "Die eigene Vibration des Spiels (Items, Boosts, Treffer, unebener Boden) auf dem Lenkrad."
+
+msgctxt "UI_MENU_WHEEL_FFB_SOFTLOCK"
+msgid "Soft lock"
+msgstr "Soft-Lock"
+
+msgctxt "UI_MENU_WHEEL_FFB_SOFTLOCK_DESC"
+msgid ""
+"A wall at the steering lock, so a wheel set to a wider rotation stops where the game's steering "
+"does."
+msgstr ""
+"Eine Wand am Lenkeinschlag, damit ein Lenkrad mit größerer Drehung dort stoppt, wo die Lenkung "
+"des Spiels stoppt."
+
+msgctxt "UI_MENU_WHEEL_FFB_INVERT"
+msgid "Reverse force"
+msgstr "Kraft umkehren"
+
+msgctxt "UI_MENU_WHEEL_FFB_INVERT_DESC"
+msgid ""
+"The game finds the way your wheel pushes by itself, with a short nudge in the menus after it "
+"connects. Turn this on only if the soft lock pushes past the lock instead of stopping it."
+msgstr ""
+"Das Spiel findet die Schubrichtung deines Lenkrads selbst heraus, mit einem kurzen Stoß in den "
+"Menüs nach dem Verbinden. Aktiviere dies nur, wenn die Soft-Lock über den Anschlag hinaus drückt, "
+"statt ihn zu stoppen."
+
 msgctxt "UI_BINDS_HELP"
 msgid ""
 "Select a cell and press A or Enter, then the key, mouse button or controller button. Delete or X "
@@ -961,9 +1700,12 @@ msgstr "%s mit %s getauscht"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_NOTICE_PADS_MISSING"
-msgid "%d players need a controller each: %d connected. The keyboard only counts for player 1."
+msgid ""
+"%d players need a controller each: %d connected. The keyboard only counts for player 1: to play "
+"with it and one controller, turn on Keyboard + one controller (F1, Controls)."
 msgstr ""
-"%d Spieler brauchen je einen Controller: %d verbunden. Die Tastatur zählt nur für Spieler 1."
+"%d Spieler brauchen je einen Controller: %d verbunden. Die Tastatur zählt nur für Spieler 1: Um "
+"mit ihr und einem Controller zu spielen, schalte Tastatur + ein Controller ein (F1, Steuerung)."
 
 msgctxt "UI_MENU_PADS"
 msgid "Controllers"
@@ -987,6 +1729,16 @@ msgstr ""
 msgctxt "UI_MENU_PADS_NONE"
 msgid "No controller connected"
 msgstr "Kein Controller angeschlossen"
+
+msgctxt "UI_MENU_PAD_MOVE_DESC"
+msgid ""
+"Press it to trade places with the player before: this controller becomes theirs and theirs "
+"becomes this one's. Player 1's controller moves the menu. The order lasts until the game closes. "
+"On the right, the battery the controller reports, if any."
+msgstr ""
+"Drücken, um mit dem vorherigen Spieler den Platz zu tauschen: Dieser Controller wird seiner und "
+"seiner wird dieser. Der Controller von Spieler 1 steuert das Menü. Die Reihenfolge gilt, bis das "
+"Spiel geschlossen wird. Rechts der Akkustand, den der Controller meldet, falls vorhanden."
 
 msgctxt "UI_POWER_LOW"
 msgid "Low"
@@ -1129,6 +1881,10 @@ msgctxt "UI_BIND_RSTICK_DOWN"
 msgid "Camera down"
 msgstr "Kamera runter"
 
+msgctxt "UI_BIND_MUTE"
+msgid "Mute Toggle"
+msgstr "Ton an/aus"
+
 msgctxt "UI_BIND_DESC_A"
 msgid "Accelerate; confirm in menus."
 msgstr "Beschleunigen; in Menüs bestätigen."
@@ -1191,6 +1947,14 @@ msgid ""
 msgstr ""
 "Dreht die Kamera wie der rechte Stick. Die Maus und der rechte Stick des Controllers "
 "funktionieren immer auch."
+
+msgctxt "UI_BIND_DESC_MUTE"
+msgid ""
+"Turns the sound on and off at any time, as the Sound tab's Mute. Keys only: the mouse buttons and "
+"F2 to F5 cannot be used."
+msgstr ""
+"Schaltet den Ton jederzeit an und aus, wie Stumm im Tab Ton. Nur Tasten: Maustasten und F2 bis F5 "
+"sind nicht möglich."
 
 msgctxt "UI_KEY_SPACE"
 msgid "Space"
@@ -1921,6 +2685,26 @@ msgctxt "UI_MENU_OV_SCALE_BILINEAR"
 msgid "bilinear"
 msgstr "bilinear"
 
+msgctxt "UI_MENU_OV_UPSCALER"
+msgid "AI upscaling"
+msgstr "KI-Hochskalierung"
+
+msgctxt "UI_MENU_OV_FMT_UPSCALE"
+msgid "%s %ux%u -> %ux%u"
+msgstr "%s %ux%u -> %ux%u"
+
+msgctxt "UI_MENU_OV_FMT_3D_PCT"
+msgid "3D %.0f%%"
+msgstr "3D %.0f%%"
+
+msgctxt "UI_MENU_OV_DEFAULT"
+msgid "default"
+msgstr "Standard"
+
+msgctxt "UI_MENU_OV_REQUESTED"
+msgid "requested"
+msgstr "angefordert"
+
 msgctxt "UI_LAUNCH_SUBTITLE"
 msgid "Static recompilation for PC"
 msgstr "Statische Rekompilierung für PC"
@@ -1946,8 +2730,8 @@ msgid "Back"
 msgstr "Zurück"
 
 msgctxt "UI_LAUNCH_FILES_READY"
-msgid "Game files ready (version 1.0.0 or 1.8.0)"
-msgstr "Spieldateien bereit (Version 1.0.0/1.8.0)"
+msgid "Game files ready (version 1.0.0, 1.8.0 or 1.9.0)"
+msgstr "Spieldateien bereit (Version 1.0.0/1.8.0/1.9.0)"
 
 msgctxt "UI_LAUNCH_FILES_MISSING"
 msgid "Game files not set up"
@@ -1956,16 +2740,6 @@ msgstr "Spieldateien nicht eingerichtet"
 msgctxt "UI_LAUNCH_FILES_FOLDER"
 msgid "Game folder"
 msgstr "Spielordner"
-
-msgctxt "UI_LAUNCH_FILES_HELP"
-msgid ""
-"The game does not come with the port: it needs your own copy of Mario Kart World 1.0.0 or 1.8.0, "
-"dumped from your console (the exefs and romfs folders). The setup checks its version, builds the "
-"game code on this computer and translates the shaders."
-msgstr ""
-"Das Spiel wird nicht mit dem Port mitgeliefert: Du brauchst deine eigene Kopie von Mario Kart "
-"World 1.0.0/1.8.0, von deiner Konsole gedumpt (die Ordner exefs und romfs). Die Einrichtung prüft "
-"die Version, baut den Spielcode auf diesem Computer und übersetzt die Shader."
 
 msgctxt "UI_LAUNCH_PICK_GAME_DIR"
 msgid "Choose game folder"
@@ -1997,6 +2771,16 @@ msgstr ""
 "Dieser Spielordner konnte nicht ausgewählt werden. Wähle unter Windows einen Ordner ohne "
 "Zeilenumbrüche, dessen vollständiger Pfad höchstens %d UTF-16-Einheiten lang ist, damit Platz für "
 "die Spieldateien bleibt."
+
+msgctxt "UI_LAUNCH_FILES_HELP"
+msgid ""
+"The game does not come with the port: it needs your own copy of Mario Kart World 1.0.0, 1.8.0 or "
+"1.9.0, dumped from your console (the exefs and romfs folders). The setup checks its version, "
+"builds the game code on this computer and translates the shaders."
+msgstr ""
+"Das Spiel wird nicht mit dem Port mitgeliefert: Du brauchst deine eigene Kopie von Mario Kart "
+"World 1.0.0/1.8.0/1.9.0, von deiner Konsole gedumpt (die Ordner exefs und romfs). Die Einrichtung "
+"prüft die Version, baut den Spielcode auf diesem Computer und übersetzt die Shader."
 
 msgctxt "UI_LAUNCH_NO_TOOLS"
 msgid "The setup tools are missing: the setup/ folder that comes with the program."
@@ -2065,9 +2849,11 @@ msgstr "%s ist verschlüsselt: das exefs des Spiels muss entschlüsselt sein"
 #. %s: the build id of the player's exefs/main (hexadecimal).
 msgctxt "UI_SETUP_ERR_VERSION"
 msgid ""
-"the game is not Mario Kart World 1.0.0 or 1.8.0 (build id %s): only those versions are supported"
+"the game is not Mario Kart World 1.0.0, 1.8.0 or 1.9.0 (build id %s): only those versions are "
+"supported"
 msgstr ""
-"das Spiel ist nicht Mario Kart World 1.0.0/1.8.0 (Build-ID %s): nur 1.0.0/1.8.0 wird unterstützt"
+"das Spiel ist nicht Mario Kart World 1.0.0/1.8.0/1.9.0 (Build-ID %s): nur 1.0.0/1.8.0/1.9.0 wird "
+"unterstützt"
 
 #. %s: how many files the player's RomFS has.
 msgctxt "UI_SETUP_ERR_ROMFS"
@@ -2360,6 +3146,23 @@ msgctxt "UI_GB_ERROR"
 msgid "GameBanana did not answer: %s"
 msgstr "GameBanana hat nicht geantwortet: %s"
 
+#. %s: the content ratings GameBanana marks the mod with (e.g. Sexual Themes).
+msgctxt "UI_GB_RATED"
+msgid "Content rating: %s"
+msgstr "Inhaltsbewertung: %s"
+
+msgctxt "UI_GB_MATURE"
+msgid "NSFW mods"
+msgstr "NSFW-Mods"
+
+msgctxt "UI_GB_MATURE_OBFUSCATE"
+msgid "Obfuscate"
+msgstr "Verschleiern"
+
+msgctxt "UI_GB_MATURE_SHOW"
+msgid "Show"
+msgstr "Zeigen"
+
 #. Under an installed mod that replaces the game's graphics settings archive (general_format).
 msgctxt "UI_MOD_WARN_GRAPHICS"
 msgid ""
@@ -2369,28 +3172,6 @@ msgstr ""
 "Ändert die Grafikeinstellungen des Spiels: Die eigenen Einstellungen des Ports (Auflösung, "
 "Qualität) wirken darüber, daher kann diese Mod weniger bewirken als auf der Konsole, schlechter "
 "aussehen oder Fehler verursachen"
-
-#. Under an installed mod that ships shaders (Shader/ files).
-msgctxt "UI_MOD_WARN_SHADERS"
-msgid ""
-"Replaces shaders: the port translates the game's shaders during the setup, so this mod may not "
-"show, or may break the picture"
-msgstr ""
-"Ersetzt Shader: Der Port übersetzt die Shader des Spiels bei der Einrichtung, daher wird diese "
-"Mod eventuell nicht angezeigt oder zerstört das Bild"
-
-#. Under a mod that changes the game's code (its .ips): the game code is built with it.
-msgctxt "UI_MOD_PLUGIN"
-msgid ""
-"Native plugin: runs its own program on your computer alongside the game. Enable it only if you "
-"trust where it comes from"
-msgstr ""
-"Natives Plugin: führt neben dem Spiel ein eigenes Programm auf deinem Computer aus. Aktiviere es "
-"nur, wenn du seiner Herkunft vertraust"
-
-msgctxt "UI_MOD_CODE_REBUILD"
-msgid "code: turning it on or off builds the game code again before you play (a few minutes)"
-msgstr "Code: Das Ein- oder Ausschalten erstellt den Spielcode vor dem Spielen neu (einige Minuten)"
 
 #. Above every mod install and import.
 msgctxt "UI_MOD_RISK"
@@ -2406,6 +3187,38 @@ msgstr ""
 msgctxt "UI_MOD_RISK_ACK"
 msgid "I understand"
 msgstr "Verstanden"
+
+#. Under a mod that changes the game's code (its .ips): the game code is built with it.
+msgctxt "UI_MOD_PLUGIN"
+msgid ""
+"Native plugin: runs its own program on your computer alongside the game. Enable it only if you "
+"trust where it comes from"
+msgstr ""
+"Natives Plugin: führt neben dem Spiel ein eigenes Programm auf deinem Computer aus. Aktiviere es "
+"nur, wenn du seiner Herkunft vertraust"
+
+#. A mod's button beside Delete: opens the options page its plugin draws (runtime/ui/launcher/mod_page.cpp).
+msgctxt "UI_MOD_OPTIONS"
+msgid "Options"
+msgstr "Optionen"
+
+#. The options page of a mod whose plugin has none for this system.
+msgctxt "UI_MOD_NO_OPTIONS"
+msgid "This mod has no options"
+msgstr "Diese Mod hat keine Optionen"
+
+msgctxt "UI_MOD_CODE_REBUILD"
+msgid "code: turning it on or off builds the game code again before you play (a few minutes)"
+msgstr "Code: Das Ein- oder Ausschalten erstellt den Spielcode vor dem Spielen neu (einige Minuten)"
+
+#. Under an installed mod that ships shaders (Shader/ files).
+msgctxt "UI_MOD_WARN_SHADERS"
+msgid ""
+"Replaces shaders: the port translates the game's shaders during the setup, so this mod may not "
+"show, or may break the picture"
+msgstr ""
+"Ersetzt Shader: Der Port übersetzt die Shader des Spiels bei der Einrichtung, daher wird diese "
+"Mod eventuell nicht angezeigt oder zerstört das Bild"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_UPDATE_FETCHING"
@@ -2439,16 +3252,6 @@ msgctxt "UI_LAUNCH_UPDATE_NOW"
 msgid "Update"
 msgstr "Aktualisieren"
 
-#. Opens the release's notes on GitHub.
-msgctxt "UI_LAUNCH_WHATS_NEW"
-msgid "What's new"
-msgstr "Neuigkeiten"
-
-#. After a failed download.
-msgctxt "UI_LAUNCH_RETRY"
-msgid "Try again"
-msgstr "Erneut versuchen"
-
 msgctxt "UI_LAUNCH_UPDATE_PREPARING"
 msgid "Setting up %s in the background. You can keep playing meanwhile."
 msgstr "%s wird im Hintergrund eingerichtet. Du kannst währenddessen weiterspielen."
@@ -2464,6 +3267,16 @@ msgstr "Damit neu starten"
 msgctxt "UI_LAUNCH_UPDATE_PREPARE_FAILED"
 msgid "It could not be set up in advance (%s): it will be set up when it starts."
 msgstr "Konnte nicht vorab eingerichtet werden (%s): Dies geschieht beim Start."
+
+#. Opens the release's notes on GitHub.
+msgctxt "UI_LAUNCH_WHATS_NEW"
+msgid "What's new"
+msgstr "Neuigkeiten"
+
+#. After a failed download.
+msgctxt "UI_LAUNCH_RETRY"
+msgid "Try again"
+msgstr "Erneut versuchen"
 
 #. The game files' state with the game version the setup installed.
 #. printf format: keep every %... conversion, in the same order.
@@ -2647,6 +3460,18 @@ msgctxt "UI_TOOLS_STEAM_RESTART"
 msgid "Added: restart Steam to see it"
 msgstr "Hinzugefügt: Starte Steam neu, um es zu sehen"
 
+#. After Add to Steam, when only some profiles could be updated.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_STEAM_PARTIAL"
+msgid "Updated %d of %d Steam profiles"
+msgstr "%d von %d Steam-Profilen aktualisiert"
+
+#. After Add to Steam, when only some profiles could be updated and Steam is running.
+#. printf format: keep every %... conversion, in the same order.
+msgctxt "UI_TOOLS_STEAM_PARTIAL_RESTART"
+msgid "Updated %d of %d Steam profiles. Restart Steam to see the shortcut."
+msgstr "%d von %d Steam-Profilen aktualisiert. Starte Steam neu, um die Verknüpfung zu sehen."
+
 #. Why Add to Steam failed.
 msgctxt "UI_TOOLS_STEAM_NONE"
 msgid "Steam is not installed for this user"
@@ -2672,6 +3497,11 @@ msgstr "Jetzt prüfen"
 msgctxt "UI_TOOLS_CHECKING"
 msgid "Checking for a new version..."
 msgstr "Suche nach einer neuen Version..."
+
+#. The manual update check found no newer version.
+msgctxt "UI_TOOLS_UPDATE_CURRENT"
+msgid "You're up to date."
+msgstr "Du bist auf dem neuesten Stand."
 
 #. Tools page row: %s is the version before the last update.
 #. printf format: keep every %... conversion, in the same order.
@@ -2784,13 +3614,15 @@ msgstr ""
 
 msgctxt "UI_MENU_DISCORD"
 msgid "Discord status"
-msgstr ""
+msgstr "Discord-Status"
 
 msgctxt "UI_MENU_DISCORD_DESC"
 msgid ""
 "While the game runs, your Discord profile shows that you are playing, for how long, and whether "
 "you are racing or in the menus. Your Discord friends see it too."
 msgstr ""
+"Solange das Spiel läuft, zeigt dein Discord-Profil, dass du spielst, wie lange und ob du gerade "
+"ein Rennen fährst oder in den Menüs bist. Deine Discord-Freunde sehen es ebenfalls."
 
 msgctxt "UI_LAUNCH_PLAYERS"
 msgid "Profiles"
@@ -2841,10 +3673,12 @@ msgid ""
 "not enough free space: the setup needs %s. Free some space, or choose \"Use it where it is\" for "
 "the RomFS, which needs no copy"
 msgstr ""
+"nicht genug freier Speicherplatz: Die Einrichtung benötigt %s. Gib Speicher frei oder wähle für "
+"das RomFS „Am aktuellen Ort verwenden“, das keine Kopie braucht"
 
 msgctxt "UI_MENU_START_SCREEN"
 msgid "Start screen"
-msgstr ""
+msgstr "Startbildschirm"
 
 msgctxt "UI_MENU_START_SCREEN_DESC"
 msgid ""
@@ -2852,10 +3686,13 @@ msgid ""
 "It still opens when the game files need setting up, after an error, or when you hold View / "
 "Select (Minus) at start."
 msgstr ""
+"„Automatisch“ überspringt ihn, wenn das Spiel aus Steams Big Picture oder dem Gaming-Modus "
+"startet, wie auf einer Konsole. Er öffnet sich trotzdem, wenn die Spieldateien eingerichtet "
+"werden müssen, nach einem Fehler oder wenn du beim Start View / Select (Minus) gedrückt hältst."
 
 msgctxt "UI_MENU_START_ALWAYS"
 msgid "Always"
-msgstr ""
+msgstr "Immer"
 
 msgctxt "UI_MENU_START_SKIP"
 msgid "Skip"
@@ -2866,7 +3703,7 @@ msgstr ""
 
 msgctxt "UI_LAUNCH_FILES_GONE"
 msgid "Game files not found"
-msgstr ""
+msgstr "Spieldateien nicht gefunden"
 
 #. printf format: keep every %... conversion, in the same order.
 msgctxt "UI_LAUNCH_FILES_GONE_HELP"
@@ -2874,18 +3711,21 @@ msgid ""
 "The setup left the game files at %s and they are not there now. If they are on a card or a drive, "
 "connect it; if you moved them, set the game up again below and pick where they are now."
 msgstr ""
+"Die Einrichtung hat die Spieldateien in %s abgelegt, aber sie sind jetzt nicht mehr dort. Falls "
+"sie auf einer Karte oder einem Laufwerk liegen, schließe es an; falls du sie verschoben hast, "
+"richte das Spiel unten erneut ein und wähle den neuen Speicherort."
 
 msgctxt "UI_LAUNCH_FOUND"
 msgid "Found on this device"
-msgstr ""
+msgstr "Auf diesem Gerät gefunden"
 
 msgctxt "UI_LAUNCH_FOUND_SEARCHING"
 msgid "Looking for your copy in the usual places..."
-msgstr ""
+msgstr "Suche deine Kopie an den üblichen Orten..."
 
 msgctxt "UI_LAUNCH_FOUND_FOLDER"
 msgid "folder"
-msgstr ""
+msgstr "Ordner"
 
 msgctxt "UI_LAUNCH_GPU_NONE"
 msgid "No graphics card here can run the game"
@@ -2942,242 +3782,611 @@ msgstr ""
 "nicht haben. Die Einrichtung kann schon jetzt laufen: Das Spiel startet, sobald der Treiber "
 "aktualisiert ist."
 
-#. A product name: keep it as Steam shows it in your language.
-msgctxt "UI_MENU_GROUP_RPT"
-msgid "Steam Remote Play Together"
-msgstr "Steam Remote Play Together"
+msgctxt "UI_BROWSE_USE"
+msgid "Use this folder"
+msgstr "Diesen Ordner verwenden"
 
-msgctxt "UI_MENU_RPT_INVITE"
-msgid "Invite friends"
-msgstr "Freunde einladen"
+msgctxt "UI_BROWSE_EMPTY"
+msgid "Nothing to choose in this folder"
+msgstr "In diesem Ordner gibt es nichts zur Auswahl"
 
-msgctxt "UI_MENU_RPT_INVITE_DESC"
+msgctxt "UI_BROWSE_UNREADABLE"
+msgid "This folder cannot be read"
+msgstr "Dieser Ordner kann nicht gelesen werden"
+
+#. The native start screen: the About page's title, in the header and where a page links to it
+msgctxt "UI_PAGE_ABOUT"
+msgid "About"
+msgstr "Info"
+
+#. A button that ends a page's work and goes back (the game files setup, once it has finished)
+msgctxt "UI_PAGE_DONE"
+msgid "Done"
+msgstr "Fertig"
+
+#. The first start's heading on the game files page, over the words that say what the setup needs
+msgctxt "UI_SETUP_WELCOME"
+msgid "Welcome"
+msgstr "Willkommen"
+
+#. The Profiles page: the button that changes a profile's name (it opens the on-screen keyboard)
+msgctxt "UI_PLAYER_RENAME"
+msgid "Rename"
+msgstr "Umbenennen"
+
+#. The About page: this is a fan project and has none of the game's files
+msgctxt "UI_ABOUT_NOT_AFFILIATED"
 msgid ""
-"Opens Remote Play Together in the Steam overlay. Friends who join see and hear the game; each "
-"one's controller, or keyboard, becomes the next free player."
+"A fan project, not affiliated with or endorsed by the makers of the game. It contains none of the "
+"game's files."
 msgstr ""
-"Öffnet Remote Play Together im Steam-Overlay. Freunde, die beitreten, sehen und hören das Spiel; "
-"der Controller oder die Tastatur jedes Einzelnen wird der nächste freie Spieler."
+"Ein Fanprojekt, das mit den Machern des Spiels nicht verbunden ist und von ihnen nicht "
+"unterstützt wird. Es enthält keine Dateien des Spiels."
 
-msgctxt "UI_MENU_RPT_LINK"
-msgid "Copy guest link"
-msgstr "Gastlink kopieren"
+#. The About page: the heading over the list of the licences of what the program is made of
+msgctxt "UI_ABOUT_LICENCES"
+msgid "Licences"
+msgstr "Lizenzen"
 
-msgctxt "UI_MENU_RPT_LINK_DESC"
+#. The About page: the button that opens the folder with the licence texts that come with the program
+msgctxt "UI_ABOUT_LICENCE_FILES"
+msgid "Open the licence texts"
+msgstr "Lizenztexte öffnen"
+
+#. The About page: the heading over who made what
+msgctxt "UI_ABOUT_CREDITS"
+msgid "Credits"
+msgstr "Mitwirkende"
+
+#. The About page: who made the recompilation this program is built on (the repository's own name stays as it is)
+msgctxt "UI_ABOUT_CREDIT_RECOMP"
 msgid ""
-"Copies a link that lets anyone join from a browser or the Steam Link app, without being your "
-"Steam friend."
+"Built on mkw-recomp, the static recompilation of Mario Kart World by Adria and its contributors "
+"(MIT)"
 msgstr ""
-"Kopiert einen Link, mit dem jeder über einen Browser oder die Steam-Link-App beitreten kann, auch "
-"ohne Steam-Freund zu sein."
+"Basiert auf mkw-recomp, der statischen Rekompilierung von Mario Kart World von Adria und seinen "
+"Mitwirkenden (MIT)"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_CONNECTED"
-msgid "%d connected"
-msgstr "%d verbunden"
+#. The About page: where the look of this start screen comes from
+msgctxt "UI_ABOUT_CREDIT_UI"
+msgid "The look of this screen: UI ported from MKWMP (MIT)"
+msgstr "Das Aussehen dieses Bildschirms: von MKWMP übernommene Oberfläche (MIT)"
 
-msgctxt "UI_MENU_RPT_NO_OVERLAY"
-msgid "no Steam overlay"
-msgstr "kein Steam-Overlay"
+#. The What's new page: opens the list of every release on the project's web page
+msgctxt "UI_WHATS_NEW_ALL"
+msgid "All releases"
+msgstr "Alle Versionen"
 
-msgctxt "UI_MENU_RPT_WAITING"
-msgid "waiting for Steam"
-msgstr "warte auf Steam"
+#. The What's new page: the mark on the card of the version in use (a small pill, keep it short)
+msgctxt "UI_WHATS_NEW_THIS"
+msgid "This version"
+msgstr "Diese Version"
 
-#. steam_appid and mkw.ini are a setting and a file name: keep them.
-msgctxt "UI_MENU_RPT_NEED_APPID"
-msgid "Needs steam_appid in mkw.ini"
-msgstr "Braucht steam_appid in mkw.ini"
+#. The What's new page: in place of a release's date, for a version that was never published (a build in testing)
+msgctxt "UI_WHATS_NEW_UNRELEASED"
+msgid "Not released"
+msgstr "Nicht veröffentlicht"
 
-msgctxt "UI_MENU_RPT_AT_START"
-msgid "Starts with the game"
-msgstr "Startet mit dem Spiel"
+#. The What's new page: the mark on a release published as a test version (a small pill, keep it short)
+msgctxt "UI_WHATS_NEW_PRERELEASE"
+msgid "Pre-release"
+msgstr "Vorabversion"
 
-msgctxt "UI_MENU_RPT_FAILED"
-msgid "Steam is not available: see the log"
-msgstr "Steam ist nicht verfügbar: siehe Log"
+#. The What's new page: beside a spinner while the release notes are fetched for the first time
+msgctxt "UI_WHATS_NEW_LOADING"
+msgid "Getting the release notes…"
+msgstr "Versionshinweise werden geladen…"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_JOINED"
-msgid "%s joined Remote Play Together"
-msgstr "%s ist Remote Play Together beigetreten"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_LEFT"
-msgid "%s left Remote Play Together"
-msgstr "%s hat Remote Play Together verlassen"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_PAD"
-msgid "A Remote Play guest's controller is player %d"
-msgstr "Der Controller eines Remote-Play-Gasts ist Spieler %d"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_KEYBOARD"
-msgid "%s plays on the keyboard as player %d"
-msgstr "%s spielt mit der Tastatur als Spieler %d"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_FULL"
-msgid "%s: no free player for the keyboard"
-msgstr "%s: kein freier Spieler für die Tastatur"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_FAILED"
-msgid "Remote Play Together is off: %s"
-msgstr "Remote Play Together ist aus: %s"
-
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_RPT_INVITE"
+#. The What's new page: no release notes could be read (offline, and none were kept from an earlier visit)
+msgctxt "UI_WHATS_NEW_EMPTY"
 msgid ""
-"%d players need a controller each: %d connected. Steam's invite list is open: once your friends' "
-"controllers are in, pick the mode again."
+"No release notes yet. They are fetched from the project's releases the next time this computer is "
+"online."
 msgstr ""
-"%d Spieler brauchen je einen Controller: %d verbunden. Die Einladungsliste von Steam ist offen: "
-"Sobald die Controller deiner Freunde da sind, wähle den Modus erneut."
+"Noch keine Versionshinweise. Sie werden aus den Veröffentlichungen des Projekts geladen, sobald "
+"dieser Computer das nächste Mal online ist."
 
-msgctxt "UI_NOTICE_RPT_NO_OVERLAY"
+#. The native Mods page: the filter that shows every installed mod (a small button, keep it short)
+msgctxt "UI_MODS_FILTER_ALL"
+msgid "All"
+msgstr "Alle"
+
+#. The native Mods page: the filter that shows the mods with a newer file (a small button)
+msgctxt "UI_MODS_FILTER_UPDATES"
+msgid "Updates"
+msgstr "Updates"
+
+#. The native Mods page: the list when the chosen filter shows no mod
+msgctxt "UI_MODS_FILTER_NONE"
+msgid "No mods here."
+msgstr "Hier sind keine Mods."
+
+#. The native Mods page: under the list and under a mod's switch
+msgctxt "UI_MODS_RESTART"
+msgid "Changes count the next time the game starts."
+msgstr "Änderungen gelten ab dem nächsten Spielstart."
+
+#. The native Mods page: the mark of a mod that is a theme of the new interface (beside "Code")
+msgctxt "UI_MODS_THEME"
+msgid "Theme"
+msgstr "Design"
+
+#. The native Mods page: under a theme mod's switch (on: it is the theme in use, applied at once)
+msgctxt "UI_MODS_THEME_NOW"
+msgid "Turned on, it is the interface's theme, at once."
+msgstr "Eingeschaltet ist es sofort das Design der Oberfläche."
+
+#. The native Mods page: the button on a mod's line that installs its newer file
+msgctxt "UI_MODS_UPDATE"
+msgid "Update"
+msgstr "Aktualisieren"
+
+#. The native Mods page: the mark of a mod that runs code or changes the game's code (a small pill)
+msgctxt "UI_MODS_CODE"
+msgid "Code"
+msgstr "Code"
+
+#. The native Mods page: the hint of the button that turns the focused mod on or off
+msgctxt "UI_MODS_HINT_TOGGLE"
+msgid "On / Off"
+msgstr "Ein / Aus"
+
+#. The native Mods page: the hint of the button that turns every mod off
+msgctxt "UI_MODS_ALL_OFF"
+msgid "Turn All Off"
+msgstr "Alle ausschalten"
+
+#. The native Mods page: the hint of the button that turns back on the mods Turn All Off turned off
+msgctxt "UI_MODS_ALL_ON"
+msgid "Turn All Back On"
+msgstr "Alle wieder einschalten"
+
+#. A mod's details: the label of its switch
+msgctxt "UI_MODS_ENABLED"
+msgid "Turned On"
+msgstr "Eingeschaltet"
+
+#. A mod's details: the heading over what it ships
+msgctxt "UI_MODS_ABOUT"
+msgid "About This Mod"
+msgstr "Über diese Mod"
+
+#. A mod's details: the row that says what the mod ships (game files, code)
+msgctxt "UI_MODS_CONTENTS"
+msgid "Contents"
+msgstr "Inhalt"
+
+#. The home's tile that opens the Mods page to find and install mods
+msgctxt "UI_HOME_GET_MODS"
+msgid "Get Mods"
+msgstr "Mods holen"
+
+#. The home: a mark on the Play and Game files tiles when the game can start (keep it short)
+msgctxt "UI_HOME_READY"
+msgid "Ready"
+msgstr "Bereit"
+
+#. The home: the Game files tile's mark when the files are missing or gone (keep it short)
+msgctxt "UI_HOME_ATTENTION"
+msgid "Needs attention"
+msgstr "Braucht Aufmerksamkeit"
+
+#. The home: the mark on the update's tile (keep it short)
+msgctxt "UI_HOME_NEW"
+msgid "New"
+msgstr "Neu"
+
+#. The home's dock: leaves fullscreen (the other state of Fullscreen)
+msgctxt "UI_HOME_WINDOW"
+msgid "Window"
+msgstr "Fenster"
+
+#. A notice under a mod's name when its code crashed in the start screen
+msgctxt "UI_SHELL_MOD_FAULT"
+msgid "This mod stopped working, so its pages were closed."
+msgstr "Dieser Mod funktioniert nicht mehr, deshalb wurden seine Seiten geschlossen."
+
+#. The Get Mods page's mod page: the heading over a mod's files
+msgctxt "UI_GB_FILES"
+msgid "Files"
+msgstr "Dateien"
+
+#. The Get Mods page's mod page: the heading over a mod's description
+msgctxt "UI_GB_DESCRIPTION"
+msgid "Description"
+msgstr "Beschreibung"
+
+#. The Get Mods page: the button to the previous page of mods, and the enlarged picture's
+msgctxt "UI_GB_PREV"
+msgid "Previous"
+msgstr "Zurück"
+
+#. The Get Mods page: the button to the next page of mods, and the enlarged picture's
+msgctxt "UI_GB_NEXT"
+msgid "Next"
+msgstr "Weiter"
+
+#. The Get Mods page: under a mature mod's pictures when they are blurred
+msgctxt "UI_GB_BLURRED"
+msgid "The pictures are blurred: GameBanana marks this mod as mature."
+msgstr "Die Bilder sind unscharf: GameBanana kennzeichnet diese Mod als nicht jugendfrei."
+
+#. The Get Mods page: the label of the order the mods are listed in
+msgctxt "UI_GB_SORT"
+msgid "Sort By"
+msgstr "Sortieren nach"
+
+#. The Get Mods page: the title of the card shown while a mod's file downloads
+msgctxt "UI_GB_DOWNLOADING"
+msgid "Downloading"
+msgstr "Wird heruntergeladen"
+
+#. The Get Mods page: the title of the card shown while a downloaded mod is put in the game
+msgctxt "UI_GB_INSTALLING"
+msgid "Installing the Mod"
+msgstr "Mod wird installiert"
+
+#. The Get Mods page: the notice when a mod was installed
+msgctxt "UI_GB_INSTALLED"
+msgid "Mod installed"
+msgstr "Mod installiert"
+
+#. The Get Mods page: the notice when a mod was not installed
+msgctxt "UI_GB_FAILED"
+msgid "The mod was not installed"
+msgstr "Die Mod wurde nicht installiert"
+
+#. The in-game overlay: the first tab, with the game's picture, Continue and Quit game
+msgctxt "UI_OVERLAY_GAME"
+msgid "Game"
+msgstr "Spiel"
+
+#. The in-game overlay's Game tab: the title on the tile that shows the game's picture; pressing it closes the overlay
+msgctxt "UI_OVERLAY_BACK_TO_GAME"
+msgid "Back to the Game"
+msgstr "Zurück zum Spiel"
+
+#. The in-game overlay's Game tab: the small mark on the tile with the game's picture (the game is running)
+msgctxt "UI_OVERLAY_IN_GAME"
+msgid "In game"
+msgstr "Im Spiel"
+
+#. The in-game overlay: the line under the question "Quit game", before the game closes
+msgctxt "UI_OVERLAY_QUIT_BODY"
+msgid "Progress since the last save is lost."
+msgstr "Der Fortschritt seit dem letzten Speichern geht verloren."
+
+#. The in-game overlay's Mods tab: over the list of mods, which cannot be changed while the game runs
+msgctxt "UI_OVERLAY_MODS_NOTE"
+msgid "Mods are turned on and off on the start screen."
+msgstr "Mods werden auf dem Startbildschirm ein- und ausgeschaltet."
+
+#. The in-game overlay's question "Quit game": the button that ends the game only, the start screen comes back
+msgctxt "UI_OVERLAY_CLOSE_GAME"
+msgid "Close game"
+msgstr "Spiel schließen"
+
+#. The same question: the button that ends everything, the game and the start screen (the whole program)
+msgctxt "UI_OVERLAY_QUIT_APP"
+msgid "Quit application"
+msgstr "Anwendung beenden"
+
+#. The in-game overlay: the line under the question "Restart game", before the game closes and starts again
+msgctxt "UI_OVERLAY_RESTART_BODY"
+msgid "Progress since the last save is lost. Settings that apply after a restart take effect."
+msgstr ""
+"Der Fortschritt seit dem letzten Speichern geht verloren. Einstellungen, die einen Neustart "
+"brauchen, werden wirksam."
+
+#. A card over the page when a mod's link could not be opened in the browser: its title, over the address
+msgctxt "UI_SHELL_URL_TITLE"
+msgid "Open this address in a browser"
+msgstr "Diese Adresse in einem Browser öffnen"
+
+#. The same card: the button that copies the address
+msgctxt "UI_SHELL_URL_COPY"
+msgid "Copy the address"
+msgstr "Adresse kopieren"
+
+#. The file explorer: the button that opens the folder above
+msgctxt "UI_EXPL_UP"
+msgid "Up"
+msgstr "Nach oben"
+
+#. The file explorer: the button that opens the path typed in the box beside it
+msgctxt "UI_EXPL_GO"
+msgid "Go"
+msgstr "Öffnen"
+
+#. The file explorer: the on-screen keyboard's title when a path is typed
+msgctxt "UI_EXPL_PATH_TITLE"
+msgid "Go to a folder"
+msgstr "Zu einem Ordner wechseln"
+
+#. The file explorer: the heading of the quick places at the left (home, Downloads, drives)
+msgctxt "UI_EXPL_PLACES"
+msgid "Places"
+msgstr "Orte"
+
+#. The file explorer: the list's column of names
+msgctxt "UI_EXPL_COL_NAME"
+msgid "Name"
+msgstr "Name"
+
+#. The file explorer: the list's column of the date a file last changed
+msgctxt "UI_EXPL_COL_MODIFIED"
+msgid "Modified"
+msgstr "Geändert"
+
+#. The file explorer: the list's column of sizes
+msgctxt "UI_EXPL_COL_SIZE"
+msgid "Size"
+msgstr "Größe"
+
+#. The file explorer: the button that shows the open folder in the system's own file manager (Windows Explorer, Dolphin, Files...)
+msgctxt "UI_EXPL_OPEN_SYSTEM"
+msgid "Open in file manager"
+msgstr "Im Dateimanager öffnen"
+
+#. The file explorer, a mod's files: a folder with nothing in it
+msgctxt "UI_EXPL_EMPTY_FOLDER"
+msgid "This folder is empty"
+msgstr "Dieser Ordner ist leer"
+
+#. The file explorer: nothing listed, %d hidden entries or files that cannot be picked here; Y is the controller button
+msgctxt "UI_EXPL_EMPTY_HIDDEN"
+msgid "%d items are hidden: Y shows them"
+msgstr "%d Einträge sind ausgeblendet: Y zeigt sie"
+
+#. The file explorer: a folder the system does not let the program list
+msgctxt "UI_EXPL_DENIED"
+msgid "You do not have permission to open this folder"
+msgstr "Du hast keine Berechtigung, diesen Ordner zu öffnen"
+
+#. The file explorer: the open folder was deleted or its drive taken out
+msgctxt "UI_EXPL_MISSING"
+msgid "This folder is not there any more"
+msgstr "Dieser Ordner existiert nicht mehr"
+
+#. The file explorer: a typed path that does not exist (%s: the path)
+msgctxt "UI_EXPL_NOT_FOUND"
+msgid "Not found: %s"
+msgstr "Nicht gefunden: %s"
+
+#. The file explorer: a folder with too many entries (%d: how many are listed)
+msgctxt "UI_EXPL_TRUNCATED"
+msgid "Only the first %d items are shown"
+msgstr "Nur die ersten %d Einträge werden angezeigt"
+
+#. The file explorer, when a folder is asked for and a file was pressed
+msgctxt "UI_EXPL_FOLDER_ONLY"
+msgid "Pick a folder: open it, then use this folder"
+msgstr "Wähle einen Ordner: öffne ihn und verwende dann diesen Ordner"
+
+#. The file explorer's places: the user's home folder
+msgctxt "UI_EXPL_HOME"
+msgid "Home"
+msgstr "Persönlicher Ordner"
+
+#. The file explorer's places: the Downloads folder
+msgctxt "UI_EXPL_DOWNLOADS"
+msgid "Downloads"
+msgstr "Downloads"
+
+#. The file explorer's places: the Desktop folder
+msgctxt "UI_EXPL_DESKTOP"
+msgid "Desktop"
+msgstr "Desktop"
+
+#. The file explorer's places: the Documents folder
+msgctxt "UI_EXPL_DOCUMENTS"
+msgid "Documents"
+msgstr "Dokumente"
+
+#. The file explorer's places: a Steam library's games folder
+msgctxt "UI_EXPL_STEAM"
+msgid "Steam library"
+msgstr "Steam-Bibliothek"
+
+#. The file explorer's places: the root of a Linux file system (/)
+msgctxt "UI_EXPL_ROOT"
+msgid "File system"
+msgstr "Dateisystem"
+
+#. The file explorer's places: every drive and card of the machine
+msgctxt "UI_EXPL_COMPUTER"
+msgid "This computer"
+msgstr "Dieser Computer"
+
+#. The file explorer's places: a drive without a name (%s: its letter, C:)
+msgctxt "UI_EXPL_DRIVE"
+msgid "Drive %s"
+msgstr "Laufwerk %s"
+
+#. The file explorer's places: an SD card or a USB drive without a name
+msgctxt "UI_EXPL_REMOVABLE"
+msgid "Removable drive"
+msgstr "Wechseldatenträger"
+
+#. The file explorer's places: a network drive (%s: its letter)
+msgctxt "UI_EXPL_NETWORK"
+msgid "Network drive %s"
+msgstr "Netzlaufwerk %s"
+
+#. The file explorer's places: a drive's free space (%s: 187.4 GB)
+msgctxt "UI_EXPL_FREE"
+msgid "%s free"
+msgstr "%s frei"
+
+#. The file explorer's hint bar: LB jumps to the places
+msgctxt "UI_EXPL_HINT_PLACES"
+msgid "Places"
+msgstr "Orte"
+
+#. The file explorer's hint bar: RB jumps to the list
+msgctxt "UI_EXPL_HINT_LIST"
+msgid "List"
+msgstr "Liste"
+
+#. The file explorer's hint bar: Y lists hidden files and files that cannot be picked
+msgctxt "UI_EXPL_HINT_ALL"
+msgid "Show all"
+msgstr "Alle anzeigen"
+
+#. The file explorer's hint bar: Y hides them again
+msgctxt "UI_EXPL_HINT_FEWER"
+msgid "Show fewer"
+msgstr "Weniger anzeigen"
+
+#. The file explorer's hint bar: X picks the open folder
+msgctxt "UI_EXPL_HINT_USE"
+msgid "Use folder"
+msgstr "Ordner verwenden"
+
+#. The file explorer's hint bar: Start opens the folder in the system's file manager
+msgctxt "UI_EXPL_HINT_SYSTEM"
+msgid "File manager"
+msgstr "Dateimanager"
+
+#. The file explorer's footer when a mod archive is picked
+msgctxt "UI_EXPL_NOTE_ZIP"
+msgid "A mod archive: a .zip, .rar or .7z file."
+msgstr "Ein Mod-Archiv: eine .zip-, .rar- oder .7z-Datei."
+
+#. The file explorer's footer when a mod folder is picked (romfs, exefs, plugin are folder names: not translated)
+msgctxt "UI_EXPL_NOTE_FOLDER"
+msgid "A mod's folder: the one with romfs, exefs or plugin inside."
+msgstr "Der Ordner eines Mods: der mit romfs, exefs oder plugin darin."
+
+#. The file explorer's footer when the player's copy of the game is picked (exefs, romfs: folder names)
+msgctxt "UI_EXPL_NOTE_GAME"
 msgid ""
-"The Steam overlay did not open: start the game from Steam, or send a guest link (menu > Game)."
+"A .nup or .nx file, or the folder that holds exefs and romfs. It is read where it is and sent "
+"nowhere."
 msgstr ""
-"Das Steam-Overlay ging nicht auf: Starte das Spiel über Steam oder schicke einen Gastlink (Menü > "
-"Spiel)."
+"Eine .nup- oder .nx-Datei oder der Ordner mit exefs und romfs. Sie wird dort gelesen, wo sie "
+"liegt, und nirgendwohin gesendet."
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_CHOICE"
-msgid "Local multiplayer for %d players: %d controllers connected. How do the other players join?"
-msgstr ""
-"Lokaler Mehrspieler für %d Spieler: %d Controller verbunden. Wie kommen die anderen Spieler dazu?"
+#. The file explorer's footer when a mod's files are shown
+msgctxt "UI_EXPL_NOTE_CONTENT"
+msgid "This mod's files, as they are on your disk."
+msgstr "Die Dateien dieses Mods, so wie sie auf deinem Datenträger liegen."
 
-msgctxt "UI_MENU_RPT_CHOICE_LOCAL"
-msgid "Local players (connect more controllers)"
-msgstr "Lokale Spieler (weitere Controller verbinden)"
+#. A mod's details: its version, as GameBanana gives it
+msgctxt "UI_MODS_VERSION"
+msgid "Version"
+msgstr "Version"
 
-msgctxt "UI_MENU_RPT_CHOICE_STEAM"
-msgid "Steam Remote Play Together (invite friends)"
-msgstr "Steam Remote Play Together (Freunde einladen)"
+#. A mod's details: its GameBanana category (Tracks, Karts...)
+msgctxt "UI_MODS_CATEGORY"
+msgid "Category"
+msgstr "Kategorie"
 
-msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
-msgid "Friend in a browser (copy a link)"
-msgstr "Freund im Browser (Link kopieren)"
+#. A mod's details: the GameBanana file that was installed
+msgctxt "UI_MODS_INSTALLED_FILE"
+msgid "Installed file"
+msgstr "Installierte Datei"
 
-msgctxt "UI_MENU_RPT_APPID"
-msgid "Steam App ID"
-msgstr "Steam-App-ID"
+#. A mod's details: the date it was installed
+msgctxt "UI_MODS_INSTALLED_ON"
+msgid "Installed on"
+msgstr "Installiert am"
 
-msgctxt "UI_MENU_RPT_APPID_DESC"
+#. A mod's details: how many people liked it on GameBanana
+msgctxt "UI_MODS_LIKES"
+msgid "Likes"
+msgstr "Likes"
+
+#. A mod's details: how many times it was downloaded from GameBanana
+msgctxt "UI_MODS_DOWNLOADS"
+msgid "Downloads"
+msgstr "Downloads"
+
+#. A mod's details: how many times its GameBanana page was seen
+msgctxt "UI_MODS_VIEWS"
+msgid "Views"
+msgstr "Aufrufe"
+
+#. Settings, General: which start screen and in-game menu are used
+msgctxt "UI_MENU_SHELL"
+msgid "Interface"
+msgstr "Oberfläche"
+
+msgctxt "UI_MENU_SHELL_DESC"
 msgid ""
-"The Steam game mkw runs as for Remote Play Together. Automatic: the game whose launch options "
-"start mkw (\"C:\\...\\mkw.exe\" %command%), so any Steam game you own with Remote Play Together "
-"works. Another number: steam_appid in mkw.ini. Takes effect at the next start."
+"Classic is the start screen and menu you know. New is a controller-first design, still a preview: "
+"try it and tell us what you think. Changes at once."
 msgstr ""
-"Das Steam-Spiel, als das mkw für Remote Play Together läuft. Automatisch: das Spiel, dessen "
-"Startoptionen mkw starten (\"C:\\...\\mkw.exe\" %command%), also jedes eigene Steam-Spiel mit "
-"Remote Play Together. Eine andere Nummer: steam_appid in mkw.ini. Gilt ab dem nächsten Start."
+"Klassisch ist der gewohnte Startbildschirm mit Menü. Neu ist ein für Controller gemachtes Design, "
+"noch eine Vorschau: Probiere es aus und sag uns, wie es dir gefällt. Gilt sofort."
 
-msgctxt "UI_MENU_RPT_APPID_OFF"
-msgid "Off"
-msgstr "Aus"
+msgctxt "UI_MENU_SHELL_CLASSIC"
+msgid "Classic"
+msgstr "Klassisch"
 
-msgctxt "UI_MENU_RPT_APPID_AUTO"
-msgid "Automatic (the game Steam started)"
-msgstr "Automatisch (das von Steam gestartete Spiel)"
+msgctxt "UI_MENU_SHELL_NATIVE"
+msgid "New (preview)"
+msgstr "Neu (Vorschau)"
 
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_MENU_RPT_APPID_CUSTOM"
-msgid "%s (mkw.ini)"
-msgstr "%s (mkw.ini)"
+#. Settings, General: the new interface's colours
+msgctxt "UI_MENU_UI_THEME"
+msgid "Theme"
+msgstr "Design"
 
-msgctxt "UI_MENU_RPT_APPID_ADD"
-msgid "Enter a Steam App ID"
-msgstr "Steam-App-ID eingeben"
-
-msgctxt "UI_MENU_RPT_APPID_ADD_DESC"
+msgctxt "UI_MENU_UI_THEME_DESC"
 msgid ""
-"Type the App ID of a Steam game you own that has Remote Play Together, with the keyboard's number "
-"keys (it is the number in the game's store address, store.steampowered.com/app/<number>/), then "
-"press Enter or A. mkw runs as that game from the next start, and the Steam App ID row above keeps "
-"it in its list (steam_appids in mkw.ini). Backspace deletes a digit."
+"The colours and shapes of the new interface. A mod can bring its own theme (theme.ini, or a "
+"Base16 theme.yaml)."
 msgstr ""
-"Gib mit den Zifferntasten der Tastatur die App-ID eines eigenen Steam-Spiels mit Remote Play "
-"Together ein (die Nummer in der Shop-Adresse des Spiels, store.steampowered.com/app/<number>/) "
-"und drücke Enter oder A. Ab dem nächsten Start läuft mkw als dieses Spiel, und die Zeile "
-"Steam-App-ID darüber behält es in ihrer Liste (steam_appids in mkw.ini). Rücktaste löscht eine "
-"Ziffer."
+"Farben und Formen der neuen Oberfläche. Ein Mod kann ein eigenes Design mitbringen (theme.ini "
+"oder eine Base16-theme.yaml)."
 
-msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
-msgid "type the number"
-msgstr "Nummer eingeben"
+msgctxt "UI_MENU_THEME_LIGHT"
+msgid "Light"
+msgstr "Hell"
 
-msgctxt "UI_NOTICE_STREAM_STARTING"
-msgid "Online play: making a link for your friend (Cloudflare)…"
-msgstr "Online-Spiel: Link für deinen Freund wird erstellt (Cloudflare)…"
+msgctxt "UI_MENU_THEME_DARK"
+msgid "Dark"
+msgstr "Dunkel"
 
-#. %s: the link (https://...trycloudflare.com)
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_STREAM_LINK"
+#. Settings, General: how strongly the new interface sets text apart from its background
+msgctxt "UI_MENU_UI_CONTRAST"
+msgid "Contrast"
+msgstr "Kontrast"
+
+msgctxt "UI_MENU_UI_CONTRAST_DESC"
+msgid "How strongly the new interface sets text and edges apart from the background."
+msgstr "Wie stark die neue Oberfläche Text und Kanten vom Hintergrund abhebt."
+
+msgctxt "UI_MENU_CONTRAST_LOW"
+msgid "Low"
+msgstr "Niedrig"
+
+msgctxt "UI_MENU_CONTRAST_NORMAL"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "UI_MENU_CONTRAST_HIGH"
+msgid "High"
+msgstr "Hoch"
+
+msgctxt "UI_MENU_CONTRAST_HIGHER"
+msgid "Higher"
+msgstr "Höher"
+
+#. The classic start screen's card that offers the new interface
+msgctxt "UI_LAUNCH_NEWUI_TITLE"
+msgid "Try the new interface"
+msgstr "Probiere die neue Oberfläche aus"
+
+msgctxt "UI_LAUNCH_NEWUI_BODY"
 msgid ""
-"Online play: link copied, send it to your friends (up to 3): %s. Once they have joined, pick "
-"local multiplayer again."
+"A new start screen and in-game menu, made for controllers. It is a preview: you can go back to "
+"this one at any time."
 msgstr ""
+"Ein neuer Startbildschirm und ein neues Spielmenü, für Controller gemacht. Es ist eine Vorschau: "
+"Du kannst jederzeit hierher zurück."
 
-msgctxt "UI_NOTICE_STREAM_JOINED"
-msgid "Your friend joined from their browser as a player."
-msgstr ""
-
-msgctxt "UI_NOTICE_STREAM_LEFT"
-msgid "Your friend left the browser stream."
-msgstr "Dein Freund hat den Browser-Stream verlassen."
-
-msgctxt "UI_NOTICE_STREAM_FULL"
-msgid "Your friend could not join: every player already has a controller."
-msgstr ""
-
-#. %s: why, in English
-#. printf format: keep every %... conversion, in the same order.
-msgctxt "UI_NOTICE_STREAM_FAILED"
-msgid "Online play is not available: %s."
-msgstr "Das Online-Spiel ist nicht verfügbar: %s."
-
-msgctxt "UI_MENU_GROUP_STREAM"
-msgid "Online play in a browser (Cloudflare)"
-msgstr "Online-Spiel im Browser (Cloudflare)"
-
-msgctxt "UI_MENU_STREAM_START"
-msgid "Start and copy the link"
-msgstr "Starten und Link kopieren"
-
-msgctxt "UI_MENU_STREAM_START_DESC"
-msgid ""
-"Streams the game to a friend's browser through a Cloudflare link, copied to the clipboard; their "
-"gamepad, keyboard or touch controls are the next player. Then pick local multiplayer. The first "
-"start downloads cloudflared (55 MB)."
-msgstr ""
-
-msgctxt "UI_MENU_STREAM_STOP"
-msgid "Stop"
-msgstr "Beenden"
-
-msgctxt "UI_MENU_STREAM_STOP_DESC"
-msgid "Ends the stream and its link: your friend is disconnected."
-msgstr "Beendet den Stream und seinen Link: dein Freund wird getrennt."
-
-msgctxt "UI_MENU_STREAM_OFF"
-msgid "off"
-msgstr "aus"
-
-msgctxt "UI_MENU_STREAM_STARTING"
-msgid "starting…"
-msgstr "startet…"
-
-msgctxt "UI_MENU_STREAM_READY"
-msgid "link ready"
-msgstr "Link bereit"
-
-msgctxt "UI_MENU_STREAM_PLAYING"
-msgid "friend connected"
-msgstr "Freund verbunden"
-
-msgctxt "UI_MENU_STREAM_FAILED"
-msgid "failed (see the log)"
-msgstr "fehlgeschlagen (siehe Protokoll)"
+msgctxt "UI_LAUNCH_NEWUI_TRY"
+msgid "Try it"
+msgstr "Ausprobieren"

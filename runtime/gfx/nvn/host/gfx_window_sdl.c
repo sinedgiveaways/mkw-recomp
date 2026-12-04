@@ -29,9 +29,10 @@
 
 static SDL_Window *g_win;
 static uint32_t g_ev_base;               // SDL_RegisterEvents: the user events below
-enum { EV_RUN, EV_SETTINGS, EV_CLOSE, EV_COUNT };
+enum { EV_RUN, EV_SETTINGS, EV_CLOSE, EV_TO_START, EV_RESTART, EV_COUNT };
 static PlatEvent g_video_ready;          // manual-reset: SDL video is up (or failed)
 static int g_video_ok;
+static char g_video_err[512];   // why not, for the player (cfg_video_failed)
 static PlatOnce g_thread_once = PLAT_ONCE_INIT;
 static uint32_t g_window_tid;            // the window thread, which runs the video calls
 static volatile int32_t g_density_milli = 1000;   // pixels per window unit, x1000
@@ -116,6 +117,16 @@ void gfx_window_request_close(void) {
     if (g_win) post(EV_CLOSE);
 }
 
+// Close game: the same end on the window thread, then the start screen again (gfx_present.c, main.c).
+void gfx_window_request_to_start(void) {
+    if (g_win) post(EV_TO_START);
+}
+
+// Restart game: the same end on the window thread, then the game again (gfx_present.c, main.c).
+void gfx_window_request_restart(void) {
+    if (g_win) post(EV_RESTART);
+}
+
 // ---- the display's refresh rate and size
 static void refresh_rate_update(void) {
     const SDL_DisplayMode *m = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(g_win));
@@ -173,6 +184,8 @@ static void handle(const SDL_Event *e) {
         return;
     }
     if (e->type == g_ev_base + EV_CLOSE) gfx_window_closed();
+    if (e->type == g_ev_base + EV_TO_START) gfx_window_closed_to_start();
+    if (e->type == g_ev_base + EV_RESTART) gfx_window_closed_restart();
     if (!g_win) return;
     input_sdl_event(e);
     menu_sdl_event(e);
@@ -250,10 +263,27 @@ static void window_main(void *arg) {
     const char *bg = cfg_get("MKW_BACKGROUND_WINDOW");
     SDL_SetHint(SDL_HINT_APP_ID, bg && strcmp(bg, "0") ? "mkw-recomp-run" : "mkw-recomp");
     SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0");
+    // A controller keeps working while another window has the focus. SDL drops joystick events for an unfocused
+    // window unless this hint is set, so a pad went dead as soon as the player alt-tabbed to a second screen (couch
+    // play with the game on a TV while the PC is used for something else). The keyboard and mouse stay gated on the
+    // focus in input.c, where ikb_foreground() decides; the gamepad is read whatever the focus says.
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    // SDL's HIDAPI driver joins a left and a right Joy-Con into one Pro-like pad (its default); MKW_JOYCON_COMBINE=0
+    // keeps them apart, each a mini-gamepad, so two players can share the pair (discord help, discussion #814).
+    const char *joycon = cfg_get("MKW_JOYCON_COMBINE");
+    if (joycon && !strcmp(joycon, "0")) SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_COMBINE_JOY_CONS, "0");
     const char *steam_drv = steam_video_driver();   // started by Steam on a Wayland desktop, SDR: XWayland
     if (steam_drv) SDL_SetHint(SDL_HINT_VIDEO_DRIVER, steam_drv);
     g_video_ok = SDL_Init(SDL_INIT_VIDEO);
-    if (!g_video_ok) rt_log("gfx: SDL video init failed (%s)", SDL_GetError());
+    if (!g_video_ok && steam_drv) {   // the driver asked for Steam's sake: without it, as if started from the desktop
+        rt_log("gfx: SDL's %s driver does not start (%s): SDL's own choice", steam_drv, SDL_GetError());
+        SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
+        g_video_ok = SDL_Init(SDL_INIT_VIDEO);
+    }
+    if (!g_video_ok) {
+        rt_log("gfx: SDL video init failed (%s)", SDL_GetError());
+        cfg_video_failed(SDL_GetError(), g_video_err, sizeof g_video_err);
+    }
     // SDL's Vulkan queries need its Vulkan loader, which a window would load at creation: the instance and the device
     // are made before the window.
     else if (!SDL_Vulkan_LoadLibrary(NULL)) {
@@ -284,6 +314,8 @@ static int video_up(void) {
     plat_once(&g_thread_once, video_start, NULL);
     return g_video_ok;
 }
+
+const char *gfx_window_failed(void) { return g_video_err[0] ? g_video_err : NULL; }
 
 int gfx_window_vk_extensions(const char **out, int max) {
     if (!video_up()) return 0;
@@ -362,17 +394,23 @@ void wsys_client_size(int *w, int *h) {
     if (g_win) SDL_GetWindowSizeInPixels(g_win, w, h);
 }
 
-int wsys_hdr(float *sdr_white, float *headroom) {
+int wsys_hdr(float *sdr_white, float *headroom) { return wsys_hdr_of(g_win, sdr_white, headroom); }
+
+int wsys_hdr_of(void *window, float *sdr_white, float *headroom) {
     *sdr_white = *headroom = 0;
-    if (!g_win) return -1;
-    SDL_PropertiesID p = SDL_GetWindowProperties(g_win);
+    SDL_Window *win = window;
+    if (!win) return -1;
+    SDL_PropertiesID p = SDL_GetWindowProperties(win);
     if (!p || !SDL_HasProperty(p, SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN)) return -1;
     // SDL's X11 driver sets the property but never to true (it cannot know). Inside gamescope (its Xwayland: Steam
     // Deck's game mode) that is unknown, so the surface's formats decide (gfx_hdr.c: HDR10 only with its HDR on); hdr5,
     // 12/11/2026, was "not in HDR" there. Elsewhere on X11 it stays SDR: a driver may list HDR10 on an SDR screen.
-    const char *drv = SDL_GetCurrentVideoDriver();
+    // MKW_HDR_FORCE=1 makes the same call anywhere: on a Wayland session whose display is in HDR but whose window SDL
+    // reports SDR, the window stayed SDR (Linux, 22/11/2026); with it, the surface's HDR10 format turns HDR on.
+    const char *drv = SDL_GetCurrentVideoDriver(), *force = cfg_get("MKW_HDR_FORCE");
     int gamescope = drv && !strcmp(drv, "x11") && SDL_getenv("GAMESCOPE_WAYLAND_DISPLAY");
-    if (!SDL_GetBooleanProperty(p, SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN, false)) return gamescope ? -1 : 0;
+    int forced = force && *force && strcmp(force, "0");
+    if (!SDL_GetBooleanProperty(p, SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN, false)) return gamescope || forced ? -1 : 0;
     *sdr_white = SDL_GetFloatProperty(p, SDL_PROP_WINDOW_SDR_WHITE_LEVEL_FLOAT, 0.0f);
     *headroom = SDL_GetFloatProperty(p, SDL_PROP_WINDOW_HDR_HEADROOM_FLOAT, 0.0f);
     return 1;

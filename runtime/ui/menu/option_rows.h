@@ -13,6 +13,8 @@
 #pragma once
 #include "imgui.h"
 
+#include "plugin/mkw_plugin.h"   // MkwSettingRow: the recorder below
+
 extern "C" {
 #include "ui_text.h"
 }
@@ -59,6 +61,7 @@ void opt_indent(bool on);
 // Page text that is not a row: a group heading in the accent colour, a wrapped paragraph (warn: the warning colour).
 void opt_group(UiTextId title);
 void opt_text(UiTextId text, bool warn = false);
+void opt_text(const char *text, bool warn = false);   // already formatted (a menu_text with its values put in)
 
 // The return value of every row: true when it changed the setting this frame.
 // inverted: the row shows "on" while the key is 0 (a setting whose key names the opposite).
@@ -76,14 +79,19 @@ bool opt_choice_list(const char *key, UiTextId label, const char *const *values,
 // A row that runs an action: true on A or a click. id: unique on the page and not a setting ("##copy_info"); value:
 // shown on the right ("" none).
 bool opt_button(const char *id, UiTextId label, UiTextId desc, const char *value = "");
-// A row that takes a number typed on the keyboard while it is selected (0-9 and the keypad's, Backspace deletes): buf
-// (cap bytes, digits only) is shown as the value, hint while it is empty. True on A, Enter or a click with digits in buf.
-bool opt_digits(const char *id, UiTextId label, UiTextId desc, char *buf, size_t cap, const char *hint);
+// The page is the start screen's, not the in-game menu's.
+bool opt_start_screen(void);
+// The same with its label as text (a controller's name).
+bool opt_button_text(const char *id, const char *label, UiTextId desc, const char *value = "");
 // A row that only shows something (a controller's battery): its label as text, value on the right and note under it.
 void opt_info(const char *id, const char *label, const char *value, UiTextId desc, const char *note = nullptr);
 // lo..hi in steps of step (left and right held for a second go ten times as fast); fmt formats the value ("%.0f %%").
 bool opt_slider(const char *key, UiTextId label, float lo, float hi, UiTextId desc, float step = 1,
                 const char *fmt = "%g");
+// The same with an automatic choice one step below lo (the setting "auto", shown as auto_name); right from it starts
+// at start (what automatic stands for now), left from lo goes back to it. Whole numbers only.
+bool opt_slider_auto(const char *key, UiTextId label, int lo, int hi, UiTextId desc, const char *fmt,
+                     const char *auto_name, int start);
 
 // Binding rows (remapping on the Controls tab): a label and three cells, each selectable on its own (left / right move between them).
 // opt_bind_header: the column titles above them. opt_bind_row: key is the setting's name without MKW_ (BIND_A; the
@@ -102,3 +110,24 @@ int opt_bind_row(const char *key, const char *label, UiTextId desc, const char *
 int opt_save_tick(int force);
 // A change made outside a row (Reset, F10): mkw.ini is written as after a row's change.
 void opt_save_soon(void);
+
+// ---- the recorder (plugin API 6: MkwPluginApi.settings_rows / settings_set, plugin/plugin_overlay.cpp)
+// Between opt_sink_begin and opt_sink_end the rows make no ImGui call: each one is reported to cb as an MkwSettingRow
+// (its strings valid during cb), and the row whose id is inject_id takes inject_value as the player's change would:
+// through the same write, and the row returns true so the tab's own follow-up runs (the Quality cascade, the
+// libraries' download, Undo). A paragraph (opt_text) right after a setting row is that row's note. The menu's own
+// per-frame state (the cursor, the description pane, opt_disable_next, opt_indent) is kept as it was. Present thread.
+struct OptSink {
+    MkwSettingFn cb;                        // NULL: nothing reported (a pass that only applies inject_value)
+    void *user;
+    uint32_t flags;                         // MKW_SETF_* added to every row (MKW_SETF_DIM)
+    const char *inject_id, *inject_value;   // NULL: no change
+    int result;                             // out: 0 no row has inject_id, 1 changed, 2 found (nothing to change),
+                                            // -1 refused (greyed out, or a value the row does not take)
+};
+void opt_sink_begin(OptSink *s);
+void opt_sink_end(void);
+bool opt_sinking(void);
+void opt_sink_refuse(void);         // the row just reported refuses the change after all (result -1)
+void opt_sink_abort(void);          // a pass left by a fault (longjmp): the menu's state back, no sink
+void opt_bind_capture(int cell);    // before opt_bind_row in a pass: that cell is capturing (-1 none)

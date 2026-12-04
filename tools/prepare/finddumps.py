@@ -6,8 +6,8 @@ desktop's portal. In Steam's Gaming Mode (gamescope, on a Steam Deck or Bazzite)
 controller could not pick the copy at all (issue #486 was a Deck set up in desktop mode). Listed here, each copy found
 is one button on the setup page.
 
-What counts: a .nup whose newest title is Mario Kart World (its table of contents: title id and version, as nup.py
-reads it), a .nx package (NXAR; its version is read by the setup), and a folder with exefs/main of a build
+What counts: a .nup of Mario Kart World with the version of its newest title (its table of contents: title ids and
+versions, as nup.py reads it), a .nx package (NXAR; its version is read by the setup), and a folder with exefs/main of a build
 recomp/versions.py knows beside a romfs/ folder. Where: the home folder's usual places (Downloads, Desktop,
 Documents, Games, EmuDeck's Emulation), Steam's Proton prefixes (compatdata/*/pfx/drive_c, where #486's copy was),
 removable media (/run/media, /media, /mnt: SteamOS mounts the SD card there) and on Windows the profile's folders and
@@ -34,7 +34,9 @@ sys.path.insert(0, str(ROOT / "recomp"))
 from versions import VERSIONS  # noqa: E402  (recomp/ on the path first)
 
 TITLE = 0x0400C3F00006E000  # Mario Kart World (nup.py pack --title)
-NUP_VERSIONS = {0: "1.0.0", 917504: "1.8.0"}  # a .nup table's title version (nup.py pack --version)
+# a .nup table's title version (nup.py pack --version), when its exefs/main is of no build recomp/versions.py knows:
+# the table does not always say (a 1.9.0 dump packed as one title, version 0, 03/12/2026)
+NUP_VERSIONS = {0: "1.0.0", 917504: "1.8.0", 983040: "1.9.0"}
 BUILDS = {v.main_build_id: v.name for v in VERSIONS}
 DEPTH = 4  # folders below a root: /run/media/deck/SD/Games/MKW.nup is 3
 MAX_FOUND = 16
@@ -42,8 +44,8 @@ SKIP = {"node_modules", "proc", "sys", "dev", "Windows", "$Recycle.Bin", "System
 
 
 def nup_version(path: Path) -> str | None:
-    """The version of a Mario Kart World .nup from its newest title, "?" for one not listed, None for another title or
-    not a package (the layout of tools/prepare/nup.py Nup)."""
+    """The version of a Mario Kart World .nup: the newest of the game's titles (the base game and its updates, as
+    tools/prepare/nup.py Nup layers them), "?" for one not listed, None for another game or not a package."""
     try:
         with open(path, "rb") as f:
             head = f.read(12)
@@ -57,16 +59,31 @@ def nup_version(path: Path) -> str | None:
             nt = struct.unpack_from("<I", th, 4)[0]
             if not 0 < nt < 64:
                 return None
-            f.seek(toc + 0x30 + (nt - 1) * 0x40)
-            rec = f.read(0x18)
+            recs = f.read(nt * 0x40)
     except OSError:
         return None
-    if len(rec) < 0x18:
+    if len(recs) < nt * 0x40:
         return None
-    tid, _, _, _, version = struct.unpack_from("<QIIII", rec)
-    if tid != TITLE:
+    # an update's id differs from the base game's in the low 12 bits only, a DLC's is higher: the lowest names the game
+    titles = [struct.unpack_from("<QIIII", recs, i * 0x40) for i in range(nt)]
+    game = min(t[0] & ~0xFFF for t in titles)
+    if game != TITLE:
         return None
-    return NUP_VERSIONS.get(version, "?")
+    return nup_main_version(path) or NUP_VERSIONS.get(max(t[4] for t in titles if t[0] & ~0xFFF == game), "?")
+
+
+def nup_main_version(path: Path) -> str | None:
+    """The version of the package's exefs/main by its build id (its NSO header), None when it cannot be read."""
+    sys.path.insert(0, str(ROOT / "tools/prepare"))
+    from nup import Nup  # noqa: PLC0415  (a package's ExeFS only: the plain scan never imports zstd)
+
+    try:
+        nup = Nup(path)
+        main = nup.files("exefs").get("main")
+        head = nup.read(main)[:0x48] if main else b""
+    except (OSError, ValueError, KeyError, struct.error):
+        return None
+    return BUILDS.get(head[0x40:0x48].hex()) if head[:4] == b"NSO0" else None
 
 
 def is_nx(path: Path) -> bool:

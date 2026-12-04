@@ -14,8 +14,11 @@
 // fps_auto.c's 3 or 4 below that in a race; auto_want), 60, 30, 20, 15, or game (the game's own choice, 1-2: the
 // console's, for A/B).
 #include <stdatomic.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+#include "vk_reflex_frame.h"
 #include "cfg.h"
 #include "hacks.h"
 #include "host.h"
@@ -28,32 +31,138 @@
 #define FRAME_HOST 0xfa0                          // patch page offset of host_frame_update (patches.c)
 #define SPEED_WINDOW_NS 5000000000ull
 
-static _Atomic uint64_t ticks;   // 60 Hz ticks since the first present
+static _Atomic uint64_t ticks;   // game time since the first present, in 60 Hz ticks whatever MKW_LOGIC_HZ is
+static uint32_t ticks_acc;       // 60 Hz ticks owed times the step rate, below it (the vsync thread alone writes it)
+static int ticks_hz;
+// Game steps of 1/MKW_LOGIC_HZ s since the first present: MKW_FPS=auto's game time (auto_interval). In 60 Hz ticks a
+// frame at 120 Hz interval 1 advanced 0 or 1 tick by turns, and fps_auto.c, taking 0 for its interval's 8.3 ms, saw
+// 25 ms of game time in each 16.7: no loss, so no up from a race at 0.83x on 10 ms frames.
+static _Atomic uint64_t steps;
 
 // MKW has no save-load point: the A/B blocks (MKW_AB, perf.c rt_ab) count from the phase MKW_SEQ_UNTIL waits for
 // (the race's start in tools/run/race.sh), so both halves measure the same scene.
 int64_t frame_step_world_us(void) { return seqwatch_since_us(); }
 
+// The A/B blocks' clock (perf.c rt_ab): frame_step_world_us when MKW_SEQ_UNTIL is set (our scripts), else from the
+// first frame of the first race. A player's run of a release has no MKW_SEQ_UNTIL: the world clock never started and
+// every frame was A, so MKW_AB=<s> with a switch at "ab" measured nothing (#590).
+int64_t frame_ab_clock_us(void) {
+    static int seq = -1;
+    static _Atomic uint64_t race_t0;
+    if (seq < 0) {
+        const char *u = cfg_get("MKW_SEQ_UNTIL");
+        seq = u && *u;
+    }
+    if (seq) return seqwatch_since_us();
+    uint64_t t0 = atomic_load_explicit(&race_t0, memory_order_acquire);
+    if (!t0) {
+        if (!race_scene_on()) return -1;
+        uint64_t none = 0, now = kern_now_ns();
+        atomic_compare_exchange_strong(&race_t0, &none, now);
+        t0 = atomic_load_explicit(&race_t0, memory_order_acquire);
+    }
+    return (int64_t)((kern_now_ns() - t0) / 1000);
+}
+
+// Game time in 60 Hz ticks whatever MKW_LOGIC_HZ is: the input script, the movie skip and the codec count in them
+// (lhz120, 19/11/2026: the script counted steps of 1/120 s and pressed A at half the game time, skipping the intro).
 uint64_t frame_step_ticks(void) { return atomic_load_explicit(&ticks, memory_order_relaxed); }
 
+// MKW_LOGIC_HZ (60 by default): the vsync thread ticks N times a second and each game step is 1/N s
+// (patches.c set logichz), so the game logic runs N steps a second instead of 60. 60 when unset or out of 30..480, and
+// when the game version has no logichz set (frame_logic_hz_60): ticks at N with steps of 1/60 would run it N/60 fast.
+// Also 60 where the game counts its inputs in 1/60 s frames: with MKW_LAN on, the whole run (the LAN game keeps its
+// consoles in step frame by frame), and in time trial (race_scene.c: the ghosts keep one input per frame).
+// MKW_LOGIC_HZ_TT=1 (a test, not a setting) keeps N in time trial too: its timer is the only one the race shows, so
+// it measures whether the race follows game time at N (ghosts saved then would not replay at 60).
+// Only from the environment, a test like MKW_LOGIC_HZ_TT: it is not finished (menus and races run N/60 fast, #817
+// #820 #887; the race can hang at 120), so the menu has no row for it and a value an earlier version's menu wrote to
+// mkw.ini (0.1.16-0.1.18) is ignored.
+static int hz, hz_tt;
+
+void frame_logic_hz_60(void) { hz = 60; }
+void frame_logic_hz_reread(void) { hz = 0; }
+
+int frame_logic_hz(void) {
+    if (!hz) {
+        const char *v = cfg_get("MKW_LOGIC_HZ");
+        if (v && !cfg_from_env("MKW_LOGIC_HZ")) {
+            if (atoi(v) != 60)
+                rt_log("game: logic_hz = %s in mkw.ini ignored: 60 Hz (the other rates are not finished)", v);
+            v = NULL;
+        }
+        int n = v ? atoi(v) : 60;
+        hz = n >= 30 && n <= 480 ? n : 60;
+        hz_tt = rt_knob("LOGIC_HZ_TT", "0");   // a test switch, not a menu setting: no row in the settings table
+        if (hz != 60 && cfg_bool("MKW_LAN")) {
+            rt_log("game: MKW_LOGIC_HZ=%d with MKW_LAN on: 60 Hz, as the LAN game counts in 1/60 s frames", hz);
+            hz = 60;
+        }
+    }
+    return hz != 60 && !hz_tt && race_scene_time_trial() ? 60 : hz;
+}
+
+// The rate MKW_LOGIC_HZ set at start, time trial or not (core/hacks/lock.c reports it: it cannot change live)
+int frame_logic_hz_set(void) {
+    frame_logic_hz();
+    return hz;
+}
+
+// MKW_FPS in effect: "auto" while a plugin holds the hacks' lock (core/hacks/lock.c, plugin API 7), whatever mkw.ini,
+// the environment or the menu says. A fixed rate the PC does not hold runs the race in slow motion, since each frame
+// advances its interval and no more (#442, #446: 60 forced on 20-25 ms frames); in a session the plugin keeps fair
+// that player falls behind the others, while auto keeps 1.00x down to 15 fps. Logged when the lock overrides a value.
+static const char *fps_setting(void) {
+    const char *v = cfg_value("MKW_FPS");
+    static int told;
+    int over = hacks_locked() && strcmp(v, "auto");
+    if (over != told) {
+        told = over;
+        rt_log("game: frame rate %s (MKW_FPS %s)", over ? "automatic while a plugin holds the hacks' lock" : "as set",
+               v);
+    }
+    return hacks_locked() ? "auto" : v;
+}
+
 // Game speed, for tools/run/summary.py: game seconds per real second over each window, and how often the interval
-// changed. Below 1 the game runs in slow motion.
-static struct { uint64_t t0; uint32_t clock0; unsigned frames, changes; int interval; } sp;
+// changed. Below 1 the game runs in slow motion. With MKW_AB, each line ends with the sums of each side in races since
+// the start (real and game seconds, seconds at 30 fps or slower), for tools/run/ab.py: two decimals cannot tell 0.9989x
+// from 0.9998x, and the 5 s windows straddle the blocks (fal-219-2, 26/11/2026)
+static struct { uint64_t t0, prev; uint32_t clock0, clock_prev; unsigned frames, changes; int interval; } sp;
+static struct { double real, game, slow; } sp_ab[2];
 
 static void speed_note(int interval) {
+    static int ab = -1;
+    if (ab < 0) {
+        const char *e = cfg_get("MKW_AB");
+        ab = e && *e && atof(e) > 0;
+    }
     uint64_t now = kern_now_ns(), at = rt_main_addr(rt_version()->game_clock);
     if (!at) return;
     uint32_t clock = *(const volatile uint32_t *)(uintptr_t)at;
+    int n = frame_logic_hz();
     if (!sp.t0) {
-        sp.t0 = now, sp.clock0 = clock, sp.interval = interval;
+        sp.t0 = sp.prev = now, sp.clock0 = sp.clock_prev = clock, sp.interval = interval;
         return;
     }
     sp.frames++;
     if (interval != sp.interval) sp.changes++, sp.interval = interval;
+    if (ab && race_scene_on() && frame_ab_clock_us() >= 0) {
+        int b = rt_ab();
+        double dt = (double)(now - sp.prev) / 1e9;
+        sp_ab[b].real += dt, sp_ab[b].game += (double)(uint32_t)(clock - sp.clock_prev) / n;
+        if (interval * 60 >= 2 * n) sp_ab[b].slow += dt;
+    }
+    sp.prev = now, sp.clock_prev = clock;
     if (now - sp.t0 < SPEED_WINDOW_NS) return;
     double real = (double)(now - sp.t0) / 1e9;
-    rt_log("game: speed %.2fx over %.1f s (%u frames, %u interval changes, MKW_FPS %s)",
-           (double)(clock - sp.clock0) / 60.0 / real, real, sp.frames, sp.changes, cfg_value("MKW_FPS"));
+    char sides[256] = "";   // 6 numbers of up to 20 characters past 75 of text
+    if (ab && sp_ab[0].real + sp_ab[1].real > 0)
+        snprintf(sides, sizeof sides,
+                 "; in races A %.3f s game %.3f s at 30 or slower %.3f s, B %.3f s game %.3f s at 30 or slower %.3f s",
+                 sp_ab[0].real, sp_ab[0].game, sp_ab[0].slow, sp_ab[1].real, sp_ab[1].game, sp_ab[1].slow);
+    rt_log("game: speed %.2fx over %.1f s (%u frames, %u interval changes, MKW_FPS %s)%s",
+           (double)(clock - sp.clock0) / n / real, real, sp.frames, sp.changes, fps_setting(), sides);
     sp.t0 = now, sp.clock0 = clock, sp.frames = sp.changes = 0;
 }
 
@@ -64,7 +173,13 @@ int frame_present_interval(void) { return atomic_load_explicit(&last_interval, m
 void frame_step_present(uint64_t display_ns, int interval) {
     (void)display_ns;
     atomic_store_explicit(&last_interval, interval > 0 ? interval : 1, memory_order_relaxed);
-    atomic_fetch_add_explicit(&ticks, interval > 0 ? (uint64_t)interval : 1, memory_order_relaxed);
+    // interval steps of 1/N s in 60 Hz ticks; N changes on entering or leaving time trial, so the remainder restarts
+    uint32_t n = (uint32_t)frame_logic_hz();
+    if ((int)n != ticks_hz) ticks_hz = (int)n, ticks_acc = 0;
+    ticks_acc += 60u * (interval > 0 ? (uint32_t)interval : 1u);
+    atomic_fetch_add_explicit(&steps, interval > 0 ? (uint64_t)interval : 1u, memory_order_relaxed);
+    atomic_fetch_add_explicit(&ticks, ticks_acc / n, memory_order_relaxed);
+    ticks_acc %= n;
     speed_note(interval);
 }
 
@@ -89,10 +204,11 @@ static void frame_trace(uint64_t obj, uint64_t t0) {
     prev = now;
 }
 
-static int fixed_interval(const char *fps) {
+// The interval counts vsync ticks of MKW_LOGIC_HZ (n): MKW_FPS's rates are n/fps ticks (120 Hz: 30 fps is 4)
+static int fixed_interval(const char *fps, int n) {
     static const struct { const char *name; int iv; } t[] = {{"60", 1}, {"30", 2}, {"20", 3}, {"15", 4}};
     for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++)
-        if (!strcmp(fps, t[i].name)) return t[i].iv;
+        if (!strcmp(fps, t[i].name)) return (t[i].iv * n + 30) / 60;
     return 0;
 }
 
@@ -102,13 +218,42 @@ static int auto_interval(uint64_t obj) {
     static FpsAuto a;
     static int ready;
     static uint64_t last;   // when the last frame began: the real period, which the game's measure can fall short of
-    if (!ready) fps_auto_reset(&a), ready = 1;
-    uint64_t now = kern_now_ns();
+    static uint64_t last_steps;   // the game's steps then: the game time the last frame advanced (its present interval)
+    int n = frame_logic_hz();   // its ticks: back to 60 in time trial starts it over
+    if (!ready || a.hz != n) fps_auto_reset(&a), a.hz = n, ready = 1;
+    // MKW_FPS_AUTO_LOSS: 1 (default) an up needs game time lost (fps_auto.c), 0 the median alone as before, ab the
+    // median alone in MKW_AB's A blocks, for an A/B inside one run. There each block starts the controller over at
+    // interval 1: carried over, an up of A's (held until a 2 s median fits the faster interval with 15 % to spare) would
+    // decide B's block too
+    static int loss_mode = -1, side = -1;
+    if (loss_mode < 0) {
+        const char *e = cfg_get("MKW_FPS_AUTO_LOSS");
+        loss_mode = rt_knob("FPS_AUTO_LOSS", "1");
+        if (e && *e && strcmp(e, "0") && strcmp(e, "1") && strcmp(e, "ab"))
+            rt_log("game: MKW_FPS_AUTO_LOSS=%s is not 0, 1 or ab: 1", e), loss_mode = 1;
+        if (loss_mode != 1)
+            rt_log("game: auto moves up on the median alone%s (MKW_FPS_AUTO_LOSS)", loss_mode ? " in the A blocks" : "");
+    }
+    int ab = loss_mode == 2, b = ab && rt_ab();
+    if (ab && b != side) {
+        if (side >= 0) {
+            if (a.iv != 1)
+                rt_log("game: auto interval %d -> 1 (an %s block: the controller starts over)", a.iv, b ? "B" : "A");
+            fps_auto_reset(&a), a.hz = n;
+        }
+        side = b;
+    }
+    a.median_up = !RT_KNOB_ON(loss_mode);
+    fps_auto_cap(&a, race_scene_on() ? 0 : OUT_OF_RACE_MAX * n / 60);   // 20 and 15 only in a race (host_frame_update)
+    uint64_t now = kern_now_ns(), t = atomic_load_explicit(&steps, memory_order_relaxed);
     double ms = (double)*(const int64_t *)(uintptr_t)(obj + FRAME_MEASURED) * RT_TICK_NS / 1e6;
-    double real = last ? (now - last) / 1e6 / turbo_speed() : 0;
-    last = now;
-    int prev = a.iv, iv = fps_auto_step(&a, ms, real);
-    if (iv != prev) rt_log("game: auto interval %d -> %d (frame %.1f ms, real %.1f ms)", prev, iv, ms, real);
+    double real = last ? (now - last) / 1e6 / turbo_speed() : 0, game = last ? (t - last_steps) * 1000.0 / n : -1;
+    last = now, last_steps = t;
+    double lost = a.lost;   // game time lost up to the frame before (fps_auto.c): what an up answers
+    int prev = a.iv, iv = fps_auto_step(&a, ms, real, game);
+    if (iv != prev)
+        rt_log("game: auto interval %d -> %d (frame %.1f ms, real %.1f ms, game time lost %.0f ms%s)", prev, iv, ms,
+               real, lost, !ab ? "" : b ? "; B" : "; A");
     return iv;
 }
 
@@ -119,9 +264,11 @@ static int auto_interval(uint64_t obj) {
 // at 2 and the race ran at 0.75-0.83x (Radeon 660M, 36 ms frames), so there the controller's 3 or 4 (only in a race).
 // Frame generation keeps the controller's whole interval: its factor follows the game's interval (vk_framegen.c fits),
 // which would change from one frame to the next.
+// At MKW_LOGIC_HZ other than 60 the game's own choice is wrong: it compares its frame with 1/60 s, so a 12 ms frame
+// got interval 1 at 120 Hz, 1/120 s of game time, and the game ran at half speed; the controller's interval always.
 static int auto_want(uint64_t obj) {
     int iv = auto_interval(obj);
-    if (strcmp(cfg_value("MKW_FRAMEGEN"), "off")) return iv;
+    if (strcmp(cfg_value("MKW_FRAMEGEN"), "off") || frame_logic_hz() != 60) return iv;
     return iv > OUT_OF_RACE_MAX && race_scene_on() ? iv : 0;
 }
 
@@ -130,7 +277,7 @@ static int auto_want(uint64_t obj) {
 static void host_frame_update(Cpu *c) {
     static int saved = -1;
     uint32_t *fixed = (uint32_t *)(uintptr_t)(c->x[0] + FRAME_FIXED);
-    const char *fps = cfg_value("MKW_FPS");
+    const char *fps = fps_setting();   // auto while a plugin holds the hacks' lock
     // A full-screen movie (a cup opening) goes at the game's own choice, 60 or 30 as on the console, whatever MKW_FPS
     // says: at 15 it played at 15 and its skip (core/hacks/skip.c, presses counted in 60 Hz ticks) never landed
     // (gp15a, vis2: "no end of the movie after 600 ticks"; Adrià 15/11/2026: "el vídeo no se salta y se ve laggeado")
@@ -141,18 +288,20 @@ static void host_frame_update(Cpu *c) {
     if (movie != was_movie) rt_log("game: %s", movie ? "a movie plays: the game picks the interval" : "movie over");
     if (opening != was_opening) rt_log("game: %s", opening ? "a cup opening: interval 1" : "cup opening over");
     was_movie = movie, was_opening = opening;
-    int want = opening                       ? 1
-             : movie || !strcmp(fps, "game") ? 0
+    // At n Hz a cup opening goes at n / 60 (the console's 1), and a movie or MKW_FPS=game at auto's (auto_want)
+    int n = frame_logic_hz();
+    int want = opening                       ? (n + 59) / 60
+             : movie || !strcmp(fps, "game") ? (n != 60 ? auto_want(c->x[0]) : 0)
              : !strcmp(fps, "auto")          ? auto_want(c->x[0])
-                                             : fixed_interval(fps);
+                                             : fixed_interval(fps, n);
     // 20 and 15 only in a race (race_scene.c): menus and loads go at 30 at most, as on the console (Adrià 15/11/2026);
     // a menu counting in 1/60 s steps risks at 3 or 4 what the cup opening showed
     static int was_capped;
-    int capped = want > OUT_OF_RACE_MAX && !race_scene_on();
+    int cap = OUT_OF_RACE_MAX * n / 60, capped = want > cap && !race_scene_on();
     if (capped != was_capped)
-        rt_log("game: interval %d %s", want, capped ? "capped at 2 (out of a race)" : "no longer capped");
+        rt_log("game: interval %d %s %d (out of a race)", want, capped ? "capped at" : "no longer capped at", cap);
     was_capped = capped;
-    if (capped) want = OUT_OF_RACE_MAX;
+    if (capped) want = cap;
     if (want) {
         if (saved < 0) {
             saved = (int)*fixed;
@@ -165,10 +314,13 @@ static void host_frame_update(Cpu *c) {
         saved = -1;
         rt_log("game: present interval chosen by the game again (MKW_FPS %s)", fps);
     }
-    uint64_t obj = c->x[0], t0 = kern_now_ns();
+    uint64_t obj = c->x[0];
+    vk_rfx_frame_start(vk_be_next_frame_id());   // NVIDIA Reflex: its sleep, then the simulation starts (vk_reflex_frame.c)
+    uint64_t t0 = kern_now_ns();
     lat_mark("frame update start");
     rt_call(c, rt_main_addr(rt_version()->frame_update), 1, obj);
     lat_mark("frame update end");
+    vk_rfx_frame_end();
     frame_trace(obj, t0);
 }
 

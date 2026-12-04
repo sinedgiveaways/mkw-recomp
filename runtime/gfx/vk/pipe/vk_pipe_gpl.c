@@ -46,10 +46,14 @@ double ms_since(uint64_t t0) { return (double)(pipe_qpc() - t0) / 1e6; }
 
 VkPipelineLayout half_layout(Layout *l, int h) {
     if (l->half[h]) return l->half[h];
-    VkDescriptorSetLayout sets[2] = {h ? VK_NULL_HANDLE : l->set, h ? l->set1 : VK_NULL_HANDLE};
+    VkDescriptorSetLayout sets[3] = {h ? VK_NULL_HANDLE : l->set, h ? l->set1 : VK_NULL_HANDLE, VK_NULL_HANDLE}, unused;
+    if (l->bl >= 2) sets[2] = vk_bl_set_layout(&unused);   // as the whole layout's (layout_pair)
+    VkPushConstantRange pc = {l->pc_stages, 0, MESH_PC_BYTES};   // as the whole layout's (layout_pair)
     VkPipelineLayoutCreateInfo pi = {.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
-                                     .flags = VK_PIPELINE_LAYOUT_CREATE_INDEPENDENT_SETS_BIT_EXT, .setLayoutCount = 2,
-                                     .pSetLayouts = sets};
+                                     .flags = VK_PIPELINE_LAYOUT_CREATE_INDEPENDENT_SETS_BIT_EXT,
+                                     .setLayoutCount = l->bl >= 2 ? 3 : 2,
+                                     .pSetLayouts = sets, .pushConstantRangeCount = l->pc_stages ? 1 : 0,
+                                     .pPushConstantRanges = &pc};
     if (vkCreatePipelineLayout(P.device, &pi, NULL, &l->half[h]) != VK_SUCCESS) l->half[h] = VK_NULL_HANDLE;
     return l->half[h];
 }
@@ -77,7 +81,8 @@ static VkPipeline lib_create(int kind, const VkPipeState *s, const GKey *k, VkPi
                                                  .topology = class_base[k->topo_class]};
     VkPipelineViewportDepthClipControlCreateInfoEXT clip = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_DEPTH_CLIP_CONTROL_CREATE_INFO_EXT,
                                                             .negativeOneToOne = k->minus_w};
-    VkPipelineViewportStateCreateInfo vp = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO, .pNext = &clip};
+    VkPipelineViewportStateCreateInfo vp = {.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+                                            .pNext = depth_clip_next(&clip)};
     VkPipelineRasterizationProvokingVertexStateCreateInfoEXT pvs = {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_PROVOKING_VERTEX_STATE_CREATE_INFO_EXT,
         .provokingVertexMode = VK_PROVOKING_VERTEX_MODE_LAST_VERTEX_EXT};
@@ -113,6 +118,7 @@ static VkPipeline lib_create(int kind, const VkPipeState *s, const GKey *k, VkPi
         sw = vw;
         if (pk->missing && (patched = spirv_add_outputs(vcode, vw, pk->missing, pk->fin, &n2))) vcode = patched, vw = n2;
         else if (pk->missing) LOG_ONCE("vk_pipeline: cannot add missing vertex outputs (mask %#x)", pk->missing);
+        if (depth_convert(pk->minus_w, s->vs, &vcode, &vw, &patched) < 0) goto out;
         if (!(m = make_module(vcode, vw))) goto out;
         st.stage = VK_SHADER_STAGE_VERTEX_BIT, st.module = m;
         pin_subgroup32(&st, &rq, scode, sw);
@@ -225,6 +231,7 @@ VkPipeline lib_build(Lib *b, int kind, const VkPipeState *s, const GKey *k, Layo
         uint64_t t0 = pipe_qpc();
         pipe = lib_create(kind, s, k, lay, b->key);
         double ms = ms_since(t0);
+        pairs_build_returned();
         plat_mutex_lock(&P.lock);
         P.g.lib_n[kind]++, P.g.lib_ms[kind] += ms;
         if (ms > P.g.lib_max[kind]) P.g.lib_max[kind] = ms;
@@ -233,6 +240,17 @@ VkPipeline lib_build(Lib *b, int kind, const VkPipeState *s, const GKey *k, Layo
     b->pipe = pipe, b->building = 0;
     plat_cond_broadcast(&done_cv);
     return pipe;
+}
+
+// Removes b (building, no job queued) and wakes whoever waited on it. Caller holds P.lock.
+void lib_drop(Lib *b) {
+    for (Lib **pp = &libs[b->hash % LIB_BUCKETS]; *pp; pp = &(*pp)->next)
+        if (*pp == b) {
+            *pp = b->next;
+            break;
+        }
+    free(b);
+    plat_cond_broadcast(&done_cv);
 }
 
 // Takes b's queued job out of the queue: b stays building, for whoever builds the job. Caller holds P.lock.

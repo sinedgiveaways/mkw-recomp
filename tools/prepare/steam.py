@@ -16,7 +16,8 @@ which "icon" names. With --art, the start screen's own drawing of them in its lo
 the waving chequered flag or the player's splash.png, the logo, the title) instead. An image already there is kept
 unless it is the one this script wrote last (<appid>_mkw-recomp.txt): the player's own (SteamGridDB's) stays.
 
-Prints one line for the start screen: "done <users> <running 0|1>", or "error <code> <detail>" (code: nosteam, io).
+Prints one line for the start screen: "done <updated> <running 0|1> [<skipped>]", or "error <code> <detail>" (nosteam,
+io) if no shortcut was added. The skipped count is present when some profiles could not be updated.
 
 Usage: python tools/prepare/steam.py add --name "Mario Kart World" --exe <program> --dir <its folder> [--art DIR]
 """
@@ -78,12 +79,12 @@ def read_map(b: bytes, i: int) -> tuple[dict, int]:
     while b[i] != 0x08:
         t, i = b[i], i + 1
         end = b.index(0, i)
-        key, i = b[i:end].decode("utf-8", "replace"), end + 1
+        key, i = b[i:end].decode("utf-8"), end + 1
         if t == 0x00:
             out[key], i = read_map(b, i)
         elif t == 0x01:
             end = b.index(0, i)
-            out[key], i = b[i:end].decode("utf-8", "replace"), end + 1
+            out[key], i = b[i:end].decode("utf-8"), end + 1
         elif t == 0x02:
             out[key], i = struct.unpack_from("<i", b, i)[0], i + 4
         elif t == 0x07:
@@ -185,9 +186,14 @@ def write_new(path: Path, data: bytes) -> None:
 def add(vdf: Path, name: str, exe: str, start_dir: str, icon_path: str = "") -> None:
     try:
         root = read_map(vdf.read_bytes(), 0)[0] if vdf.is_file() and vdf.stat().st_size else {}
-    except (IndexError, struct.error) as e:
+    except (IndexError, struct.error, UnicodeDecodeError) as e:
         raise ValueError(f"{vdf.name} contains incomplete or invalid Steam shortcut data") from e
-    rows = list(root.get("shortcuts", {}).values())
+    shortcuts = root.get("shortcuts", {})
+    if root.keys() - {"shortcuts"} or not isinstance(shortcuts, dict) or any(
+        not isinstance(row, dict) for row in shortcuts.values()
+    ):
+        raise ValueError(f"{vdf.name} contains incomplete or invalid Steam shortcut data")
+    rows = list(shortcuts.values())
     quoted = f'"{exe}"'
     grid = vdf.parent / "grid"
 
@@ -214,6 +220,7 @@ def add(vdf: Path, name: str, exe: str, start_dir: str, icon_path: str = "") -> 
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")  # launcher_tools.cpp reads this pipe as UTF-8
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("add")
@@ -234,15 +241,30 @@ def main() -> None:
         if not users:
             print("error nosteam", flush=True)
             sys.exit(1)
+        appid = zlib.crc32((f'"{args.exe}"' + args.name).encode()) | 0x80000000
+        updated = 0
+        first_error = None
         for u in users:
-            (u / "config").mkdir(exist_ok=True)
-            appid = zlib.crc32((f'"{args.exe}"' + args.name).encode()) | 0x80000000
-            art = write_art(u / "config/grid", appid, args.art)
-            add(u / "config/shortcuts.vdf", args.name, args.exe, args.dir, str(art))
+            try:
+                (u / "config").mkdir(exist_ok=True)
+                art = write_art(u / "config/grid", appid, args.art)
+                add(u / "config/shortcuts.vdf", args.name, args.exe, args.dir, str(art))
+            except (OSError, ValueError) as e:
+                if first_error is None:
+                    first_error = e
+            else:
+                updated += 1
+        if not updated and first_error is not None:
+            raise first_error
     except (OSError, ValueError) as e:
         print("error io", e, flush=True)
         sys.exit(1)
-    print("done", len(users), int(steam_running(steam)), flush=True)
+    skipped = len(users) - updated
+    running = int(steam_running(steam))
+    if skipped:
+        print("done", updated, running, skipped, flush=True)
+    else:
+        print("done", updated, running, flush=True)
 
 
 if __name__ == "__main__":

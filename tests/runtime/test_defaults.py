@@ -23,6 +23,9 @@ GPUS = [
     ("Iris Xe, 16 GB (#174)", 0, 7765, 15531),
     ("GTX 750 Ti 2 GB (#215)", 1, 1999, 8000),
     ("GTX 1050 Ti 4 GB (our Windows PC)", 1, 4035, 16300),
+    ("RTX 2060 6 GB", 1, 6144, 16000),
+    ("RX 580 8 GB (7,168 MiB heap)", 1, 7168, 32038),
+    ("RX 580 8 GB (7,885 MiB heap)", 1, 7885, 32038),
     ("RTX 2070 SUPER 8 GB (#28)", 1, 7989, 40922),
     ("RTX 4070 SUPER 12 GB (#31)", 1, 12011, 32000),
     ("RX 9070 XT 16 GB (#43)", 1, 16304, 48000),
@@ -34,7 +37,10 @@ MAIN = r"""
 #include <stdlib.h>
 #include "vk_defaults.h"
 int main(int argc, char **argv) {
-    printf("%llu %llu %u\n", (unsigned long long)vk_default_sparse_mib(atoi(argv[1]), strtoull(argv[2], 0, 10)),
+    if (argc == 2) return printf("%llu\n", (unsigned long long)vk_default_rt_reserve_mib(strtoull(argv[1], 0, 10))) < 0;
+    int amd = argc > 5 ? atoi(argv[5]) : 1;
+    uint64_t cap = argc > 6 ? strtoull(argv[6], 0, 10) : 0;
+    printf("%llu %llu %u\n", (unsigned long long)vk_default_sparse_mib(atoi(argv[1]), amd, strtoull(argv[2], 0, 10), cap),
            (unsigned long long)vk_default_mem_limit_mib(strtoull(argv[3], 0, 10), argc > 4 ? strtoull(argv[4], 0, 10) : 0),
            vk_default_tex_pool_blocks(atoi(argv[1]), strtoull(argv[2], 0, 10)));
     return 0;
@@ -54,8 +60,10 @@ def defaults(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return exe
 
 
-def caps(exe: Path, discrete: int, vram: int, ram: int, carveout: int = 0) -> tuple[int, int, int]:
-    args = [str(exe), str(discrete), str(vram), str(ram), str(carveout)]
+def caps(
+    exe: Path, discrete: int, vram: int, ram: int, carveout: int = 0, amd: int = 1, cap: int = 0
+) -> tuple[int, int, int]:
+    args = [str(exe), str(discrete), str(vram), str(ram), str(carveout), str(amd), str(cap)]
     out = subprocess.run(args, capture_output=True, text=True, check=True)
     sparse, limit, pool = out.stdout.split()
     return int(sparse), int(limit), int(pool)
@@ -69,12 +77,17 @@ def test_caps_follow_the_gpu(defaults: Path, name: str, discrete: int, vram: int
     assert sparse >= (768 if not discrete or vram >= 3072 else 256), name
     assert limit >= 4096, name  # 3072 makes the race black (sp-v0)
     if discrete:
-        assert sparse <= max(768, vram // 4), name  # the rest of the VRAM holds render targets and mirrors
-        assert 0 < pool <= 8, name  # half the VRAM, capped at 8 blocks (2 GiB): issue #43's 31 were 92% of the budget
-        if vram >= 7900:
+        if vram >= 7000:
+            # five fourteenths: the six 8192x8192x68 arrays bind ~2.16 GiB, more than the old quarter allowed; the rest
+            # of the VRAM holds render targets and mirrors
+            assert sparse <= max(768, vram * 5 // 14), name
             assert sparse >= 1472, name  # what the title binds uncapped (run-sp3): nothing left non-resident
+        else:
+            # a quarter: nothing measured on 4-6 GB, and the 4 GB GTX 1050 Ti already runs out of VRAM late in a race
+            assert sparse <= max(768, vram // 4), name
+        assert 0 < pool <= 8, name  # half the VRAM, capped at 8 blocks (2 GiB): issue #43's 31 were 92% of the budget
     else:
-        assert sparse == 768, name  # 1024 hung the 660M with MKW_ASTC_BC1 (run-race41)
+        assert sparse == 768, name  # AMD integrated: 1024 hung the 660M with MKW_ASTC_BC1 (run-race41)
         assert pool == 0, name  # the pool is a discrete-GPU path (vk_tex_image.c)
         assert limit <= max(4096, ram * 2 // 5), name  # system RAM, outside the process's cgroup
 
@@ -82,6 +95,16 @@ def test_caps_follow_the_gpu(defaults: Path, name: str, discrete: int, vram: int
 def test_the_660m_keeps_its_measured_caps(defaults: Path) -> None:
     # the tile slots stay as measured; the memory cap is 40% of the RAM now (our runs set 4096 themselves)
     assert caps(defaults, 0, 1365, 15300) == (768, 5888, 0)
+
+
+def test_an_intel_integrated_gpu_s_tile_slots_follow_its_memory_cap(defaults: Path) -> None:
+    # #925 (Arc 140V) and the MSI Claw: a fixed 768 left 32768 tiles (2 GiB) and more non-resident, 12544 MiB cap
+    assert caps(defaults, 0, 18467, 31000, 0, amd=0, cap=12544)[0] == 3072
+    assert caps(defaults, 0, 18467, 31000, 0, amd=1, cap=12544)[0] == 768  # AMD integrated keeps the 660M's
+    assert caps(defaults, 0, 7765, 15531, 0, amd=0, cap=6144)[0] == 1536  # a 16 GB Iris Xe (#174)
+    assert caps(defaults, 0, 7765, 15531, 0, amd=0, cap=2048)[0] == 768  # the floor
+    assert caps(defaults, 0, 7765, 15531, 0, amd=0, cap=0)[0] == 768  # no cap known
+    assert caps(defaults, 0, 30000, 64000, 0, amd=0, cap=25600)[0] == 3072  # the discrete GPUs' ceiling
 
 
 def test_a_16_gb_integrated_gpu_gets_room_for_a_time_trial(defaults: Path) -> None:
@@ -95,6 +118,18 @@ def test_an_integrated_gpu_s_carveout_adds_to_its_cap(defaults: Path) -> None:
     _, limit, _ = caps(defaults, 0, 10923, 15800, 8192)
     assert limit == 6144 + 8192
     assert caps(defaults, 0, 5940, 13724, 2048)[1] == 5376 + 2048  # our 660M with its 2 GB carve-out
+
+
+def rt_reserve(exe: Path, heap: int) -> int:
+    return int(subprocess.run([str(exe), str(heap)], capture_output=True, text=True, check=True).stdout)
+
+
+def test_the_render_target_reserve_holds_the_660m_s_targets(defaults: Path) -> None:
+    # mem7 / replay at 2048: 166-168 MiB of GPU-pool targets in own memory; the 660M's heap is 2 730 MiB at 4096
+    assert rt_reserve(defaults, 2730) == 192
+    assert rt_reserve(defaults, 2048) == 128 and rt_reserve(defaults, 1000) == 64  # a sixteenth, no floor
+    assert rt_reserve(defaults, 145) == 0 and rt_reserve(defaults, 209) == 0  # AMD APUs on Windows (#201, #786)
+    assert rt_reserve(defaults, 7700) == 512 and rt_reserve(defaults, 22000) == 512  # 8 GB and up: the cap
 
 
 def test_a_16_gb_card_reserves_2_gib_not_half(defaults: Path) -> None:
