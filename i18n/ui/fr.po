@@ -2713,7 +2713,7 @@ msgstr "demandé"
 
 msgctxt "UI_LAUNCH_SUBTITLE"
 msgid "Static recompilation for PC"
-msgstr "Recompilation statique pour PC"
+msgstr "MKW Together"
 
 msgctxt "UI_LAUNCH_PLAY"
 msgid "Play"

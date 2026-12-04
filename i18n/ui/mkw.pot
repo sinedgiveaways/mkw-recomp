@@ -2419,7 +2419,7 @@ msgid "requested"
 msgstr ""
 
 msgctxt "UI_LAUNCH_SUBTITLE"
-msgid "Static recompilation for PC"
+msgid "MKW Together"
 msgstr ""
 
 msgctxt "UI_LAUNCH_PLAY"

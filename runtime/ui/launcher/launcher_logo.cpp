@@ -24,9 +24,7 @@ static SDL_Texture *g_logo[kLogoSizes];
 static int g_logo_px[kLogoSizes];
 
 void launcher_logo_load(SDL_Renderer *ren) {
-    for (int k = 0; k < kLogoSizes; k++) g_logo[k] = launcher_jpeg_texture(ren, logo_jpg, sizeof logo_jpg, k + 1, &g_logo_px[k], nullptr);
-    extern void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
-    rt_log("launcher: logo loaded g_logo[0]=%p px=%d jpg=%d bytes", (void*)g_logo[0], g_logo_px[0], (int)sizeof logo_jpg);
+    for (int k = 0; k < kLogoSizes; k++) g_logo[k] = launcher_jpeg_texture(ren, logo_jpg, sizeof logo_jpg, k, &g_logo_px[k], nullptr);
 }
 
 void launcher_logo_free(void) {
