@@ -672,3 +672,8 @@ void *plat_lib_open(const char *name) {
 
 void *plat_lib_sym(void *lib, const char *name) { return lib ? (void *)GetProcAddress((HMODULE)lib, name) : NULL; }
 
+
+// ---- signal handler save/restore: no-ops on Windows (no POSIX signals) ----
+typedef struct PlatHandlers PlatHandlers;
+PlatHandlers *plat_handlers_save(void) { return NULL; }
+int plat_handlers_restore(PlatHandlers *h) { (void)h; return 0; }

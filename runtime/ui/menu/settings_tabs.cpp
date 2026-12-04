@@ -32,6 +32,8 @@ extern "C" {
 #include "ui/menu/menu.h"
 #include "sdk/ov/ov_lanif.h"
 #include "ui_text.h"
+#include "steam/steam_rpt.h"
+#include "stream/stream.h"
 void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 }
 
@@ -652,6 +654,47 @@ static void tab_general(float scale) {
         opt_choice("MKW_UI_CONTRAST", UI_MENU_UI_CONTRAST, contrast, 4, UI_MENU_UI_CONTRAST_DESC);
     }
     opt_toggle("MKW_DISCORD", UI_MENU_DISCORD, UI_MENU_DISCORD_DESC);   // core/presence/presence.c
+    // Steam Remote Play Together (steam/steam_rpt.c)
+    if (*steam_rpt_app_id()) {
+        opt_group(UI_MENU_GROUP_RPT);
+        int rpt = steam_rpt_state();
+        if (rpt == STEAM_RPT_READY) {
+            char buf[64];
+            snprintf(buf, sizeof buf, menu_text(UI_MENU_RPT_CONNECTED), steam_rpt_guests());
+            if (opt_button("##rpt_invite", UI_MENU_RPT_INVITE, UI_MENU_RPT_INVITE_DESC, buf)) steam_rpt_invite();
+            int ls = steam_rpt_take_link(buf, sizeof buf);
+            const char *link_note = ls == 1 ? buf : ls == 0 ? menu_text(UI_MENU_RPT_WAITING) : menu_text(UI_MENU_RPT_NO_OVERLAY);
+            if (opt_button("##rpt_link", UI_MENU_RPT_LINK, UI_MENU_RPT_LINK_DESC, link_note)) steam_rpt_request_link();
+        } else if (rpt == STEAM_RPT_IDLE) {
+            opt_text(UI_MENU_RPT_AT_START);
+        } else if (rpt == STEAM_RPT_FAILED) {
+            opt_text(UI_MENU_RPT_FAILED);
+        }
+    }
+    // Browser stream (stream/stream_win.c) — Windows only; linux_stream.c returns 0 for webplay_available
+    if (webplay_available()) {
+        opt_group(UI_MENU_GROUP_STREAM);
+        int ws = webplay_state();
+        if (ws == WEBPLAY_OFF || ws == WEBPLAY_FAILED) {
+            const char *note = ws == WEBPLAY_FAILED ? webplay_reason() : "";
+            if (opt_button("##stream_start", UI_MENU_STREAM_START, UI_MENU_STREAM_START_DESC,
+                           ws == WEBPLAY_FAILED ? menu_text(UI_MENU_STREAM_FAILED) : menu_text(UI_MENU_STREAM_OFF))) {
+                webplay_start();
+            }
+            (void)note;
+        } else if (ws == WEBPLAY_STARTING) {
+            opt_note(UI_MENU_STREAM_STARTING);
+        } else {
+            char buf[64];
+            int nc = webplay_clients();
+            if (nc > 0) snprintf(buf, sizeof buf, menu_text(UI_MENU_STREAM_PLAYING), nc);
+            else { webplay_link(buf, sizeof buf); }
+            if (opt_button("##stream_stop", UI_MENU_STREAM_STOP, UI_MENU_STREAM_STOP_DESC,
+                           nc > 0 ? buf : menu_text(UI_MENU_STREAM_READY))) {
+                webplay_stop();
+            }
+        }
+    }
     opt_end();
 }
 

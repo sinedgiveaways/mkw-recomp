@@ -3982,3 +3982,194 @@ msgstr ""
 msgctxt "UI_LAUNCH_NEWUI_TRY"
 msgid "Try it"
 msgstr ""
+
+#. Steam Remote Play Together (steam/steam_rpt.c)
+msgctxt "UI_MENU_GROUP_RPT"
+msgid "Remote Play Together"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_INVITE"
+msgid "Invite friends"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_INVITE_DESC"
+msgid "Open the Steam overlay's friend list to invite friends to join as local players"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_LINK"
+msgid "Copy guest link"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_LINK_DESC"
+msgid "Copy a link anyone can open in Steam Link or a browser to join as a local player"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_CONNECTED"
+msgid "%d guest(s) connected"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_NO_OVERLAY"
+msgid "Open the Steam overlay to invite friends"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_WAITING"
+msgid "Waiting for guest link from Steam…"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_NEED_APPID"
+msgid "Set an App ID below to enable Remote Play Together"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_AT_START"
+msgid "Starts with the game"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_FAILED"
+msgid "Steam is not available: see the log"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_APPID"
+msgid "App ID"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_APPID_DESC"
+msgid "Steam App ID to run as for Remote Play Together (auto: the one Steam passed at start, off: disabled)"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_APPID_OFF"
+msgid "Off"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_APPID_AUTO"
+msgid "Automatic"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_APPID_CUSTOM"
+msgid "Custom…"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_APPID_ADD"
+msgid "Add App ID"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_APPID_ADD_DESC"
+msgid "Type a Steam App ID"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_APPID_ADD_HINT"
+msgid "App ID (numbers only)"
+msgstr ""
+
+msgctxt "UI_NOTICE_RPT_JOINED"
+msgid "%s joined Remote Play Together"
+msgstr ""
+
+msgctxt "UI_NOTICE_RPT_LEFT"
+msgid "%s left Remote Play Together"
+msgstr ""
+
+msgctxt "UI_NOTICE_RPT_PAD"
+msgid "%s's controller is player %d"
+msgstr ""
+
+msgctxt "UI_NOTICE_RPT_KEYBOARD"
+msgid "%s plays on the keyboard as player %d"
+msgstr ""
+
+msgctxt "UI_NOTICE_RPT_FULL"
+msgid "%s: no free player for the keyboard"
+msgstr ""
+
+msgctxt "UI_NOTICE_RPT_FAILED"
+msgid "Remote Play Together failed: see the log"
+msgstr ""
+
+msgctxt "UI_NOTICE_RPT_INVITE"
+msgid "%d players need controllers: invite friends with Steam Remote Play Together (%d connected)"
+msgstr ""
+
+msgctxt "UI_NOTICE_RPT_NO_OVERLAY"
+msgid "Steam overlay is off; use the guest link (Tools page) to invite friends"
+msgstr ""
+
+#. Local multiplayer choice (steam_rpt.c steam_rpt_multiplayer): "%d players, %d with a controller"
+msgctxt "UI_MENU_RPT_CHOICE"
+msgid "%d players need controllers (%d connected). How should the others join?"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_CHOICE_LOCAL"
+msgid "Connect controllers"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_CHOICE_STEAM"
+msgid "Remote Play Together"
+msgstr ""
+
+msgctxt "UI_MENU_RPT_CHOICE_BROWSER"
+msgid "Friend in a browser (copy a link)"
+msgstr ""
+
+#. Browser stream (stream/stream_win.c): notices and General tab rows
+msgctxt "UI_NOTICE_STREAM_STARTING"
+msgid "Starting browser play… getting a link from Cloudflare"
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_LINK"
+msgid "Browser play link copied: %s"
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_JOINED"
+msgid "A friend joined from a browser (player %d)"
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_LEFT"
+msgid "Browser player %d left"
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_FULL"
+msgid "A browser connected but all players already have controllers"
+msgstr ""
+
+msgctxt "UI_NOTICE_STREAM_FAILED"
+msgid "Browser play failed: %s"
+msgstr ""
+
+msgctxt "UI_MENU_GROUP_STREAM"
+msgid "Online play in a browser"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_START"
+msgid "Start"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_START_DESC"
+msgid "Stream the game to a friend's browser through a Cloudflare link; their gamepad or keyboard is a local player"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_STOP"
+msgid "Stop"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_STOP_DESC"
+msgid "Stop the browser stream and disconnect all browser players"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_OFF"
+msgid "Off"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_STARTING"
+msgid "Starting…"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_READY"
+msgid "Ready — link copied"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_PLAYING"
+msgid "%d browser(s) connected"
+msgstr ""
+
+msgctxt "UI_MENU_STREAM_FAILED"
+msgid "Failed: %s"
+msgstr ""

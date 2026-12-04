@@ -25,6 +25,21 @@
 #include "audio_reverb.h"
 #include "audren.h"
 #include "host.h"
+#include "stream/stream.h"
+
+// Fold a 5.1 or stereo mix to stereo for the browser stream, then push to the encoder.
+static void webplay_push_audio_stereo(int ch, const float *lr, int frames, int rate) {
+    if (!webplay_audio_wanted() || frames <= 0 || frames > MAX_FRAME) return;
+    if (ch == 2) { webplay_push_audio(lr, (uint32_t)frames, 2, rate); return; }
+    if (ch != 6) return;
+    float buf[MAX_FRAME * 2];
+    for (int i = 0; i < frames; i++) {
+        const float *f = lr + 6 * i;   // FL FR FC LFE BL BR (ITU: centre/surrounds at -3 dB, no LFE)
+        buf[2 * i]     = f[0] + 0.7071f * (f[2] + f[4]);
+        buf[2 * i + 1] = f[1] + 0.7071f * (f[2] + f[5]);
+    }
+    webplay_push_audio(buf, (uint32_t)frames, 2, rate);
+}
 
 #define MAX_FRAME 1024
 #define RING_FRAMES 16384            // output frames (2 or 6 channels each), about 340 ms at 48 kHz
@@ -985,6 +1000,8 @@ void audio_mixer_render(AudioRenderer *r, double seconds) {
     level_note(r, m, lr, frames * oc);
     raw_note(lr, frames * oc);
     output_push(m, lr, frames);
+    // Browser stream (stream/stream_win.c): a copy of each rendered block to the stream encoder thread
+    webplay_push_audio_stereo(m->ch, lr, frames, m->rate);
     underrun_note(m);
     rate_match(m);
 }

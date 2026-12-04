@@ -44,6 +44,23 @@ int input_pad_hack(int which);
 int input_script_inject(const char *line);   // MKW_CTL: "<ticks from now> <button> [hold]", 1 when queued
 void input_script_phase(const char *node);   // seqwatch.c: a phase started (script lines "<node>+<ticks> ...")
 int input_pad_read(uint64_t *buttons, int32_t *lx, int32_t *ly);
+// Remote keyboards (steam/steam_rpt.c: a Steam Remote Play Together guest's keys): a player 2-8 fed by keys instead of
+// a gamepad, through the keyboard table of input_map.c. input_remote_attach takes the first player with neither a
+// gamepad nor a remote keyboard, -1 when none is free; input_remote_key holds or releases a key (input_map.h KEY_*);
+// input_remote_detach frees the player. Any thread.
+int input_remote_attach(void);
+// Players 2-8 on a Remote Play guest's gamepad: a Steam virtual gamepad, or one opened while a guest was connected
+// (steam_rpt.c gives a guest's keyboard a player only while there are more guests than these). Any thread.
+int input_guest_pads(void);
+void input_remote_detach(int player);
+void input_remote_key(int player, int key, int down);
+// A remote player's gamepad (stream/stream_win.c: the browser's): buttons in input_map.h's B_A..B_DOWN order and the
+// two sticks (-32767..32767, up positive), held until the next call; after 500 ms without one it reads as released
+// (a dropped connection leaves nothing held). Only for a player input_remote_attach gave. Any thread.
+void input_remote_pad(int player, uint32_t buttons, int lx, int ly, int rx, int ry);
+// The key id (input_map.h KEY_*) of a USB HID keyboard usage (page 7: SDL scancodes, Steam Remote Play's scancodes);
+// 0 for a usage without one. Any thread.
+int input_key_of_usb(int usage);
 // A plugin's overlay took (1) or gave back (0) the input (MkwPluginApi.overlay_capture): as input_menu, and the pad's
 // menu shortcuts are off meanwhile. input_pad_state: the gamepad alone for that overlay, both sticks (lx, ly, rx, ry)
 // and the Guide button; 0 without a connected gamepad.

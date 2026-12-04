@@ -202,6 +202,15 @@ static void stick(int16_t x, int16_t y, float d, int32_t out[2]) {
 // 1's is `pad`. A player keeps the slot while the gamepad stays connected. Under lock.
 static SDL_Gamepad *extra[INPUT_MAX_PLAYERS];   // [0] unused
 static int extra_rumble[INPUT_MAX_PLAYERS], extra_east_a[INPUT_MAX_PLAYERS];
+// A guest's gamepad (input_guest_pads): a Steam virtual gamepad not called the host's, or any other gamepad opened while
+// a Remote Play guest is connected. Under lock.
+static uint8_t extra_guest[INPUT_MAX_PLAYERS];
+// Players 2-8 fed by a remote keyboard (input_remote_*: a Remote Play Together guest's keys) instead of a gamepad, and
+// the keys each one holds. Under lock.
+static uint8_t remote_on[INPUT_MAX_PLAYERS];
+static uint8_t remote_keys[INPUT_MAX_PLAYERS][KEY_COUNT];
+// and a remote player's gamepad (input_remote_pad: the browser stream's), with when it last came. Under lock.
+static struct { uint32_t b; int32_t l[2], r[2]; uint64_t at_ns; } remote_pad[INPUT_MAX_PLAYERS];
 
 static int pad_is_open(SDL_JoystickID id) {
     if (pad && SDL_GetGamepadID(pad) == id) return 1;
@@ -1090,7 +1099,7 @@ uint32_t input_player_mask(void) {
     }
     plat_mutex_lock(&lock);
     for (int p = 1; p < INPUT_MAX_PLAYERS; p++)
-        if (extra[p] && SDL_GamepadConnected(extra[p])) m |= 1u << p;
+        if ((extra[p] && SDL_GamepadConnected(extra[p])) || remote_on[p]) m |= 1u << p;
     plat_mutex_unlock(&lock);
     return m;
 }
@@ -1119,6 +1128,36 @@ void input_poll_player(int player, uint64_t *buttons, int32_t *lx, int32_t *ly, 
         if (direct) plat_mutex_unlock(&lock);
     }
     script_apply(&b, sl, sr, player);
+    // Remote keyboard (steam_rpt.c) or remote gamepad (stream_win.c) for this player
+    if (player > 0 && player < INPUT_MAX_PLAYERS) {
+        plat_mutex_lock(&lock);
+        int ron = remote_on[player];
+        uint32_t rb = remote_pad[player].b;
+        int32_t rl0 = remote_pad[player].l[0], rl1 = remote_pad[player].l[1];
+        int32_t rr0 = remote_pad[player].r[0], rr1 = remote_pad[player].r[1];
+        uint64_t rat = remote_pad[player].at_ns;
+        const uint8_t *rkeys = remote_keys[player];
+        uint8_t keys_snap[KEY_COUNT];
+        if (ron) memcpy(keys_snap, rkeys, sizeof keys_snap);
+        plat_mutex_unlock(&lock);
+        if (ron) {
+            // keyboard table (input_map.c): same mappings as player 1's keyboard
+            uint64_t kb = input_map_buttons(keys_snap);
+            int32_t k[2];
+            input_map_stick(keys_snap, 0, k);
+            b |= kb;
+            if (!sl[0] && k[0]) sl[0] = k[0];
+            if (!sl[1] && k[1]) sl[1] = k[1];
+            // remote gamepad (browser stream): held until 500 ms without an update
+            if (rat && plat_now_ns() - rat < 500000000ull) {
+                b |= rb;
+                if (!sl[0] && rl0) sl[0] = rl0;
+                if (!sl[1] && rl1) sl[1] = rl1;
+                if (!sr[0] && rr0) sr[0] = rr0;
+                if (!sr[1] && rr1) sr[1] = rr1;
+            }
+        }
+    }
     int32_t st[4] = {sl[0], sl[1], sr[0], sr[1]};
     plugins_input_filter(player, &b, st, NULL);
     sl[0] = st[0], sl[1] = st[1], sr[0] = st[2], sr[1] = st[3];
@@ -1402,4 +1441,69 @@ void input_motion_start(void) {
         }
     }
     plat_mutex_unlock(&lock);
+}
+
+// ---- Remote players: Steam Remote Play Together guests (steam_rpt.c) and browser stream (stream_win.c) ----
+
+int input_guest_pads(void) {
+    int n = 0;
+    plat_mutex_lock(&lock);
+    for (int p = 1; p < INPUT_MAX_PLAYERS; p++) n += extra[p] && extra_guest[p] && SDL_GamepadConnected(extra[p]);
+    plat_mutex_unlock(&lock);
+    return n;
+}
+
+int input_remote_attach(void) {
+    int p = 1;
+    plat_mutex_lock(&lock);
+    if (!state) start();
+    while (p < INPUT_MAX_PLAYERS && (extra[p] || remote_on[p])) p++;
+    if (p < INPUT_MAX_PLAYERS) {
+        remote_on[p] = 1;
+        memset(remote_keys[p], 0, sizeof remote_keys[p]);
+        memset(&remote_pad[p], 0, sizeof remote_pad[p]);
+    }
+    plat_mutex_unlock(&lock);
+    if (p == INPUT_MAX_PLAYERS) return -1;
+    rt_log("input: remote player %d (a Remote Play guest's keyboard or the browser stream)", p + 1);
+    return p;
+}
+
+void input_remote_detach(int player) {
+    if (player <= 0 || player >= INPUT_MAX_PLAYERS) return;
+    plat_mutex_lock(&lock);
+    int was = remote_on[player];
+    remote_on[player] = 0;
+    memset(remote_keys[player], 0, sizeof remote_keys[player]);
+    memset(&remote_pad[player], 0, sizeof remote_pad[player]);
+    plat_mutex_unlock(&lock);
+    if (was) rt_log("input: remote player %d gone", player + 1);
+}
+
+void input_remote_pad(int player, uint32_t buttons, int lx, int ly, int rx, int ry) {
+    if (player <= 0 || player >= INPUT_MAX_PLAYERS) return;
+    plat_mutex_lock(&lock);
+    if (remote_on[player]) {
+        remote_pad[player].b = buttons & 0xffffu;
+        remote_pad[player].l[0] = lx; remote_pad[player].l[1] = ly;
+        remote_pad[player].r[0] = rx; remote_pad[player].r[1] = ry;
+        remote_pad[player].at_ns = plat_now_ns();
+    }
+    plat_mutex_unlock(&lock);
+}
+
+void input_remote_key(int player, int key, int down) {
+    if (player <= 0 || player >= INPUT_MAX_PLAYERS || key <= KEY_NONE || key >= KEY_COUNT) return;
+    if (key >= KEY_MOUSE_L && key <= KEY_MOUSE_X2) return;   // keys only: a guest's mouse drives nothing here
+    plat_mutex_lock(&lock);
+    if (remote_on[player]) remote_keys[player][key] = down != 0;
+    plat_mutex_unlock(&lock);
+}
+
+// USB HID keyboard usage (page 7) → input_map.h KEY_*. SDL scancodes are page 7 usages directly.
+int input_key_of_usb(int usage) {
+    // SDL_Scancode values match USB HID page 7 usage IDs directly for the common keys
+    if (usage <= 0 || usage > 231) return KEY_NONE;
+    int input_sdl_key(SDL_Scancode sc);   // input_sdl.c
+    return input_sdl_key((SDL_Scancode)usage);
 }

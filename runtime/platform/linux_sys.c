@@ -774,3 +774,30 @@ int plat_url_scheme(const char *scheme, const char *label, const char *exe, cons
     if (!posix_spawnp(&pid, "xdg-mime", NULL, NULL, argv, environ)) waitpid(pid, NULL, 0);
     return 1;
 }
+
+// ---- signal handler save/restore for steam_rpt_start (steam_rpt.c) ----
+#include <signal.h>
+struct PlatHandlers { struct sigaction sa[NSIG]; uint8_t ok[NSIG]; };
+
+PlatHandlers *plat_handlers_save(void) {
+    PlatHandlers *h = calloc(1, sizeof *h);
+    if (!h) return NULL;
+    for (int s = 1; s < NSIG; s++) h->ok[s] = s != SIGKILL && s != SIGSTOP && !sigaction(s, NULL, &h->sa[s]);
+    return h;
+}
+
+int plat_handlers_restore(PlatHandlers *h) {
+    if (!h) return 0;
+    int n = 0;
+    for (int s = 1; s < NSIG; s++) {
+        struct sigaction now;
+        if (!h->ok[s] || sigaction(s, NULL, &now)) continue;
+        int same = (now.sa_flags & SA_SIGINFO) == (h->sa[s].sa_flags & SA_SIGINFO) &&
+                   ((now.sa_flags & SA_SIGINFO) ? now.sa_sigaction == h->sa[s].sa_sigaction
+                                                : now.sa_handler == h->sa[s].sa_handler);
+        if (same) continue;
+        if (!sigaction(s, &h->sa[s], NULL)) n++;
+    }
+    free(h);
+    return n;
+}

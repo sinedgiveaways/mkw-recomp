@@ -585,3 +585,10 @@ void plat_heap_stats(uint64_t *in_use, uint64_t *free_bytes, uint64_t *mapped);
 // Windows, win32_census.c); its length, 0 when there is no census (Linux).
 size_t plat_private_census(char *out, size_t cap);
 
+
+// ---- signal handler save/restore (steam_rpt.c): Steam's client may install crash handlers on SteamAPI_Init;
+// plat_handlers_save saves every handler before the call, plat_handlers_restore gives back any Steam replaced.
+// Windows: nothing to do (no POSIX signals); both are no-ops that return NULL / 0.
+typedef struct PlatHandlers PlatHandlers;
+PlatHandlers *plat_handlers_save(void);
+int plat_handlers_restore(PlatHandlers *h);   // frees h; returns how many handlers were restored

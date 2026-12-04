@@ -806,6 +806,7 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     if (!native && open) layout_menu(t->width, t->height, scale);
     perf_draw(t, scale);
     menu_notice_draw((float)t->width, scale);
+    choice_draw();   // steam_rpt.c / stream: the Remote Play Together / Browser / Local choice modal
     if (!native) text_entry_draw((float)t->width, (float)t->height, scale);   // the classic keypad
     ImGui::Render();
     plugins_overlay_submit();   // the plugins' drawings, under every list of ours
@@ -834,4 +835,86 @@ extern "C" void menu_overlay_draw(VkCommandBuffer cb) {
         rt_log("menu: %.3f ms CPU per open frame (layout and recording, mean of 600)", g_cost_ns / 600 / 1e6);
         g_cost_ns = g_cost_frames = 0;
     }
+}
+
+// ---- menu_choice: a modal popup for steam_rpt.c (Remote Play Together / Browser / Local choice) ----
+// Shown on the present path's next frame; done(choice, ctx) runs there once the player picks.
+namespace {
+    struct Choice {
+        char title[320];
+        char labels[3][128];
+        int n;
+        void (*done)(int choice, void *ctx);
+        void *ctx;
+        int pending;   // 1: waiting to open the popup; 2: popup is open
+    };
+}
+static PlatMutex g_choice_lock = PLAT_MUTEX_INIT;
+static Choice g_choice;
+
+extern "C" int menu_choice(const char *title, const char *const *labels, int n,
+                            void (*done)(int choice, void *ctx), void *ctx) {
+    if (n < 1 || n > 3) return 0;
+    plat_mutex_lock(&g_choice_lock);
+    int already = g_choice.pending;
+    if (!already) {
+        snprintf(g_choice.title, sizeof g_choice.title, "%s", title);
+        for (int i = 0; i < n; i++) snprintf(g_choice.labels[i], sizeof g_choice.labels[i], "%s", labels[i]);
+        g_choice.n = n;
+        g_choice.done = done;
+        g_choice.ctx = ctx;
+        g_choice.pending = 1;
+    }
+    plat_mutex_unlock(&g_choice_lock);
+    return already ? -1 : 1;
+}
+
+// Called from the present path's layout (menu_overlay_frame), after ImGui::NewFrame.
+static void choice_draw(void) {
+    plat_mutex_lock(&g_choice_lock);
+    int pending = g_choice.pending;
+    plat_mutex_unlock(&g_choice_lock);
+    if (!pending) return;
+
+    if (pending == 1) {
+        ImGui::OpenPopup("##choice");
+        plat_mutex_lock(&g_choice_lock);
+        if (g_choice.pending == 1) g_choice.pending = 2;
+        plat_mutex_unlock(&g_choice_lock);
+    }
+
+    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+    ImGui::SetNextWindowPos(center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    if (!ImGui::BeginPopupModal("##choice", NULL, ImGuiWindowFlags_AlwaysAutoResize)) return;
+
+    plat_mutex_lock(&g_choice_lock);
+    char title[320]; snprintf(title, sizeof title, "%s", g_choice.title);
+    char labels[3][128];
+    int n = g_choice.n;
+    for (int i = 0; i < n; i++) snprintf(labels[i], sizeof labels[i], "%s", g_choice.labels[i]);
+    void (*done)(int, void *) = g_choice.done;
+    void *ctx = g_choice.ctx;
+    plat_mutex_unlock(&g_choice_lock);
+
+    ImGui::TextWrapped("%s", title);
+    ImGui::Spacing();
+
+    int choice = -1;
+    for (int i = 0; i < n; i++) {
+        if (ImGui::Button(labels[i], ImVec2(240, 0))) choice = i;
+        if (i + 1 < n) ImGui::SameLine();
+    }
+
+    bool close = choice >= 0;
+    // B or Esc cancels
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight)) close = true;
+
+    if (close) {
+        plat_mutex_lock(&g_choice_lock);
+        g_choice.pending = 0;
+        plat_mutex_unlock(&g_choice_lock);
+        ImGui::CloseCurrentPopup();
+        if (done) done(choice, ctx);
+    }
+    ImGui::EndPopup();
 }

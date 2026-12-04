@@ -32,6 +32,10 @@ void menu_test_now(void);                 // ctl "menu": MKW_MENU_TEST's walk ov
 void menu_perf_cycle(void);               // F10: the performance overlay off, fps, full
 void menu_mute_key(int key);              // a key down outside the menu: the Mute Toggle row's keys flip MKW_MUTE
 void menu_notice(const char *text, int seconds);   // a line at the top of the picture for that long, menu closed or not
+// A modal choice shown over the game: title and n labels (1-3) for the buttons; done(choice, ctx) runs on the present
+// path with the button's index, or -1 for B, Esc or closing the menu. Does not wait for the answer. Returns 1 when
+// shown, -1 while another choice is up (none shown), 0 when the menu cannot draw. Any thread.
+int menu_choice(const char *title, const char *const *labels, int n, void (*done)(int choice, void *ctx), void *ctx);
 
 // ---- events from the window adapter, used only while the menu is open. key: an ImGuiKey; coordinates in pixels of the
 // window's client area, which is the swapchain image.

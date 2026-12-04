@@ -21,6 +21,7 @@
 #include "renhdrum_host.h"
 #include "ov.h"
 #include "platform/platform.h"
+#include "steam/steam_rpt.h"
 #include "ui/menu/menu.h"
 #include "ui_text.h"
 
@@ -179,6 +180,10 @@ static void ov_controller_support(Cpu *c) {
         char text[256];
         snprintf(text, sizeof text, menu_text(UI_NOTICE_PADS_MISSING), lo, have);
         menu_notice(text, 8);
+    }
+    // Steam Remote Play Together or browser stream: ask if the missing players join remotely
+    if (!steam_rpt_multiplayer(lo, have) && !players) {
+        // steam_rpt_multiplayer showed nothing: the caller's notice suffices
     }
     if (out) *out = (ControllerSupportResult){.players = (int8_t)players, .selected = selected};
     ret_x(c, 0);
