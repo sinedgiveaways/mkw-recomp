@@ -200,7 +200,8 @@ Everything generated goes to `build/`, never to git.
 
 At the root: `pyproject.toml` and `uv.lock` (the tools' Python environment), `.gitignore`, `.gitattributes`
 (merge=union for the lists every PR appends to), `LICENSE`, `CONTRIBUTING.md`, `ARCHITECTURE.md` (the whole process in one diagram), `CHANGELOG.md`, `AGENTS.md` (guide for
-coding agents) and `Makefile`.
+coding agents), `CLAUDE.md` and `GEMINI.md` (both send Claude Code and Gemini CLI to AGENTS.md and the shared memory,
+as `.github/copilot-instructions.md` does for Copilot), `.kiro/` (Kiro's steering, the same) and `Makefile`.
 
 ## Design decisions (30/10/2026)
 

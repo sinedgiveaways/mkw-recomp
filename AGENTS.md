@@ -3,6 +3,18 @@
 Read this before changing mkw-recomp with an AI agent. The rules are those of [CONTRIBUTING.md](CONTRIBUTING.md);
 this file says how to work by them without wasting runs.
 
+## Shared workflow for all assistants
+
+1. Start by reading [the handoff](docs/project/ai-memory.md) and CONTRIBUTING.md. Work on the `mkw-together` branch
+   (`main` follows the upstream project). Check the actual branch, commit and working tree. Preserve other people's
+   edits. If a file or Git access is missing, say which one and work from the available evidence.
+2. Reply to the maintainer in French unless asked otherwise. State important assumptions and what would prove
+   success. Ask only when an unresolved choice materially changes the outcome.
+3. For lasting findings (a cause found, a fix verified, an approach ruled out), update docs/project/ai-memory.md in
+   the same change, following the template at its end. Skip routine chats and duplicates.
+4. The maintainer's diagnostics and captures are on the private `sinedgiveaways/mkw-analysis` repository (see the
+   memory's « Échanger des données »), never in git or a public repository.
+
 ## What this is
 
 A static recompilation of Mario Kart World 1.0.0, 1.8.0 and 1.9.0 (Switch 2) to x86-64: the game's AArch64 code becomes C
