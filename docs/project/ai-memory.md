@@ -58,6 +58,9 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
     `tools/docs/check.py`, `tools/git/cfg_rows.py`, la compilation des textes, la syntaxe Windows de
     `launcher_update.cpp` et `settings_tabs.cpp`. **Non vérifié** : un vrai build publié et proposé (il faut le secret).
   - Le premier build avec l'option s'installe à la main une fois ; ensuite, le lanceur propose les suivants.
+  - **Décision du mainteneur (24/12)** : les builds de test restent sur `mkw-analysis`, privé, avec une clé comme pour
+    Orbitals. Écarté : des pré-releases publiques sur `mkw-remote-together` (plus simple, sans clé, mais visibles par
+    tous).
 
 ## Transmettre une découverte
 
