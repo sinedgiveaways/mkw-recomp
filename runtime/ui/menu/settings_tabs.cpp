@@ -18,6 +18,7 @@
 #include "ui/menu/wheel_page.h"
 #include "ui/shell/host/shell_themes.h"
 #include "ui/launcher/libs_fetch.h"
+#include "ui/launcher/launcher_update.h"
 #include "plugin/plugin.h"
 
 extern "C" {
@@ -727,6 +728,34 @@ static void row_lan_network(void) {
     opt_choice_list("MKW_LAN_IP", UI_MENU_LAN_NET, vals, names, n + 1, UI_MENU_LAN_NET_DESC);
 }
 
+// The test channel (ui/launcher/launcher_update.h): Windows only, not under RecompLauncher. The key is taken from the
+// clipboard, which is emptied then: no text field, and the key is never shown (from Orbitals Together, 22/12/2026).
+static void rows_test_builds(void) {
+#ifdef _WIN32
+    if (updates_managed_externally()) return;
+    opt_toggle("MKW_UPDATE_TEST", UI_MENU_UPDATE_TEST, UI_MENU_UPDATE_TEST_DESC);
+    if (!cfg_bool("MKW_UPDATE_TEST")) return;
+    static UiTextId said;   // what the last paste did, shown 3 s
+    static uint64_t said_until;
+    bool saved = update_test_key_saved();
+    int st = update_test_key_status();
+    UiTextId v = plat_now_ns() < said_until ? said
+               : !saved                     ? UI_MENU_TEST_KEY_NONE
+               : st == TEST_KEY_REFUSED     ? UI_MENU_TEST_KEY_REFUSED
+                                            : UI_MENU_TEST_KEY_SAVED;
+    if (opt_button("##test_key", UI_MENU_TEST_KEY, UI_MENU_TEST_KEY_DESC, menu_text(v))) {
+        char *clip = SDL_GetClipboardText();
+        int ok = clip && update_test_key_set(clip);
+        if (ok) SDL_SetClipboardText("");   // the key does not stay where any program can read it
+        if (clip) SDL_free(clip);
+        said = ok ? UI_MENU_TEST_KEY_SAVED : UI_MENU_TEST_KEY_NOT_KEY, said_until = plat_now_ns() + 3000000000ull;
+    }
+    if (!saved) opt_disable_next(UI_MENU_TEST_KEY_NONE);
+    if (opt_button("##test_key_forget", UI_MENU_TEST_KEY_FORGET, UI_MENU_TEST_KEY_FORGET_DESC, "") && saved)
+        update_test_key_forget();
+#endif
+}
+
 // The languages, LAN play and the update check: the Game and Menu tabs of before, two rows each.
 static void tab_general(float scale) {
     opt_begin("##general", scale);
@@ -744,6 +773,7 @@ static void tab_general(float scale) {
     opt_toggle("MKW_LAN", UI_MENU_LAN, UI_MENU_LAN_DESC);   // sdk/ov/ov_socket.c, the lan set of recomp/patches-mkw.txt
     row_lan_network();   // sdk/ov/ov_lanaddr.c
     opt_toggle("MKW_UPDATE_CHECK", UI_MENU_UPDATE_CHECK, UI_MENU_UPDATE_CHECK_DESC);   // ui/launcher/launcher_update.cpp
+    rows_test_builds();
     static const UiTextId start[] = {UI_MENU_AUTO, UI_MENU_START_ALWAYS, UI_MENU_START_SKIP};
     opt_choice("MKW_START_SCREEN", UI_MENU_START_SCREEN, start, 3, UI_MENU_START_SCREEN_DESC);   // launcher.cpp console_start
     // the start screen and menu (cfg.c [ui] shell: classic|native; shell.h shell_switch_wanted: a start screen starts
