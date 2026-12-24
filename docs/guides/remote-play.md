@@ -170,7 +170,11 @@ A real session with friends over Steam has not been run yet.
 
 A fork of mkw-recomp with these commits on a branch builds its own releases: pushing a `v*` tag runs
 `.github/workflows/release.yml`, which drafts a GitHub release with the Windows zip (Steam's DLL included) and the Linux
-AppImages. To carry the commits onto a new upstream release (`vX.Y.Z` here):
+AppImages. A test build of a branch (`.github/workflows/publish-test.yml`, run by hand) goes to the private
+`sinedgiveaways/mkw-analysis` as the release `test-<commit>`; the start screen offers it with the **Test builds** option
+and the maintainer's key (General tab). It needs the secret `TEST_BUILDS_TOKEN` (a fine-grained token with Contents read
+and write on `mkw-analysis` only); the key pasted in the launcher is another one, read-only on the same repository.
+To carry the commits onto a new upstream release (`vX.Y.Z` here):
 
 ```sh
 git remote add upstream https://github.com/adriadam10/mkw-recomp.git   # once

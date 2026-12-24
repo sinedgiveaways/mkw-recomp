@@ -61,7 +61,7 @@ bool updates_managed_externally() { return managed; }
 READ_WRITE = r"""
 static bool read_lines(const char *, char *, size_t, char *, size_t) { return false; }
 static bool write_lines(const char *, const char *, const char *) { return true; }
-static bool spawn(const char *const *, bool preparing) {
+static bool spawn(const char *const *, bool preparing, bool = false) {
     if (!spawn_ok) return false;
     ++launches;
     g_proc = &process;

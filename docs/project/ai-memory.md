@@ -38,7 +38,29 @@ Le mainteneur dépose ses archives (`.7z`, ZIP de diagnostic) sur la release `an
 
 ## Repères historiques vérifiables
 
-(Aucune entrée pour l'instant. Ajouter la plus récente en haut de cette section.)
+- **24/12/2026 — Builds de test proposés par le lanceur (Kiro, branche `feat/test-builds`)**. Demande du mainteneur :
+  comme Orbitals Together, le lanceur de MKW Together doit récupérer tout seul les builds de test. Portage de la voie
+  de test d'Orbitals (`sinedgiveaways/Orbitals-Together`, 22/12, `update.py`, `launcher_update.cpp`, `publish-test.yml`) :
+  - `.github/workflows/publish-test.yml` (lancé à la main sur une branche) : les deux zips Windows (normal et
+    `-noavx2`) publiés en release `test-<commit>` (prerelease) de `sinedgiveaways/mkw-analysis` (privé), notes
+    « Test build <version>, branch …, commit …, run … » ; 5 gardés. Version = `git describe` sur les tags MKW Together à
+    deux nombres (`v0.10-2-gf31d0f9`, sans le `v`), mise dans `MKW_PORT_VERSION` ; les tags de l'amont (`v0.1.23`) ne
+    comptent pas. Secret requis : `TEST_BUILDS_TOKEN` (Contents lecture et écriture sur `mkw-analysis` seulement).
+  - `tools/prepare/update.py --channel test` : clé sur stdin ; propose le build de test le plus récent s'il n'est pas
+    ce build et qu'il est plus récent, ou la release finale plus haute ; le plus récemment publié des deux. La ligne
+    `update` donne maintenant aussi la version du programme (`update <tag> <octets> <version>`), lue dans les notes d'un
+    build de test : `prepare.py --next --port` la prend (le tag `test-…` n'est pas une version). Le `-noavx2` reste sur
+    son paquet.
+  - Lanceur : réglage `MKW_UPDATE_TEST` (onglet Général, **Test builds**, Windows, pas sous RecompLauncher), **Test
+    builds key** collée depuis le presse-papiers (vidé ensuite), gardée chiffrée DPAPI dans `test-builds.key` à côté du
+    programme, **Forget the key**. Textes en anglais et en français.
+  - Vérifié hors jeu : `tests/launcher/test_update_channel.py` (10 cas), les tests `update` existants, `ruff`,
+    `tools/docs/check.py`, `tools/git/cfg_rows.py`, la compilation des textes, la syntaxe Windows de
+    `launcher_update.cpp` et `settings_tabs.cpp`. **Non vérifié** : un vrai build publié et proposé (il faut le secret).
+  - Le premier build avec l'option s'installe à la main une fois ; ensuite, le lanceur propose les suivants.
+  - **Décision du mainteneur (24/12)** : les builds de test restent sur `mkw-analysis`, privé, avec une clé comme pour
+    Orbitals. Écarté : des pré-releases publiques sur `mkw-remote-together` (plus simple, sans clé, mais visibles par
+    tous).
 
 ## Transmettre une découverte
 

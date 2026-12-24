@@ -9,7 +9,8 @@ enum UpdatePhase { UPDATE_IDLE, UPDATE_CHECKING, UPDATE_CURRENT, UPDATE_OFFER, U
 
 typedef struct {
     int phase;                // UpdatePhase
-    char tag[96];             // the release offered, as "v0.1.5"
+    char tag[96];             // the release offered, as "v0.1.5" (a test build: "test-<commit>")
+    char version[96];         // the version its program reports, which prepare.py --next --port takes; "" from an old update.py
     long long bytes;          // its package's size
     long long done, total;    // of the download; UPDATE_PREPARING: of the setup's step
     char path[1200];          // from UPDATE_READY on: the AppImage (Linux) or the package's folder (Windows)
@@ -24,6 +25,14 @@ bool updates_managed_externally(void);
 void update_check_start(const char *exe_dir, bool manual);
 void update_fetch_start(const char *exe_dir);   // the offered release, once UPDATE_OFFER (or again after its failure)
 UpdateState update_state(void);                 // a copy, any time
+// The test channel (MKW_UPDATE_TEST, Windows, not under RecompLauncher): the maintainer's test builds are offered too,
+// with a key that reads their private repository (tools/prepare/update.py TEST_REPO). The key is kept encrypted next to
+// the program for this Windows account.
+enum { TEST_KEY_UNKNOWN, TEST_KEY_OK, TEST_KEY_REFUSED };
+int update_test_key_saved(void);            // 1: a key is saved for this Windows account
+int update_test_key_set(const char *token); // 1: a GitHub token's shape, saved; 0: not a token or not saved
+void update_test_key_forget(void);
+int update_test_key_status(void);           // TEST_KEY_*: what the last check said of it
 // UPDATE_PREPARED: the new files in place of the old ones (renamed to *.old, removed at the next start). 1: done, start
 // the program again with update_relaunch once the window is gone; 0: nothing changed, the error is in the state. A
 // setup beside that failed only leaves the new version's first start to set up as before.

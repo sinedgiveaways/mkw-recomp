@@ -12,6 +12,10 @@
 // The mark update-done next to the program tells the next start to remove the *.old files (update.py clean) and set
 // up again what changed. The offer itself follows hookshot's host/hos_update.c (GPL-3.0, idea only).
 #include <SDL3/SDL.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,6 +42,108 @@ static bool g_preparing;    // g_proc is the new package's prepare.py --next, no
 static bool g_manual_check;
 static char g_dest[1200];   // where the download goes
 static char g_game[1200];   // the game folder the update is set up in, beside the version played
+static int g_key_status;    // TEST_KEY_*: what the last check said of the test builds key
+
+// ---- the test builds key (MKW_UPDATE_TEST): a GitHub token that reads the private repository of the test builds
+// (update.py TEST_REPO). Kept in test-builds.key next to the program, encrypted for this Windows account with DPAPI
+// (crypt32, loaded here: no new link library), never in mkw.ini (the diagnostic zip holds it), the log or the
+// environment; update.py gets it on stdin. From Orbitals Together's launcher_update.cpp (22/12/2026).
+#ifdef _WIN32
+// wincrypt.h's CRYPT_INTEGER_BLOB (left out by WIN32_LEAN_AND_MEAN; crypt32 is loaded below, not linked)
+struct KeyBlob {
+    DWORD cbData;
+    BYTE *pbData;
+};
+typedef BOOL(WINAPI *CryptFn)(KeyBlob *, LPCWSTR, KeyBlob *, PVOID, PVOID, DWORD, KeyBlob *);
+typedef BOOL(WINAPI *DecryptFn)(KeyBlob *, LPWSTR *, KeyBlob *, PVOID, PVOID, DWORD, KeyBlob *);
+static HMODULE crypt32(void) {
+    static HMODULE m = LoadLibraryW(L"crypt32.dll");
+    return m;
+}
+
+static bool key_path(char *out, size_t cap) {
+    char exe[1200];
+    if (!plat_exe_path(exe, sizeof exe)) return false;
+    char *cut = plat_last_sep(exe);
+    if (cut) *cut = 0;
+    return snprintf(out, cap, "%s/test-builds.key", exe) < (int)cap;
+}
+#endif
+
+// The key, decrypted; false when there is none (or it was saved for another Windows account).
+static bool key_load(char *out, size_t cap) {
+    out[0] = 0;
+#ifdef _WIN32
+    char p[1300];
+    DecryptFn dec = crypt32() ? (DecryptFn)(void *)GetProcAddress(crypt32(), "CryptUnprotectData") : nullptr;
+    if (!dec || !key_path(p, sizeof p)) return false;
+    size_t n = 0;
+    uint8_t *blob = (uint8_t *)SDL_LoadFile(p, &n);   // a UTF-8 path, as the other files here
+    if (!blob) return false;
+    KeyBlob in = {(DWORD)n, blob}, plain = {0, nullptr};
+    bool ok = n && dec(&in, nullptr, nullptr, nullptr, nullptr, 0, &plain) && plain.cbData && plain.cbData < cap;
+    if (ok) memcpy(out, plain.pbData, plain.cbData), out[plain.cbData] = 0;
+    if (plain.pbData) SecureZeroMemory(plain.pbData, plain.cbData), LocalFree(plain.pbData);
+    SDL_free(blob);
+    return ok;
+#else
+    (void)cap;
+    return false;
+#endif
+}
+
+int update_test_key_saved(void) {
+    char k[512];
+    bool ok = key_load(k, sizeof k);
+    memset(k, 0, sizeof k);
+    return ok;
+}
+
+int update_test_key_status(void) { return g_key_status; }
+
+int update_test_key_set(const char *token) {
+    size_t n = token ? strlen(token) : 0;
+    // a GitHub token: fine-grained (github_pat_...) or classic (ghp_...), letters, digits and underscores only
+    bool shaped = n >= 20 && n < 400 && (!strncmp(token, "github_pat_", 11) || !strncmp(token, "ghp_", 4));
+    for (size_t i = 0; shaped && i < n; i++)
+        shaped = (token[i] >= '0' && token[i] <= '9') || (token[i] >= 'a' && token[i] <= 'z') ||
+                 (token[i] >= 'A' && token[i] <= 'Z') || token[i] == '_';
+    if (!shaped) return 0;
+#ifdef _WIN32
+    char p[1300];
+    CryptFn enc = crypt32() ? (CryptFn)(void *)GetProcAddress(crypt32(), "CryptProtectData") : nullptr;
+    KeyBlob in = {(DWORD)n, (BYTE *)token}, out = {0, nullptr};
+    if (!enc || !key_path(p, sizeof p) || !enc(&in, L"MKW Together test builds", nullptr, nullptr, nullptr, 0, &out))
+        return 0;
+    SDL_IOStream *f = SDL_IOFromFile(p, "wb");
+    bool ok = f && SDL_WriteIO(f, out.pbData, out.cbData) == out.cbData;
+    if (f) ok = SDL_CloseIO(f) && ok;
+    LocalFree(out.pbData);
+    g_key_status = TEST_KEY_UNKNOWN;
+    rt_log("update: test builds key %s", ok ? "saved" : "not saved");
+    return ok;
+#else
+    return 0;
+#endif
+}
+
+void update_test_key_forget(void) {
+#ifdef _WIN32
+    char p[1300];
+    if (key_path(p, sizeof p)) SDL_RemovePath(p);
+#endif
+    g_key_status = TEST_KEY_UNKNOWN;
+    rt_log("update: test builds key removed");
+}
+
+// The test channel: MKW_UPDATE_TEST on, Windows, not under RecompLauncher (which updates its own install).
+static bool test_channel(void) {
+#ifdef _WIN32
+    return cfg_bool("MKW_UPDATE_TEST") && !updates_managed_externally();
+#else
+    return false;
+#endif
+}
 
 static void set_state(void (*fn)(UpdateState &, const char *), const char *arg) {
     SDL_LockMutex(g_lock);
@@ -109,7 +215,10 @@ static void on_line(char *line) {
         on_prepare_line(s, line, arg);
     } else if (!strcmp(line, "update") && arg) {
         long long b = 0;
-        if (sscanf(arg, "%95s %lld", s.tag, &b) == 2) s.bytes = b, s.phase = UPDATE_OFFER;
+        s.version[0] = 0;
+        if (sscanf(arg, "%95s %lld %95s", s.tag, &b, s.version) >= 2) s.bytes = b, s.phase = UPDATE_OFFER;
+    } else if (!strcmp(line, "testkey") && arg) {
+        g_key_status = !strcmp(arg, "ok") ? TEST_KEY_OK : !strcmp(arg, "refused") ? TEST_KEY_REFUSED : TEST_KEY_UNKNOWN;
     } else if (!strcmp(line, "latest")) {
         s.phase = g_manual_check ? UPDATE_CURRENT : UPDATE_IDLE;
     } else if (!strcmp(line, "progress") && arg) {
@@ -124,7 +233,7 @@ static void on_line(char *line) {
     SDL_UnlockMutex(g_lock);
 }
 
-static bool spawn(const char *const *args, bool preparing);
+static bool spawn(const char *const *args, bool preparing, bool with_key = false);
 static bool read_lines(const char *path, char *a, size_t acap, char *b, size_t bcap);
 static bool write_lines(const char *path, const char *a, const char *b);
 
@@ -134,7 +243,8 @@ static bool write_lines(const char *path, const char *a, const char *b);
 // --prepare-next), which runs its tools without copying its mkw over the running one.
 static void prepare_next(void) {
     UpdateState s = update_state();
-    const char *ver = s.tag[0] == 'v' ? s.tag + 1 : s.tag;   // prepare.py --port, the version as the build spells it
+    // prepare.py --port, the version as the build spells it: update.py's, else the tag's (a test build's tag is not one)
+    const char *ver = s.version[0] ? s.version : s.tag[0] == 'v' ? s.tag + 1 : s.tag;
 #ifdef _WIN32
     char python[1300], script[1300];
     snprintf(python, sizeof python, "%s/setup/python/python.exe", s.path);
@@ -216,13 +326,25 @@ static int SDLCALL reader(void *) {
     return 0;
 }
 
-static bool spawn(const char *const *args, bool preparing) {
+// with_key: the test builds key (or an empty line) on update.py's stdin, which is then closed.
+static bool spawn(const char *const *args, bool preparing, bool with_key) {
     g_preparing = preparing;
     g_proc = proc_spawn(args, true);
     if (!g_proc) {
         rt_log("update: cannot start %s: %s", args[0], SDL_GetError());
         return false;
     }
+    SDL_IOStream *in = SDL_GetProcessInput(g_proc);
+    if (in && with_key) {
+        char k[512];
+        key_load(k, sizeof k - 1);
+        size_t n = strlen(k);
+        k[n] = '\n';
+        SDL_WriteIO(in, k, n + 1);
+        SDL_FlushIO(in);
+        memset(k, 0, sizeof k);
+    }
+    if (in && with_key) SDL_CloseIO(in);   // update.py reads one line at most: an end of file, not a pipe left open
     SDL_DetachThread(SDL_CreateThread(reader, "update", nullptr));
     return true;
 }
@@ -257,8 +379,11 @@ void update_check_start(const char *exe_dir, bool manual) {
     g_state.phase = UPDATE_CHECKING;
     g_state.step = -1;
     SDL_UnlockMutex(g_lock);
-    const char *args[] = {python, "-I", script, "check", "--version", rt_port_version, nullptr};
-    if (!spawn(args, false)) {
+    bool test = test_channel();
+    const char *args[] = {python, "-I", script, "check", "--version", rt_port_version, test ? "--channel" : nullptr,
+                          "test", nullptr};
+    if (test) rt_log("update: test channel on (key %s)", update_test_key_saved() ? "saved" : "missing");
+    if (!spawn(args, false, test)) {
         if (manual) set_state(fail, SDL_GetError());
         else g_state.phase = UPDATE_IDLE;
     }
@@ -274,8 +399,10 @@ void update_fetch_start(const char *exe_dir) {
     g_state.phase = UPDATE_FETCHING;
     g_state.done = 0, g_state.total = s.bytes;
     SDL_UnlockMutex(g_lock);
-    const char *args[] = {python, "-I", script, "fetch", "--tag", s.tag, "--dest", g_dest, nullptr};
-    if (!spawn(args, false)) set_state(fail, SDL_GetError());
+    bool test = test_channel();
+    const char *args[] = {python, "-I", script, "fetch", "--tag", s.tag, "--dest", g_dest,
+                          test ? "--channel" : nullptr, "test", nullptr};
+    if (!spawn(args, false, test)) set_state(fail, SDL_GetError());
 }
 
 UpdateState update_state(void) {

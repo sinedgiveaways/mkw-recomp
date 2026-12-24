@@ -7,16 +7,27 @@ Why: players kept reporting from old versions (#28 from 0.1.2-12) and an update 
 again. The offer at start follows hookshot's host/hos_update.c (GPL-3.0, idea only): a few seconds at most, nothing
 offline. Only published releases count (releases/latest: never drafts or prereleases).
 
+The test channel (--channel test, the start screen's Test builds option, Windows): the maintainer's test builds as
+well, published by .github/workflows/publish-test.yml as releases test-<commit> of the private repository
+sinedgiveaways/mkw-analysis. The key (a GitHub token that reads that repository) comes on stdin, one line, never on
+the command line, in the environment or in an output line. A test build is offered when it is the newest test build, is
+not this build, and is newer than this build when that is known (the test release of this build's commit, else the
+final release of its version); a final release when its version is higher, as without the channel. Of the two, the one
+published last. Ported from Orbitals Together (sinedgiveaways/Orbitals-Together, 22/12/2026): each test no longer
+means fetching a CI artifact by hand, which needs a GitHub login.
+
 Output: one event per line on stdout, as prepare.py's:
-  check  "update <tag> <bytes>" when the latest release is newer than --version, "latest" when not
+  check  "update <tag> <bytes> <version>" when the latest release is newer than --version (version: the one its
+         program reports, which prepare.py --next --port takes), "latest" when not; with --channel test first
+         "testkey ok|refused|missing"
   fetch  "progress <done> <total>", then "ready <path>": the AppImage (Linux) or the package's top folder (Windows)
   clean  "cleaned <n>"
   releases  "releases <n>" once --out is written: the What's new page's cache of the newest releases' notes
   any    "error <command> <message>"
 Exit codes: 0 done, 1 failed.
 
-Usage: python -I update.py check --version VER [--os linux|windows]
-       python -I update.py fetch --tag TAG --dest DIR [--os linux|windows]
+Usage: python -I update.py check --version VER [--os linux|windows] [--channel test]   (the key on stdin)
+       python -I update.py fetch --tag TAG --dest DIR [--os linux|windows] [--channel test]
        python -I update.py clean --game DIR [--previous VERSION]
        python -I update.py releases --out FILE
 MKW_UPDATE_REPO=owner/name (default sinedgiveaways/mkw-remote-together, MKW Together's releases) and MKW_UPDATE_AS=<version> (compare as that version: a
@@ -35,12 +46,15 @@ import shutil
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from contextlib import suppress
 from pathlib import Path
 
 REPO = os.environ.get("MKW_UPDATE_REPO") or "sinedgiveaways/mkw-remote-together"
+TEST_REPO = "sinedgiveaways/mkw-analysis"  # private: the key reads it (publish-test.yml writes it)
+TEST_PREFIX = "test-"
 CHECK_TIMEOUT = 5  # s: the start screen waits for nothing, but a hung request should not linger
 FETCH_TIMEOUT = 30
 ASSET_SUFFIX = {  # tools/build/release.py's names
@@ -104,10 +118,12 @@ def ssl_context() -> ssl.SSLContext:
     return ctx
 
 
-def get(url: str, timeout: int) -> urllib.request.addinfourl:
-    req = urllib.request.Request(
-        url, headers={"User-Agent": "mkw-recomp-launcher", "Accept": "application/vnd.github+json"}
-    )
+def get(
+    url: str, timeout: int, token: str = "", accept: str = "application/vnd.github+json"
+) -> urllib.request.addinfourl:
+    req = urllib.request.Request(url, headers={"User-Agent": "mkw-recomp-launcher", "Accept": accept})
+    if token:  # not carried over a redirect: a private asset's download goes on to a signed address on another host
+        req.add_unredirected_header("Authorization", f"Bearer {token}")
     return urllib.request.urlopen(req, timeout=timeout, context=ssl_context())
 
 
@@ -118,35 +134,143 @@ def version_key(v: str) -> tuple[int, int, int] | None:
     return (int(m[1]), int(m[2]), int(m[3] or 0)) if m else None
 
 
-def latest_asset(os_name: str) -> tuple[str, dict]:
+def package(rel: dict, os_name: str) -> dict | None:
+    """The release's package for this system; a -noavx2 package (it carries setup/cpu-level) updates to the same kind:
+    the normal one would not start on its CPU."""
+    marker = Path(__file__).resolve().parents[3] / "cpu-level"
+    suffix = NOAVX2_SUFFIX.get(os_name) if marker.is_file() and marker.read_text().strip() == "v2" else None
+    for a in rel.get("assets", []):
+        if a["name"].endswith(suffix or ASSET_SUFFIX[os_name]):
+            return a
+    return None
+
+
+def latest_release() -> dict:
     api = os.environ.get("MKW_UPDATE_API") or f"https://api.github.com/repos/{REPO}"
     with get(f"{api}/releases/latest", CHECK_TIMEOUT) as r:
         rel = json.load(r)
     if rel.get("draft") or rel.get("prerelease"):
         raise ValueError("the latest release is not a published one")
-    # a -noavx2 package (it carries setup/cpu-level) updates to the same kind: the normal one would not start on its CPU
-    marker = Path(__file__).resolve().parents[3] / "cpu-level"
-    suffix = NOAVX2_SUFFIX.get(os_name) if marker.is_file() and marker.read_text().strip() == "v2" else None
-    for a in rel.get("assets", []):
-        if a["name"].endswith(suffix or ASSET_SUFFIX[os_name]):
-            return rel["tag_name"], a
-    raise ValueError(f"release {rel['tag_name']} has no package for {os_name}")
+    return rel
+
+
+def latest_asset(os_name: str) -> tuple[str, dict]:
+    rel = latest_release()
+    a = package(rel, os_name)
+    if not a:
+        raise ValueError(f"release {rel['tag_name']} has no package for {os_name}")
+    return rel["tag_name"], a
+
+
+def release_version(rel: dict) -> str:
+    """The version a release's program reports (rt_port_version): a test build's is in its notes' first words
+    (publish-test.yml: "Test build <version>, branch ..."), a final release's is its tag without the v."""
+    tag = str(rel["tag_name"])
+    if tag.startswith(TEST_PREFIX):
+        m = re.match(r"Test build (\S+?),", str(rel.get("body") or ""))
+        if m:
+            return m[1]
+    return tag.removeprefix("v")
+
+
+def read_key() -> str:
+    """The test builds key, the first line of stdin (the launcher writes it and closes the pipe)."""
+    try:
+        return sys.stdin.readline().strip()
+    except OSError, ValueError:
+        return ""
+
+
+def test_releases(token: str, os_name: str) -> list[dict]:
+    """The test builds with a package for this system, newest first. HTTPError 401/403/404: the key is refused."""
+    with get(f"https://api.github.com/repos/{TEST_REPO}/releases?per_page=30", CHECK_TIMEOUT, token) as r:
+        rels = json.load(r)
+    rels = [x for x in rels if x["tag_name"].startswith(TEST_PREFIX) and not x.get("draft") and package(x, os_name)]
+    # published_at: a release's created_at is its tag's commit date (Orbitals Together, 22/12/2026)
+    return sorted(rels, key=lambda x: x["published_at"], reverse=True)
+
+
+def own_commit(version: str) -> str | None:
+    """The commit of a build between tags ("0.10-7-g97d48cd": 97d48cd); None for a tagged release or "dev"."""
+    m = re.search(r"-g([0-9a-f]{7,40})(?:-dirty)?$", version)
+    return m[1] if m else None
+
+
+def same_commit(tag: str, sha: str | None) -> bool:
+    t = tag[len(TEST_PREFIX) :]
+    return bool(sha and t and (sha.startswith(t) or t.startswith(sha)))
+
+
+def pick(version: str, final: dict | None, tests: list[dict]) -> dict | None:
+    """The release to offer to a build of version, of the final one and the test ones (newest first); None: none.
+    Dates are GitHub's ISO 8601 UTC strings, which compare as text."""
+    current, sha = version_key(version), own_commit(version)
+    offers = []
+    if final and current and (fk := version_key(final["tag_name"])) and fk > current:
+        offers.append((final["published_at"], final))
+    if tests and not same_commit(tests[0]["tag_name"], sha):
+        mine = next((t["published_at"] for t in tests if same_commit(t["tag_name"], sha)), None)
+        if mine is None and final and not sha and version_key(final["tag_name"]) == current:
+            mine = final["published_at"]  # this build is that final release
+        if mine is None or tests[0]["published_at"] > mine:
+            offers.append((tests[0]["published_at"], tests[0]))
+    return max(offers, key=lambda o: o[0])[1] if offers else None
+
+
+def emit_offer(rel: dict, os_name: str) -> None:
+    emit("update", rel["tag_name"], package(rel, os_name)["size"], release_version(rel))
 
 
 def check(args: argparse.Namespace) -> None:
-    current = version_key(os.environ.get("MKW_UPDATE_AS") or args.version)
-    tag, asset = latest_asset(args.os)
-    latest = version_key(tag)
-    if current is None or latest is None or latest <= current:
+    version = os.environ.get("MKW_UPDATE_AS") or args.version
+    if args.channel != "test":
+        current = version_key(version)
+        rel = latest_release()
+        if not package(rel, args.os):
+            raise ValueError(f"release {rel['tag_name']} has no package for {args.os}")
+        latest = version_key(rel["tag_name"])
+        if current is None or latest is None or latest <= current:
+            emit("latest")
+            return
+        emit_offer(rel, args.os)
+        return
+    token, tests = read_key(), []
+    if not token:
+        emit("testkey", "missing")
+    else:
+        try:
+            tests = test_releases(token, args.os)
+            emit("testkey", "ok")
+        except urllib.error.HTTPError as e:
+            if e.code not in (401, 403, 404):
+                raise
+            emit("testkey", "refused")
+    final = latest_release()
+    if not package(final, args.os):
+        final = None
+    rel = pick(version, final, tests)
+    if not rel:
         emit("latest")
         return
-    emit("update", tag, asset["size"])
+    emit_offer(rel, args.os)
 
 
 def fetch(args: argparse.Namespace) -> None:
-    tag, asset = latest_asset(args.os)
-    if tag != args.tag:
-        raise ValueError(f"the latest release is now {tag}, not {args.tag}")
+    token = read_key() if args.channel == "test" else ""
+    if args.tag.startswith(TEST_PREFIX):
+        if not token:
+            raise ValueError("a test build needs the test builds key")
+        with get(f"https://api.github.com/repos/{TEST_REPO}/releases/tags/{args.tag}", CHECK_TIMEOUT, token) as r:
+            rel = json.load(r)
+        tag, asset = rel["tag_name"], package(rel, args.os)
+        if not asset:
+            raise ValueError(f"test build {tag} has no package for {args.os}")
+        url, accept = asset["url"], "application/octet-stream"  # the API's address: browser_download_url needs a login
+    else:
+        tag, asset = latest_asset(args.os)
+        if tag != args.tag:
+            raise ValueError(f"the latest release is now {tag}, not {args.tag}")
+        url, accept, token = asset["browser_download_url"], "application/vnd.github+json", ""
     digest = asset.get("digest") or ""
     if not digest.startswith("sha256:"):
         raise ValueError(f"{asset['name']} has no sha256 on GitHub: not installed")
@@ -154,7 +278,7 @@ def fetch(args: argparse.Namespace) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     part = dest / (asset["name"] + ".part")
     h, done, total, step = hashlib.sha256(), 0, int(asset["size"]), max(1, int(asset["size"]) // 200)
-    with get(asset["browser_download_url"], FETCH_TIMEOUT) as r:
+    with get(url, FETCH_TIMEOUT, token, accept) as r:
         f = part.open("wb")
         try:
             with f:
@@ -262,10 +386,12 @@ def main() -> None:
     c = sub.add_parser("check")
     c.add_argument("--version", required=True, help="this program's (rt_port_version)")
     c.add_argument("--os", choices=ASSET_SUFFIX, default=host)
+    c.add_argument("--channel", choices=("final", "test"), default="final")
     f = sub.add_parser("fetch")
     f.add_argument("--tag", required=True)
     f.add_argument("--dest", type=Path, required=True, help="where the download goes (next to what it replaces)")
     f.add_argument("--os", choices=ASSET_SUFFIX, default=host)
+    f.add_argument("--channel", choices=("final", "test"), default="final")
     k = sub.add_parser("clean")
     k.add_argument("--game", type=Path, required=True)
     k.add_argument("--previous", help="the version the replaced files are: kept for Undo instead of removed")
